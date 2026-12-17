@@ -23,7 +23,8 @@ export function SmoothScroll() {
       lenisRef.current = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       tick = (time: number) => lenis.raf(time * 1000);
-      gsap.ticker.add(tick);
+      // First in the ticker, so anything drawn from the scroll position this frame sees where Lenis put it.
+      gsap.ticker.add(tick, false, true);
       gsap.ticker.lagSmoothing(0);
     });
 

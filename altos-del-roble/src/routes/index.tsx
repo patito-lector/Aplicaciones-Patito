@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { WineBottleIntro } from "@/components/helio/WineBottleIntro";
 import { ExperiencesShowcase } from "@/components/sections/ExperiencesShowcase";
-import { Hero } from "@/components/sections/Hero";
 import { HorizontalStrip } from "@/components/sections/HorizontalStrip";
 import { PairingsSection } from "@/components/sections/PairingsSection";
 import { PlaceSection } from "@/components/sections/PlaceSection";
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <>
-      <Hero />
+      <WineBottleIntro />
       <Storytelling />
       <VinaSection />
       <WinesSection />

@@ -11,12 +11,16 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   // The bar slides away while reading down the page and returns on the way up.
   const [hidden, setHidden] = useState(false);
+  const [intro, setIntro] = useState(false);
 
   useEffect(() => {
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 48);
+      // On the home page the 3D intro carries its own navigation: the bar waits until it has scrolled past.
+      const inIntro = pathname === "/" && y < window.innerHeight * 3.6;
+      setIntro(inIntro);
       if (Math.abs(y - lastY) > 6) {
         setHidden(y > lastY && y > 640);
         lastY = y;
@@ -25,7 +29,7 @@ export function SiteHeader() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -49,7 +53,7 @@ export function SiteHeader() {
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-[background-color,color,box-shadow,padding,transform] duration-700 focus-within:translate-y-0",
-          hidden && !open ? "-translate-y-full" : "translate-y-0",
+          (hidden || intro) && !open ? "-translate-y-full" : "translate-y-0",
           solid ? "bg-cream/95 py-3 text-carbon shadow-[0_1px_0_0_var(--color-border)] backdrop-blur-md" : "bg-transparent py-5 text-cream",
         )}
       >

@@ -3,6 +3,9 @@
 App móvil (PWA) para llevar tu vida lectora con el estilo de **Patito Lector**:
 
 - **Leídos**: registra cada libro con puntuación de 0,5 a 5 estrellas, fechas y tu reseña.
+- **Librero**: tus leídos del año como lomos en un gran librero de madera (el grosor depende de
+  las páginas, los favoritos llevan banda amarilla y los de 5★ una estrellita). Toca un lomo para abrir
+  su reseña. Puedes cambiar a vista de lista cuando quieras.
 - **TBR**: tu pila de libros pendientes, con prioridades ⭐ y etiquetas para filtrar.
 - **Leyendo**: los libros en curso aparecen arriba en *Leídos*.
 - **Mi año**: reto anual con barra de progreso y ritmo, libros por mes, páginas leídas,

@@ -1,0 +1,264 @@
+/* Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin. */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  /* Brand palette */
+  --color-burgundy: var(--burgundy);
+  --color-burgundy-deep: var(--burgundy-deep);
+  --color-olive: var(--olive);
+  --color-linen: var(--linen);
+  --color-cream: var(--cream);
+  --color-wood: var(--wood);
+  --color-terracotta: var(--terracotta);
+  --color-carbon: var(--carbon);
+  --animate-hero-zoom: hero-zoom 3.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-fade-up: fade-up 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-fade-in: fade-in 1.6s ease both;
+  --animate-word-rise: word-rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-scroll-dot: scroll-dot 2.2s ease-in-out infinite;
+  --animate-sway: sway 9s ease-in-out infinite alternate;
+  --animate-page-in: page-in 0.7s ease both;
+}
+
+:root {
+  --radius: 0.125rem;
+  /* Brand palette (oklch equivalents of the brand hex values) */
+  --burgundy: oklch(0.31 0.07 12); /* #54252D */
+  --burgundy-deep: oklch(0.24 0.055 12);
+  --olive: oklch(0.45 0.045 122); /* #535B43 */
+  --linen: oklch(0.905 0.024 82); /* #E8DFCF */
+  --cream: oklch(0.955 0.014 85); /* #F5F0E6 */
+  --wood: oklch(0.36 0.035 50); /* #49372D */
+  --terracotta: oklch(0.6 0.085 45); /* #A56D52 */
+  --carbon: oklch(0.255 0.006 85); /* #24221F */
+
+  --background: var(--cream);
+  --foreground: var(--carbon);
+  --card: var(--cream);
+  --card-foreground: var(--carbon);
+  --popover: var(--cream);
+  --popover-foreground: var(--carbon);
+  --primary: var(--burgundy);
+  --primary-foreground: var(--cream);
+  --secondary: var(--linen);
+  --secondary-foreground: var(--wood);
+  --muted: var(--linen);
+  --muted-foreground: oklch(0.46 0.03 55);
+  --accent: var(--terracotta);
+  --accent-foreground: var(--cream);
+  --destructive: oklch(0.5 0.19 27);
+  --destructive-foreground: var(--cream);
+  --border: oklch(0.84 0.025 80);
+  --input: oklch(0.8 0.03 78);
+  --ring: var(--terracotta);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background-color: var(--color-terracotta);
+    color: var(--color-cream);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-terracotta);
+    outline-offset: 3px;
+  }
+}
+
+/* Small uppercase label used above titles */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+}
+
+/* Call-to-action base: colors come from the classes next to it */
+@utility btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.9rem 1.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-align: center;
+  transition:
+    background-color 0.5s ease,
+    color 0.5s ease,
+    border-color 0.5s ease,
+    letter-spacing 0.5s ease;
+  &:hover {
+    letter-spacing: 0.28em;
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* Thin underline that draws in on hover */
+@utility link-line {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size 0.5s ease;
+  &:hover {
+    background-size: 100% 1px;
+  }
+}
+
+@utility grain {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.28);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes word-rise {
+  from {
+    transform: translateY(115%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes scroll-dot {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-0.5deg) translateX(-0.4%) scale(1.04);
+  }
+  to {
+    transform: rotate(0.5deg) translateX(0.4%) scale(1.04);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Lenis smooth scrolling */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}

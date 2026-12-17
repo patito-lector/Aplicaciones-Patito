@@ -1,0 +1,1 @@
+import{j as o}from"./index-DXzOhNcc.js";import{a as t}from"./RouteStates-B0QD7LPN.js";const a=()=>o.jsx(t,{title:"Vino no encontrado",text:"Esta botella no está en nuestra cava. Revisa el catálogo completo."});export{a as notFoundComponent};

@@ -15,7 +15,7 @@ function ExperienceRow({ experience, index, compact }: { experience: Experience;
 
   return (
     <article className="grid items-center lg:grid-cols-12">
-      <Reveal variant="mask" className={cn("relative lg:col-span-8 lg:row-start-1", flipped ? "lg:col-start-5" : "lg:col-start-1")}>
+      <Reveal variant={flipped ? "right" : "left"} className={cn("relative lg:col-span-8 lg:row-start-1", flipped ? "lg:col-start-5" : "lg:col-start-1")}>
         <ParallaxImage src={experience.image} alt={experience.imageAlt} className="aspect-[4/3] lg:aspect-[16/10]" strength={8} width={1536} height={1024} />
         <span aria-hidden="true" className={cn("absolute top-4 font-display text-7xl leading-none text-cream/90 md:top-6 md:text-9xl", flipped ? "right-5 md:right-8" : "left-5 md:left-8")}>
           {experience.number}

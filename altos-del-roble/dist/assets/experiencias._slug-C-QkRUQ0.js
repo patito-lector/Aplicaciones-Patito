@@ -1,0 +1,1 @@
+import{j as o}from"./index-1fOWLIrx.js";import{a as t}from"./RouteStates-CzEAm9Vd.js";const a=()=>o.jsx(t,{title:"Experiencia no encontrada",text:"No encontramos esta experiencia. Revisa todas las que ofrecemos."});export{a as notFoundComponent};

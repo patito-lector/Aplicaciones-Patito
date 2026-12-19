@@ -50,11 +50,11 @@ export function VinaSection({ showLink = true }: { showLink?: boolean }) {
           <Reveal variant="mask" className="col-span-12 md:col-span-8">
             <ParallaxImage src={images.panorama} alt="Vista panorámica de los viñedos del valle al amanecer" className="aspect-[16/10]" />
           </Reveal>
-          <Reveal variant="mask" delay={0.15} className="col-span-7 md:col-span-4 md:mt-32">
+          <Reveal variant="right" delay={0.15} className="col-span-7 md:col-span-4 md:mt-32">
             <ParallaxImage src={images.detalleBarricas} alt="Detalle de barricas de roble" className="aspect-[4/5]" strength={7} width={1152} height={1440} />
             <p className="eyebrow mt-4 text-muted-foreground">La cava · roble francés</p>
           </Reveal>
-          <Reveal variant="mask" className="col-span-5 mt-10 md:col-span-5 md:col-start-2 md:-mt-24">
+          <Reveal variant="zoom" className="col-span-5 mt-10 md:col-span-5 md:col-start-2 md:-mt-24">
             <ParallaxImage src={images.lugarBodega} alt="Casona tradicional de la bodega con corredor de pilares" className="aspect-[4/5] md:aspect-[3/2]" strength={7} />
             <p className="eyebrow mt-4 text-muted-foreground">La casona</p>
           </Reveal>

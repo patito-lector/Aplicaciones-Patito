@@ -696,7 +696,12 @@ export async function initHelio(root, opts) {
   }
 
   let resizeTimer = 0;
-  const onResize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 120); };
+  // Phones change the height while the address bar shows and hides: ignore those small
+  // height-only changes so the scene isn't rebuilt (and the page doesn't shift) mid-scroll.
+  const onResize = () => {
+    if (window.innerWidth === vw && Math.abs(window.innerHeight - vh) < 160) return;
+    clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 120);
+  };
   window.addEventListener('resize', onResize);
   setScreenReaderCopy(cur);
   resize();

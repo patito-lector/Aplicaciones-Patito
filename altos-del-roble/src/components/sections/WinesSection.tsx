@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Depth } from "@/components/motion/Depth";
 import { Reveal } from "@/components/motion/Reveal";
 import { SplitHeading } from "@/components/motion/SplitHeading";
 import { wines } from "@/data/wines";
@@ -8,9 +9,11 @@ export function WineGrid() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
       {wines.map((wine, i) => (
-        <Reveal key={wine.slug} delay={(i % 3) * 0.1} className={i % 3 === 1 ? "lg:mt-16" : undefined}>
-          <WineCard wine={wine} />
-        </Reveal>
+        <Depth key={wine.slug} speed={[6, -14, 2][i % 3]} className={i % 3 === 1 ? "lg:mt-16" : undefined}>
+          <Reveal variant="tilt" delay={(i % 3) * 0.1}>
+            <WineCard wine={wine} />
+          </Reveal>
+        </Depth>
       ))}
     </div>
   );

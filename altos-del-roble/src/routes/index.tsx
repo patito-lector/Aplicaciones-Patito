@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { WineBottleIntro } from "@/components/helio/WineBottleIntro";
+import { ScrollMarquee } from "@/components/motion/ScrollMarquee";
 import { ExperiencesShowcase } from "@/components/sections/ExperiencesShowcase";
 import { HorizontalStrip } from "@/components/sections/HorizontalStrip";
 import { PairingsSection } from "@/components/sections/PairingsSection";
@@ -25,10 +26,12 @@ function Index() {
       <Storytelling />
       <VinaSection />
       <WinesSection />
+      <ScrollMarquee words={["Cabernet Sauvignon", "Carménère", "Merlot", "Sauvignon Blanc", "Rosé"]} className="bg-carbon text-cream" />
       <ExperiencesShowcase />
       <PairingsSection />
       <PlaceSection />
       <HorizontalStrip />
+      <ScrollMarquee words={["Colchagua", "Cosecha", "Barrica", "Cata", "Sobremesa"]} direction={-1} className="bg-background text-burgundy" />
       <ReserveCta />
     </>
   );

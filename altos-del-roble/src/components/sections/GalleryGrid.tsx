@@ -34,7 +34,7 @@ export function GalleryGrid() {
       <ul className="grid grid-flow-dense auto-rows-[44vw] grid-cols-2 gap-3 md:auto-rows-[21vw] md:grid-cols-4 md:gap-5">
         {gallery.map((item, i) => (
           <li key={item.src} className={spans[item.span]}>
-            <Reveal className="h-full" delay={(i % 4) * 0.06}>
+            <Reveal className="h-full" variant={(["zoom", "tilt", "mask", "zoom"] as const)[i % 4]} delay={(i % 4) * 0.06}>
               <button type="button" onClick={() => setIndex(i)} aria-label={`Ampliar fotografía: ${item.alt}`} className="group relative block size-full overflow-hidden bg-carbon text-left">
                 <img
                   src={item.src}

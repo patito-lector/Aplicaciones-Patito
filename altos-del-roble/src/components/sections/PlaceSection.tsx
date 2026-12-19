@@ -24,11 +24,11 @@ export function PlaceSection() {
         </div>
 
         <div className="mt-16 grid grid-cols-12 gap-4 md:mt-24 md:gap-8">
-          <Reveal variant="mask" className="col-span-12 md:col-span-7">
+          <Reveal variant="left" className="col-span-12 md:col-span-7">
             <ParallaxImage src={images.lugarCamino} alt="Camino rural con álamos, viñedos y la cordillera nevada" className="aspect-[3/2]" width={1536} height={1024} />
             <p className="eyebrow mt-4 text-linen">Caminos rurales y cordillera</p>
           </Reveal>
-          <Reveal variant="mask" delay={0.15} className="col-span-8 md:col-span-4 md:col-start-9 md:mt-28">
+          <Reveal variant="zoom" delay={0.15} className="col-span-8 md:col-span-4 md:col-start-9 md:mt-28">
             <ParallaxImage src={images.lugarTerraza} alt="Terraza con mesas de degustación frente a los viñedos al atardecer" className="aspect-[4/5]" strength={7} width={1152} height={1440} />
             <p className="eyebrow mt-4 text-linen">Terrazas y espacios de degustación</p>
           </Reveal>

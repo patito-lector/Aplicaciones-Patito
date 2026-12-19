@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import cata from "@/assets/exp-cata-esencial.webp";
+import { ensureGsap } from "@/components/motion/gsap";
 import "./wine-bottle-intro.css";
 
 /**
@@ -23,8 +24,18 @@ export function WineBottleIntro() {
         else dispose = d;
       }),
     );
+    // Scroll animations further down measure their positions from the page height:
+    // re-measure them whenever the intro's height settles or changes.
+    let refreshTimer = 0;
+    const ro = new ResizeObserver(() => {
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => ensureGsap().ScrollTrigger.refresh(), 150);
+    });
+    ro.observe(el);
     return () => {
       cancelled = true;
+      ro.disconnect();
+      window.clearTimeout(refreshTimer);
       dispose?.();
     };
   }, []);

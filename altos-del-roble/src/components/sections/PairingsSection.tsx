@@ -1,4 +1,5 @@
 import { ParallaxImage } from "@/components/motion/ParallaxImage";
+import { Depth } from "@/components/motion/Depth";
 import { Reveal } from "@/components/motion/Reveal";
 import { SplitHeading } from "@/components/motion/SplitHeading";
 import { pairings } from "@/data/pairings";
@@ -14,7 +15,8 @@ export function PairingsSection() {
         </div>
         <div className="mt-16 grid gap-10 md:mt-24 md:grid-cols-3 md:gap-6">
           {pairings.map((p, i) => (
-            <Reveal key={p.wine} delay={i * 0.12} className={cn(i === 1 && "md:mt-24", i === 2 && "md:mt-10")}>
+            <Depth key={p.wine} speed={[-6, 12, -2][i]} rotate={[-1.5, 1.5, -1][i]} className={cn(i === 1 && "md:mt-24", i === 2 && "md:mt-10")}>
+            <Reveal variant="zoom" delay={i * 0.12}>
               <figure className="group relative overflow-hidden text-cream">
                 <ParallaxImage src={p.image} alt={p.alt} className="aspect-[4/5]" strength={9} width={1152} height={1440} />
                 <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-carbon/90 via-carbon/10 to-transparent" />
@@ -26,6 +28,7 @@ export function PairingsSection() {
               </figure>
               <p className="mt-5 text-sm leading-relaxed text-wood">{p.text}</p>
             </Reveal>
+            </Depth>
           ))}
         </div>
       </div>

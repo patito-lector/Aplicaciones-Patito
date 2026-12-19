@@ -1,1 +1,0 @@
-import{z as e,j as t}from"./index-DPh2GVSk.js";import{R as n}from"./RouteStates-B-nIMwQV.js";function u({reset:r}){const o=e();return t.jsx(n,{onRetry:()=>{o.invalidate(),r()}})}export{u as errorComponent};

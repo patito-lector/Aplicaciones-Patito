@@ -1,9 +1,13 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
-const CACHE = 'patito-lector-v2';
+const CACHE = 'patito-lector-v3';
 const ASSETS = [
   './', 'index.html', 'manifest.json',
+  'inicio/patito.webp', 'inicio/patito.mp4',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
-  'fonts/croissant-one.woff2', 'fonts/josefin-sans.woff2'
+  'fonts/croissant-one.woff2', 'fonts/josefin-sans.woff2',
+  'lecturas/', 'lecturas/index.html',
+  'tienda/', 'tienda/index.html', 'tienda/img/logo.webp', 'tienda/img/saluda.webp', 'tienda/img/lee.webp',
+  'pomodoro/', 'pomodoro/index.html'
 ];
 
 self.addEventListener('install', e => {
@@ -18,15 +22,17 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Red primero para la app (así recibes actualizaciones); caché si no hay conexión.
+// Red primero (así recibes actualizaciones); caché si no hay conexión.
+// Las fotos de la tienda se guardan a medida que las ves.
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // El video se pide por partes (Range); lo servimos directo desde la red.
+  if (e.request.headers.has('range')) return;
   e.respondWith(
     fetch(e.request)
       .then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
         return res;
       })
       .catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))

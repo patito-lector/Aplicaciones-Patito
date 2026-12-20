@@ -1,6 +1,16 @@
-# Patito Lector · Mis lecturas 🐥✦
+# Patito Lector 🐥✦
 
-App móvil (PWA) para llevar tu vida lectora con el estilo de **Patito Lector**:
+Una sola app móvil (PWA) con todo Patito Lector. Al abrirla aparece **Patito animado** saludando y tres
+opciones:
+
+- **Lecturas** (`lecturas/`): tus reseñas, TBR y reto lector del año.
+- **Tienda** (`tienda/`): catálogo de citas a ciegas con un libro, ebooks, cajitas y accesorios.
+- **Pomodoro** (`pomodoro/`): por ahora una página de "muy pronto"; aquí va la app de pomodoro.
+
+En cada sección, el botón **‹** de arriba a la izquierda vuelve al inicio.
+
+## Lecturas
+
 
 - **Leídos**: registra cada libro con puntuación de 0,5 a 5 estrellas, fechas y tu reseña.
 - **Librero**: tus leídos del año como lomos en un gran librero de madera (el grosor depende de
@@ -30,8 +40,14 @@ python3 -m http.server 8000
 
 ## Archivos
 
-- `index.html`: toda la app (HTML, estilos y lógica).
+- `index.html`: portada con Patito y los tres botones.
+- `inicio/patito.mp4`: animación de Patito. Trae arriba el color y abajo la transparencia; la portada
+  las junta para que Patito quede recortado sobre el fondo. `inicio/patito.webp` es la imagen fija que se ve
+  mientras carga (y si el teléfono tiene activado *reducir movimiento*).
+- `lecturas/index.html`: app de lecturas.
+- `tienda/index.html`, `tienda/fotos/`, `tienda/img/`: tienda con las fotos de los productos.
+- `pomodoro/index.html`: sección Pomodoro.
 - `manifest.json`: nombre, colores e iconos para instalarla.
-- `sw.js`: caché para usarla sin conexión.
+- `sw.js`: caché para usarla sin conexión (cubre todas las secciones).
 - `icons/`: logo de Patito Lector.
 - `fonts/`: tipografías Croissant One y Josefin Sans (SIL Open Font License).

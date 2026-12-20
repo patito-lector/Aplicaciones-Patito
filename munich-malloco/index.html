@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Munich Malloco · Tradición Alemana y Chilena desde 1930 | Reserva Ahora</title>
+<meta name="description" content="Munich Malloco: cocina alemana y chilena, hora del té con kuchenes y granja educativa en Malloco, Peñaflor, desde 1930.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400&family=UnifrakturMaguntia&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#16324f; --navy-d:#0d2135; --sky:#5b8fc7; --cream:#f6efe2; --paper:#fbf7ef;
+  --amber:#e0a033; --amber-d:#b8761a; --foam:#fffaf0; --red:#b9342c; --green:#2f5d3a; --ink:#22201c;
+  --serif:'Fraunces',Georgia,serif; --sans:'Work Sans',system-ui,sans-serif; --black:'UnifrakturMaguntia',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);overflow-x:hidden;line-height:1.6}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+.wrap{width:min(1150px,92vw);margin:0 auto}
+.raute{background-color:#fff;background-image:
+  linear-gradient(135deg,var(--sky) 25%,transparent 25%),linear-gradient(225deg,var(--sky) 25%,transparent 25%),
+  linear-gradient(45deg,var(--sky) 25%,transparent 25%),linear-gradient(315deg,var(--sky) 25%,#fff 25%);
+  background-size:28px 48px;background-position:14px 0,14px 0,0 0,0 0}
+
+/* progress bar */
+#progress{position:fixed;top:0;left:0;height:5px;width:100%;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,var(--navy),var(--sky) 50%,var(--red));z-index:100}
+
+/* nav */
+nav{position:fixed;inset:5px 0 auto;z-index:90;transition:background .4s,box-shadow .4s,padding .4s;padding:18px 0}
+nav.solid{background:rgba(251,247,239,.94);backdrop-filter:blur(8px);box-shadow:0 4px 24px rgba(0,0,0,.08);padding:10px 0}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{font-family:var(--black);font-size:1.7rem;color:var(--foam);text-decoration:none;transition:color .4s;white-space:nowrap}
+nav.solid .logo{color:var(--navy)}
+nav ul{display:flex;gap:26px;list-style:none}
+nav ul a{text-decoration:none;color:var(--foam);font-weight:500;font-size:.95rem;position:relative;transition:color .4s}
+nav.solid ul a{color:var(--navy)}
+nav ul a::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:100%;background:var(--amber);transform:scaleX(0);transition:transform .3s}
+nav ul a:hover::after{transform:scaleX(1)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 24px;font:600 1rem var(--sans);
+  text-decoration:none;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s;box-shadow:0 6px 0 #7d1f19}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 #7d1f19}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #7d1f19}
+.btn.ghost{background:rgba(13,33,53,.35);backdrop-filter:blur(4px);border:2px solid currentColor;box-shadow:none;color:var(--foam)}
+.burger{display:none;background:none;border:0;color:var(--foam);font-size:1.8rem;cursor:pointer}
+nav.solid .burger{color:var(--navy)}
+
+/* hero */
+.hero{position:relative;height:100vh;min-height:620px;overflow:hidden;background:linear-gradient(180deg,#1b3d63 0%,#3f6f9f 45%,#e9b872 80%,#f0c98e 100%);color:var(--foam)}
+.hero .layer{position:absolute;left:0;width:100%;will-change:transform}
+.hero .sun{position:absolute;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#fff3c4,#f6c05a 60%,transparent 70%);top:30%;left:72%;filter:blur(1px)}
+.hero-text::before{content:"";position:absolute;inset:15% 10% 20%;background:radial-gradient(ellipse,rgba(13,33,53,.45),transparent 70%);z-index:-1}
+.hero-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 5vw;z-index:5}
+.since{font-family:var(--serif);letter-spacing:.4em;text-transform:uppercase;font-size:.85rem;opacity:.9}
+.hero h1{font-family:var(--black);font-weight:400;font-size:clamp(3.6rem,11vw,9rem);line-height:.95;margin:.15em 0 .1em;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+.hero h1 span{display:inline-block;opacity:0;transform:translateY(60px) rotate(8deg);animation:drop .9s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes drop{to{opacity:1;transform:none}}
+.hero p.tag{text-shadow:0 2px 12px rgba(0,0,0,.5);font-family:var(--serif);font-style:italic;font-size:clamp(1.1rem,2.4vw,1.6rem);max-width:640px;opacity:0;animation:fade 1s 1.2s forwards}
+.hero .cta{display:flex;gap:14px;margin-top:28px;opacity:0;animation:fade 1s 1.5s forwards;flex-wrap:wrap;justify-content:center}
+@keyframes fade{to{opacity:1}}
+.scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:6;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--navy-d)}
+.scroll-hint i{width:24px;height:38px;border:2px solid currentColor;border-radius:14px;position:relative}
+.scroll-hint i::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:currentColor;animation:wheel 1.6s infinite}
+@keyframes wheel{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(12px)}}
+.flags{position:absolute;top:84px;left:0;width:100%;z-index:4;pointer-events:none}
+.flags path{fill:none;stroke:#fff;stroke-width:1.5;opacity:.7}
+
+/* generic sections */
+section{position:relative}
+.pad{padding:clamp(80px,12vw,150px) 0}
+.eyebrow{font-family:var(--serif);letter-spacing:.3em;text-transform:uppercase;font-size:.8rem;color:var(--red);font-weight:700}
+h2{font-family:var(--serif);font-weight:900;font-size:clamp(2.2rem,5.5vw,4rem);line-height:1.05;color:var(--navy);margin:.3em 0 .4em}
+h2 em{font-family:var(--black);font-style:normal;font-weight:400;color:var(--red)}
+.lead{font-size:1.15rem;max-width:620px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(50px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.l{transform:translateX(-70px)} .rv.r{transform:translateX(70px)} .rv.z{transform:scale(.85)}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.12s}.d2{transition-delay:.24s}.d3{transition-delay:.36s}.d4{transition-delay:.48s}
+
+/* marquee */
+.marquee{background:var(--navy);color:var(--foam);overflow:hidden;padding:18px 0;border-block:6px solid var(--amber)}
+.marquee .track{display:flex;gap:48px;white-space:nowrap;font-family:var(--serif);font-size:1.6rem;font-weight:700;width:max-content;will-change:transform}
+.marquee .track span:nth-child(odd){font-family:var(--black);font-weight:400;color:var(--amber)}
+
+/* story */
+.story{background:var(--cream)}
+.story .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:center}
+.counters{display:flex;gap:34px;margin-top:34px;flex-wrap:wrap}
+.counter b{display:block;font-family:var(--serif);font-weight:900;font-size:3rem;color:var(--navy);line-height:1}
+.counter small{font-size:.9rem;color:#5a5348}
+.frame{position:relative;aspect-ratio:4/5;border-radius:200px 200px 16px 16px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(22,50,79,.5);border:10px solid #fff}
+.frame svg{width:100%;height:100%}
+.stamp{position:absolute;right:-24px;bottom:40px;width:130px;height:130px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;text-align:center;font-family:var(--serif);font-weight:700;line-height:1.1;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.stamp svg{position:absolute;inset:0;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* timeline horizontal pinned */
+.timeline{height:420vh;background:var(--navy-d);color:var(--foam)}
+.timeline .sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.timeline h2{color:var(--foam)}
+.tl-track{display:flex;gap:4vw;padding-left:8vw;will-change:transform}
+.tl-card{flex:0 0 min(420px,78vw);background:var(--foam);color:var(--ink);border-radius:20px;padding:34px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.tl-card .yr{font-family:var(--black);font-size:4.4rem;color:var(--red);line-height:1}
+.tl-card h3{font-family:var(--serif);font-size:1.5rem;color:var(--navy);margin:.3em 0}
+.tl-card .ico{position:absolute;top:24px;right:26px;font-size:2.6rem}
+.tl-line{height:4px;background:rgba(255,255,255,.15);margin:40px 8vw 0;border-radius:2px;overflow:hidden}
+.tl-line i{display:block;height:100%;width:100%;background:var(--amber);transform-origin:0;transform:scaleX(0)}
+
+/* beer section */
+.beer{background:linear-gradient(180deg,var(--paper),var(--cream))}
+.beer .grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.glass-wrap{position:relative;display:flex;justify-content:center}
+#glass{width:min(320px,70vw);filter:drop-shadow(0 30px 30px rgba(0,0,0,.15))}
+.prost{position:absolute;top:10%;right:6%;font-family:var(--black);font-size:3rem;color:var(--red);transform:rotate(-12deg) scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.prost.show{transform:rotate(-12deg) scale(1)}
+.beer-list{list-style:none;margin-top:24px;display:grid;gap:12px}
+.beer-list li{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:14px 18px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.beer-list .dot{width:18px;height:18px;border-radius:50%;flex:none}
+
+/* menu */
+.menu{background:var(--navy);color:var(--foam);overflow:hidden}
+.menu h2{color:var(--foam)}
+.menu .raute-strip{position:absolute;top:0;left:0;width:100%;height:16px;opacity:.9}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 40px}
+.tab{background:transparent;border:2px solid rgba(255,255,255,.35);color:var(--foam);padding:10px 22px;border-radius:999px;font:600 1rem var(--sans);cursor:pointer;transition:all .25s}
+.tab[aria-selected="true"],.tab:hover{background:var(--amber);border-color:var(--amber);color:var(--navy-d)}
+.dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.dish{background:var(--foam);color:var(--ink);border-radius:18px;padding:24px;position:relative;transform-style:preserve-3d;transition:transform .15s;cursor:default;animation:pop .5s both}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.95)}}
+.dish .emoji{font-size:2.8rem;display:block;margin-bottom:8px;transform:translateZ(30px)}
+.dish h3{font-family:var(--serif);color:var(--navy);font-size:1.3rem}
+.dish p{font-size:.93rem;color:#5a5348}
+.dish .orig{position:absolute;top:18px;right:18px;font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.orig.de{background:#e2ecf7;color:var(--navy)} .orig.cl{background:#fbe2df;color:var(--red)} .orig.mix{background:#f6e7c8;color:var(--amber-d)}
+
+/* pichanga builder */
+.builder{background:var(--cream)}
+.builder .grid{display:grid;grid-template-columns:1fr 1.1fr;gap:50px;align-items:center}
+.ingredients{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.ing{background:#fff;border:2px solid #e4d9c4;border-radius:999px;padding:9px 16px;font:500 .95rem var(--sans);cursor:pointer;transition:all .2s;user-select:none}
+.ing:hover{border-color:var(--navy);transform:translateY(-2px)}
+.ing.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.board{position:relative;aspect-ratio:1;max-width:480px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d9a86c,#b07a3e 60%,#8a5a2b);box-shadow:inset 0 0 0 14px #9b6833,inset 0 0 40px rgba(0,0,0,.35),0 30px 50px -10px rgba(0,0,0,.35)}
+.board .item{position:absolute;font-size:clamp(1.8rem,4.5vw,2.8rem);transform:translate(-50%,-50%) scale(0);transition:transform .45s cubic-bezier(.3,1.7,.5,1);pointer-events:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
+.board .item.show{transform:translate(-50%,-50%) scale(1) rotate(var(--rot))}
+.verdict{margin-top:18px;font-family:var(--serif);font-size:1.25rem;font-style:italic;min-height:2.2em;color:var(--navy)}
+.meter{height:12px;background:#e4d9c4;border-radius:6px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--red));transition:width .4s}
+
+/* once / tea */
+.once{background:var(--paper);overflow:hidden}
+.kuchen-row{display:flex;gap:24px;margin-top:40px;will-change:transform}
+.kuchen{flex:0 0 260px;background:#fff;border-radius:22px;padding:26px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.07);transition:transform .3s}
+.kuchen:hover{transform:translateY(-10px) rotate(-2deg)}
+.kuchen .k{font-size:4rem}
+.kuchen h3{font-family:var(--serif);color:var(--navy)}
+.kuchen p{font-size:.9rem;color:#6a6255}
+.steam{position:relative;display:inline-block}
+.steam::before,.steam::after{content:"";position:absolute;top:-26px;left:40%;width:6px;height:22px;border-radius:6px;background:rgba(150,140,120,.35);animation:steam 2.5s infinite}
+.steam::after{left:60%;animation-delay:1.2s}
+@keyframes steam{0%{opacity:0;transform:translateY(8px) scaleY(.6)}50%{opacity:1}100%{opacity:0;transform:translateY(-16px) scaleY(1.2)}}
+
+/* granja */
+.granja{background:linear-gradient(180deg,#bfe0f2 0%,#e4f2d6 55%,#8fbf6a 55%,#6fa24c 100%);overflow:hidden;min-height:100vh;display:flex;align-items:center}
+.granja .txt{position:relative;z-index:3;max-width:560px;background:rgba(255,255,255,.85);backdrop-filter:blur(4px);padding:36px;border-radius:24px}
+.animal{position:absolute;font-size:clamp(2.5rem,6vw,4.5rem);cursor:pointer;z-index:2;transition:filter .2s;user-select:none}
+.animal:hover{filter:drop-shadow(0 0 10px #fff)}
+.animal.jump{animation:jump .6s}
+@keyframes jump{30%{transform:translateY(-40px) rotate(-10deg)}60%{transform:translateY(0) rotate(5deg)}}
+.bubble{position:absolute;background:#fff;border-radius:14px;padding:6px 12px;font-weight:600;font-size:.95rem;white-space:nowrap;transform:translate(-50%,-100%);pointer-events:none;animation:bub 1.2s forwards;z-index:4;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+@keyframes bub{0%{opacity:0;margin-top:0}20%{opacity:1}100%{opacity:0;margin-top:-40px}}
+.cloud{position:absolute;font-size:4rem;opacity:.9;z-index:1}
+
+/* reviews */
+.quotes{background:var(--cream)}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:40px}
+.q{background:#fff;padding:30px;border-radius:20px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.05)}
+.q::before{content:"„";font-family:var(--serif);font-size:6rem;position:absolute;top:-40px;left:20px;color:var(--amber);line-height:1}
+.q p{font-family:var(--serif);font-style:italic;font-size:1.1rem}
+.q small{display:block;margin-top:14px;color:#7a7264}
+
+/* reserva */
+.reserva{background:var(--navy-d);color:var(--foam);overflow:hidden}
+.reserva h2{color:var(--foam)}
+.reserva .grid{display:grid;grid-template-columns:1fr 1.1fr;gap:60px;align-items:start}
+form{background:var(--foam);color:var(--ink);border-radius:24px;padding:34px;display:grid;gap:16px;grid-template-columns:1fr 1fr;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+form .full{grid-column:1/-1}
+label{font-weight:600;font-size:.85rem;color:var(--navy);display:grid;gap:6px}
+input,select,textarea{font:400 1rem var(--sans);padding:12px 14px;border:2px solid #e4d9c4;border-radius:12px;background:#fff;color:var(--ink);transition:border-color .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky)}
+.pax{display:flex;align-items:center;gap:10px}
+.pax button{width:42px;height:42px;border-radius:50%;border:2px solid var(--navy);background:#fff;color:var(--navy);font-size:1.3rem;cursor:pointer}
+.pax output{font-family:var(--serif);font-size:1.6rem;font-weight:700;min-width:40px;text-align:center}
+.ok{grid-column:1/-1;text-align:center;padding:20px;display:none}
+.ok.show{display:block;animation:pop .5s}
+.info{list-style:none;display:grid;gap:18px;margin-top:30px}
+.info li{display:flex;gap:14px;align-items:flex-start}
+.info span{font-size:1.5rem}
+.confetti{position:fixed;top:-20px;font-size:1.6rem;z-index:200;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+footer{background:#081626;color:#9fb3c8;padding:40px 0;text-align:center;font-size:.9rem}
+footer .logo{color:var(--foam);display:block;margin-bottom:8px;font-size:2rem}
+
+@media (max-width:860px){
+  nav ul{position:fixed;inset:0;background:var(--navy);flex-direction:column;align-items:center;justify-content:center;gap:30px;transform:translateY(-100%);transition:transform .4s}
+  nav ul.open{transform:none}
+  nav ul a,nav.solid ul a{color:var(--foam);font-size:1.4rem}
+  .burger{display:block;z-index:95}
+  nav .btn{display:none}
+  .story .grid,.beer .grid,.builder .grid,.reserva .grid{grid-template-columns:1fr}
+  .qgrid{grid-template-columns:1fr}
+  form{grid-template-columns:1fr}
+  .stamp{right:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav id="nav">
+  <div class="wrap">
+    <a href="#top" class="logo">Munich Malloco</a>
+    <ul id="menuList">
+      <li><a href="#historia">Historia</a></li>
+      <li><a href="#carta">Carta</a></li>
+      <li><a href="#once">Once</a></li>
+      <li><a href="#granja">Granja</a></li>
+      <li><a href="#reserva">Reservas</a></li>
+    </ul>
+    <a href="#reserva" class="btn">Reserva ahora</a>
+    <button class="burger" id="burger" aria-label="Abrir menú">☰</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="sun layer" data-speed="0.15"></div>
+  <svg class="flags" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 20 Q300 90 600 20 T1200 20"/>
+    <g id="pennants"></g>
+  </svg>
+  <!-- far mountains (cordillera) -->
+  <svg class="layer" data-speed="0.25" style="bottom:22%" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#7d93b4" d="M0 260 L120 150 L210 210 L330 90 L450 190 L560 60 L700 200 L820 110 L960 210 L1080 80 L1200 180 L1320 120 L1440 200 V320 H0Z"/>
+    <path fill="#fff" opacity=".85" d="M330 90 L300 125 L345 118 L365 135 L375 112Z M560 60 L525 105 L570 95 L590 110 L600 88Z M1080 80 L1050 115 L1090 108 L1110 122 L1118 100Z"/>
+  </svg>
+  <!-- hills -->
+  <svg class="layer" data-speed="0.45" style="bottom:6%" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#5f8a4c" d="M0 200 Q240 110 480 190 T960 170 T1440 180 V320 H0Z"/>
+  </svg>
+  <!-- house -->
+  <svg class="layer" data-speed="0.6" style="bottom:4%;height:42%" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <g transform="translate(560 90)">
+      <rect x="20" y="120" width="300" height="190" fill="#f4ead6"/>
+      <g stroke="#5a3a1e" stroke-width="8">
+        <line x1="20" y1="120" x2="320" y2="310"/><line x1="320" y1="120" x2="20" y2="310"/>
+        <line x1="170" y1="120" x2="170" y2="310"/><line x1="20" y1="215" x2="320" y2="215"/>
+      </g>
+      <rect x="20" y="120" width="300" height="190" fill="none" stroke="#5a3a1e" stroke-width="10"/>
+      <polygon points="0,125 170,0 340,125" fill="#9e3b2c"/>
+      <polygon points="120,80 170,42 220,80" fill="#f4ead6" stroke="#5a3a1e" stroke-width="6"/>
+      <rect x="140" y="230" width="60" height="80" fill="#5a3a1e"/>
+      <rect x="55" y="150" width="50" height="45" fill="#ffd77a" stroke="#5a3a1e" stroke-width="6"/>
+      <rect x="235" y="150" width="50" height="45" fill="#ffd77a" stroke="#5a3a1e" stroke-width="6"/>
+      <rect x="250" y="25" width="26" height="60" fill="#7a2c20"/>
+    </g>
+    <g fill="#3f6b33">
+      <ellipse cx="420" cy="330" rx="70" ry="90"/><ellipse cx="1010" cy="320" rx="80" ry="100"/><ellipse cx="1110" cy="340" rx="50" ry="70"/>
+    </g>
+  </svg>
+  <svg class="layer" data-speed="0.85" style="bottom:-2%" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#f0c98e" d="M0 120 Q360 60 720 110 T1440 90 V200 H0Z"/>
+  </svg>
+
+  <div class="hero-text">
+    <div class="since">Malloco · Peñaflor · desde 1930</div>
+    <h1 id="title" aria-label="Munich Malloco">Munich Malloco</h1>
+    <p class="tag">Donde Baviera y Chile se sientan a la misma mesa hace casi un siglo.</p>
+    <div class="cta">
+      <a class="btn" href="#reserva">🍺 Reserva tu mesa</a>
+      <a class="btn ghost" href="#historia">Conoce la historia</a>
+    </div>
+  </div>
+  <div class="scroll-hint"><i></i>Baja</div>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="track" id="mq">
+  <span>Prost!</span><span>Salud!</span><span>Kuchen</span><span>Pichanga alemana</span><span>Gemütlichkeit</span><span>Once</span><span>Schweinshaxe</span><span>Pastel de choclo</span>
+  <span>Prost!</span><span>Salud!</span><span>Kuchen</span><span>Pichanga alemana</span><span>Gemütlichkeit</span><span>Once</span><span>Schweinshaxe</span><span>Pastel de choclo</span>
+</div></div>
+
+<!-- HISTORIA -->
+<section class="story pad" id="historia">
+  <div class="wrap grid">
+    <div>
+      <div class="eyebrow rv">Nuestra historia</div>
+      <h2 class="rv d1">Un café al paso que se volvió <em>leyenda</em></h2>
+      <p class="lead rv d2">En 1930, cerca de cuarenta familias bávaras se asentaron en la zona de Malloco. Entre ellas estaba Anna Vielhuber, cuyos kuchenes convirtieron un pequeño café al borde del camino en punto de encuentro para todo el valle.</p>
+      <p class="rv d3" style="margin-top:14px">Con los años, Rodolfo Zahlhaas y su esposa chilena, Wilda Labarca, tomaron la posta junto a sus hijos. Hoy son sus bisnietas quienes cuidan la receta más importante: que cada visita se sienta como volver a casa.</p>
+      <div class="counters rv d4">
+        <div class="counter"><b data-count="1930" data-start="1900">1900</b><small>año de fundación</small></div>
+        <div class="counter"><b data-count="4">0</b><small>generaciones</small></div>
+        <div class="counter"><b data-count="40">0</b><small>familias bávaras fundadoras</small></div>
+      </div>
+    </div>
+    <div class="rv r" style="position:relative">
+      <div class="frame">
+        <svg viewBox="0 0 400 500" aria-label="Ilustración: familia fundadora frente al café">
+          <defs><filter id="sep"><feColorMatrix values=".39 .77 .19 0 0 .35 .69 .17 0 0 .27 .53 .13 0 0 0 0 0 1 0"/></filter></defs>
+          <g filter="url(#sep)">
+            <rect width="400" height="500" fill="#c9d6e3"/>
+            <rect y="330" width="400" height="170" fill="#8aa26a"/>
+            <rect x="60" y="170" width="280" height="170" fill="#efe3c8" stroke="#5a3a1e" stroke-width="6"/>
+            <polygon points="40,175 200,70 360,175" fill="#9e3b2c"/>
+            <rect x="170" y="250" width="60" height="90" fill="#5a3a1e"/>
+            <rect x="90" y="200" width="50" height="40" fill="#fff3c4" stroke="#5a3a1e" stroke-width="5"/>
+            <rect x="260" y="200" width="50" height="40" fill="#fff3c4" stroke="#5a3a1e" stroke-width="5"/>
+            <text x="200" y="160" text-anchor="middle" font-family="UnifrakturMaguntia" font-size="28" fill="#5a3a1e">Café</text>
+            <g fill="#3a2a1e">
+              <circle cx="110" cy="365" r="14"/><rect x="96" y="380" width="28" height="60" rx="10"/>
+              <circle cx="150" cy="370" r="12"/><path d="M136 384 h28 l8 56 h-44z" fill="#6b3b3b"/>
+              <circle cx="290" cy="372" r="10"/><rect x="280" y="384" width="20" height="44" rx="8"/>
+              <circle cx="320" cy="366" r="13"/><rect x="306" y="380" width="28" height="60" rx="10"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="stamp">
+        <svg viewBox="0 0 130 130" aria-hidden="true"><defs><path id="circ" d="M65 65 m-50 0 a50 50 0 1 1 100 0 a50 50 0 1 1 -100 0"/></defs>
+          <text font-size="11" fill="#fff" letter-spacing="3" font-family="Work Sans" font-weight="600"><textPath href="#circ" textLength="310" lengthAdjust="spacing">TRADICIÓN · FAMILIA · MALLOCO ·</textPath></text></svg>
+        <span>Seit<br>1930</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="timeline" id="timeline">
+  <div class="sticky">
+    <div class="wrap"><div class="eyebrow" style="color:var(--amber)">Casi un siglo</div><h2>Un viaje en el <em style="color:var(--amber)">tiempo</em></h2></div>
+    <div class="tl-track" id="tlTrack">
+      <article class="tl-card"><span class="ico">⛵</span><div class="yr">1930</div><h3>Llegan desde Baviera</h3><p>Un grupo de familias bávaras cruza el océano y echa raíces en los campos de Malloco, al pie de la cordillera.</p></article>
+      <article class="tl-card"><span class="ico">☕</span><div class="yr">Café</div><h3>Los kuchenes de Anna</h3><p>Anna Vielhuber abre un café al paso. El aroma a kuchen recién horneado empieza a atraer a viajeros de todo el valle.</p></article>
+      <article class="tl-card"><span class="ico">💍</span><div class="yr">Familia</div><h3>Baviera se casa con Chile</h3><p>Rodolfo Zahlhaas y Wilda Labarca unen dos cocinas: chucrut junto a pastel de choclo, cerveza junto a vino del valle.</p></article>
+      <article class="tl-card"><span class="ico">🐐</span><div class="yr">Granja</div><h3>Nace la granja educativa</h3><p>Niñas y niños descubren a los animales de campo mientras sus familias disfrutan de la once.</p></article>
+      <article class="tl-card"><span class="ico">🍻</span><div class="yr">Hoy</div><h3>Cuarta generación</h3><p>Las bisnietas mantienen vivas las recetas, la música y esa palabra intraducible: <em>Gemütlichkeit</em>.</p></article>
+    </div>
+    <div class="tl-line"><i id="tlLine"></i></div>
+  </div>
+</section>
+
+<!-- CERVEZA -->
+<section class="beer pad" id="cerveza">
+  <div class="wrap grid">
+    <div class="glass-wrap rv l">
+      <svg id="glass" viewBox="0 0 200 300" aria-label="Jarra de cerveza que se llena al bajar">
+        <defs>
+          <clipPath id="mug"><path d="M30 40 H150 L144 280 Q144 290 134 290 H46 Q36 290 36 280Z"/></clipPath>
+          <linearGradient id="beerG" x1="0" x2="1"><stop offset="0" stop-color="#f0b443"/><stop offset=".5" stop-color="#e09a24"/><stop offset="1" stop-color="#c47d14"/></linearGradient>
+        </defs>
+        <path d="M150 90 Q195 95 192 160 Q190 220 146 225" fill="none" stroke="#cfe0ea" stroke-width="16" stroke-linecap="round"/>
+        <g clip-path="url(#mug)">
+          <rect x="0" y="0" width="200" height="300" fill="#eaf3f8"/>
+          <g id="beerFill" transform="translate(0 260)">
+            <rect x="0" y="10" width="200" height="300" fill="url(#beerG)"/>
+            <path id="foam" d="M0 12 Q15 -6 30 10 T60 8 T90 10 T120 6 T150 10 T180 8 T210 10 V24 H0Z" fill="#fffaf0"/>
+            <g fill="#fff" opacity=".6" id="bubbles">
+              <circle cx="60" cy="120" r="3"/><circle cx="100" cy="160" r="2.5"/><circle cx="120" cy="90" r="2"/><circle cx="80" cy="200" r="3"/><circle cx="130" cy="230" r="2"/>
+            </g>
+          </g>
+        </g>
+        <path d="M30 40 H150 L144 280 Q144 290 134 290 H46 Q36 290 36 280Z" fill="none" stroke="#b9cfdc" stroke-width="5"/>
+        <g stroke="#fff" stroke-width="5" opacity=".5"><line x1="58" y1="60" x2="62" y2="270"/><line x1="90" y1="60" x2="90" y2="270"/><line x1="122" y1="60" x2="118" y2="270"/></g>
+      </svg>
+      <div class="prost" id="prost">Prost!</div>
+    </div>
+    <div>
+      <div class="eyebrow rv">Bierstube</div>
+      <h2 class="rv d1">Baja despacio… la jarra se <em>llena</em></h2>
+      <p class="lead rv d2">Clásicas cervezas de trigo alemanas, como Erdinger, conviven en la barra con cervezas artesanales chilenas. Bien heladas, con espuma de dos dedos, como manda la tradición.</p>
+      <ul class="beer-list">
+        <li class="rv d2"><span class="dot" style="background:#f0c04a"></span><div><b>Weissbier</b><br><small>Trigo, turbia y frutal. La favorita para el calor del valle.</small></div></li>
+        <li class="rv d3"><span class="dot" style="background:#c47d14"></span><div><b>Lager dorada</b><br><small>Limpia, refrescante, perfecta con embutidos.</small></div></li>
+        <li class="rv d4"><span class="dot" style="background:#5a2c12"></span><div><b>Artesanal chilena</b><br><small>Pregunta por las opciones locales de temporada.</small></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CARTA -->
+<section class="menu pad" id="carta">
+  <div class="raute-strip raute"></div>
+  <div class="wrap">
+    <div class="eyebrow rv" style="color:var(--amber)">La carta</div>
+    <h2 class="rv d1">Dos cocinas, <em style="color:var(--amber)">una mesa</em></h2>
+    <div class="tabs rv d2" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-f="all">Todo</button>
+      <button class="tab" role="tab" aria-selected="false" data-f="de">🇩🇪 Alemana</button>
+      <button class="tab" role="tab" aria-selected="false" data-f="cl">🇨🇱 Chilena</button>
+      <button class="tab" role="tab" aria-selected="false" data-f="mix">Mestiza</button>
+    </div>
+    <div class="dishes" id="dishes"></div>
+    <p style="margin-top:28px;opacity:.7;font-size:.85rem">Carta referencial. Consulta disponibilidad y precios al reservar.</p>
+  </div>
+</section>
+
+<!-- PICHANGA BUILDER -->
+<section class="builder pad" id="pichanga">
+  <div class="wrap grid">
+    <div>
+      <div class="eyebrow rv">Juega con nosotros</div>
+      <h2 class="rv d1">Arma tu <em>Pichanga Alemana</em></h2>
+      <p class="rv d2">Nuestro plato estrella mezcla embutidos alemanes, chucrut, nabo rallado, pepinillos y rabanitos con salsa curry y mostaza. ¿Te atreves a armar la tuya? Toca los ingredientes.</p>
+      <div class="ingredients rv d3" id="ings"></div>
+      <div class="rv d4">
+        <small><b>Nivel de autenticidad</b></small>
+        <div class="meter"><i id="meter"></i></div>
+        <div class="verdict" id="verdict">La tabla está vacía… ¡empieza a sumar!</div>
+        <button class="btn" id="clearBoard" style="margin-top:10px;font-size:.9rem;padding:9px 18px">Limpiar tabla</button>
+      </div>
+    </div>
+    <div class="rv z"><div class="board" id="board" aria-live="polite"></div></div>
+  </div>
+</section>
+
+<!-- ONCE -->
+<section class="once pad" id="once">
+  <div class="wrap">
+    <div class="eyebrow rv">Kaffee und Kuchen · Hora del té</div>
+    <h2 class="rv d1">La once más <em>alemana</em> de Chile <span class="steam">☕</span></h2>
+    <p class="lead rv d2">Repostería de las dos tradiciones, horneada en casa con recetas que pasan de abuela a bisnieta. Desliza y elige tu favorito.</p>
+  </div>
+  <div class="kuchen-row" id="kRow">
+    <div class="kuchen"><div class="k">🍰</div><h3>Kuchen de frambuesa</h3><p>Masa quebrada, crema y frambuesas del valle.</p></div>
+    <div class="kuchen"><div class="k">🍎</div><h3>Apfelstrudel</h3><p>Manzana, canela y pasas en hojaldre tibio.</p></div>
+    <div class="kuchen"><div class="k">🍫</div><h3>Selva Negra</h3><p>Bizcocho de chocolate, guindas y crema.</p></div>
+    <div class="kuchen"><div class="k">🥧</div><h3>Kuchen de nuez</h3><p>Caramelizado, crujiente, imposible comer uno solo.</p></div>
+    <div class="kuchen"><div class="k">🥐</div><h3>Berlines</h3><p>Rellenos de crema pastelera o manjar.</p></div>
+    <div class="kuchen"><div class="k">🍞</div><h3>Pan amasado</h3><p>Con mantequilla, palta o mermelada casera.</p></div>
+    <div class="kuchen"><div class="k">🧁</div><h3>Torta de mil hojas</h3><p>Capas finas con manjar, al estilo chileno.</p></div>
+  </div>
+</section>
+
+<!-- GRANJA -->
+<section class="granja" id="granja">
+  <span class="cloud" data-drift="1" style="top:8%;left:10%">☁️</span>
+  <span class="cloud" data-drift="-1" style="top:16%;left:70%">☁️</span>
+  <div class="wrap" style="position:relative;z-index:3">
+    <div class="txt rv l">
+      <div class="eyebrow">Para los más chicos</div>
+      <h2>Una granja <em>educativa</em></h2>
+      <p>Mientras los grandes disfrutan, los niños conocen de cerca a los animales del campo. Haz clic en ellos para saludarlos 👇</p>
+    </div>
+  </div>
+  <span class="animal" data-say="¡Muuu!" style="bottom:10%;left:56%">🐄</span>
+  <span class="animal" data-say="¡Beee!" style="bottom:22%;left:76%">🐑</span>
+  <span class="animal" data-say="¡Meee!" style="bottom:6%;left:86%">🐐</span>
+  <span class="animal" data-say="¡Oink!" style="bottom:4%;left:40%">🐖</span>
+  <span class="animal" data-say="¡Cocoroco!" style="bottom:28%;left:62%">🐓</span>
+  <span class="animal" data-say="¡Cuac!" style="bottom:14%;left:8%">🦆</span>
+  <span class="animal" data-say="¡Hiii!" style="bottom:30%;left:88%">🐴</span>
+</section>
+
+<!-- RESEÑAS -->
+<section class="quotes pad">
+  <div class="wrap">
+    <div class="eyebrow rv">Lo que se dice</div>
+    <h2 class="rv d1">Un clásico de <em>Peñaflor</em></h2>
+    <div class="qgrid">
+      <div class="q rv d1"><p>Un restaurante de casi cien años de tradición, con tesoros escondidos en cada rincón.</p><small>— Inspirado en La Tercera</small></div>
+      <div class="q rv d2"><p>El epicentro de la cultura alemana en la Región Metropolitana.</p><small>— Inspirado en Meteored</small></div>
+      <div class="q rv d3"><p>Kuchen, granja educativa y hospedaje: el histórico restaurante alemán a 30 minutos de Santiago.</p><small>— Inspirado en En Cancha</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- RESERVA -->
+<section class="reserva pad" id="reserva">
+  <div class="wrap grid">
+    <div>
+      <div class="eyebrow rv" style="color:var(--amber)">Te esperamos</div>
+      <h2 class="rv d1">Reserva tu <em style="color:var(--amber)">mesa</em></h2>
+      <p class="lead rv d2">Almuerzos familiares, once de domingo, celebraciones o una cerveza al atardecer con vista a la cordillera.</p>
+      <ul class="info">
+        <li class="rv d2"><span>📍</span><div><b>Malloco, Peñaflor</b><br><small>Región Metropolitana · a unos 30 minutos de Santiago</small></div></li>
+        <li class="rv d3"><span>🍽️</span><div><b>Restaurante · Once · Eventos</b><br><small>Cocina alemana y chilena, repostería casera</small></div></li>
+        <li class="rv d4"><span>🐐</span><div><b>Granja educativa</b><br><small>Ideal para venir en familia</small></div></li>
+      </ul>
+    </div>
+    <form id="form" class="rv r" novalidate>
+      <label class="full">Nombre<input name="nombre" required placeholder="Tu nombre"></label>
+      <label>Fecha<input type="date" name="fecha" required id="fecha"></label>
+      <label>Hora<select name="hora" required>
+        <option value="">Elige</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>17:00 · Once</option><option>17:30 · Once</option><option>20:00</option>
+      </select></label>
+      <label>Personas
+        <div class="pax"><button type="button" data-d="-1" aria-label="Menos">−</button><output id="pax">2</output><button type="button" data-d="1" aria-label="Más">+</button></div>
+      </label>
+      <label>Ocasión<select name="ocasion"><option>Almuerzo</option><option>Once</option><option>Cumpleaños</option><option>Aniversario</option><option>Evento</option></select></label>
+      <label class="full">Teléfono<input name="tel" type="tel" required placeholder="+56 9 ..."></label>
+      <label class="full">Comentarios<textarea name="msg" rows="3" placeholder="Silla para bebé, alergias, mesa en terraza..."></textarea></label>
+      <button class="btn full" type="submit" style="justify-content:center">🍻 Confirmar reserva</button>
+      <div class="ok" id="ok"><div style="font-size:3rem">🥨</div><h3 style="font-family:var(--serif);color:var(--navy)">Danke schön!</h3><p id="okTxt"></p></div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <span class="logo">Munich Malloco</span>
+  Tradición alemana y chilena desde 1930 · Malloco, Peñaflor, Chile
+</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Title letters */
+const t=$('#title');t.innerHTML=t.textContent.split('').map((c,i)=>c===' '?'<br>':`<span aria-hidden="true" style="animation-delay:${.05*i}s">${c}</span>`).join('');
+
+/* Pennants: hang along the quadratic curve M0 20 Q300 90 600 20 T1200 20 */
+const pg=$('#pennants');for(let i=0;i<24;i++){const x=i*50+8,u=(x%600)/600,dir=x<600?1:-1,y=20+dir*70*u*(1-u);
+  const p=document.createElementNS('http://www.w3.org/2000/svg','polygon');p.setAttribute('points',`${x},${y} ${x+32},${y} ${x+16},${y+28}`);
+  p.setAttribute('fill',i%2?'#5b8fc7':'#fff');pg.appendChild(p)}
+
+/* Burger */
+$('#burger').onclick=()=>$('#menuList').classList.toggle('open');
+$$('#menuList a').forEach(a=>a.onclick=()=>$('#menuList').classList.remove('open'));
+
+/* Reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+$$('.rv').forEach(el=>io.observe(el));
+
+/* Counters */
+const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;co.unobserve(e.target);
+  const el=e.target,end=+el.dataset.count,start=+(el.dataset.start||0),t0=performance.now(),dur=1800;
+  (function tick(n){const p=Math.min(1,(n-t0)/dur),v=Math.round(start+(end-start)*(1-Math.pow(1-p,3)));el.textContent=v;if(p<1)requestAnimationFrame(tick)})(t0)}),{threshold:.6});
+$$('[data-count]').forEach(el=>co.observe(el));
+
+/* Scroll-driven stuff */
+const nav=$('#nav'),prog=$('#progress'),layers=$$('.hero .layer'),mq=$('#mq'),tl=$('#timeline'),tlTrack=$('#tlTrack'),tlLine=$('#tlLine'),
+  beerSec=$('#cerveza'),beerFill=$('#beerFill'),prost=$('#prost'),kRow=$('#kRow'),onceSec=$('#once'),granja=$('#granja'),clouds=$$('.cloud');
+let ticking=false;
+function onScroll(){
+  const y=scrollY,vh=innerHeight,docH=document.documentElement.scrollHeight-vh;
+  prog.style.transform=`scaleX(${y/docH})`;
+  nav.classList.toggle('solid',y>vh*.6);
+  if(!reduce&&y<vh*1.2)layers.forEach(l=>l.style.transform=`translateY(${y*l.dataset.speed}px)`);
+  mq.style.transform=`translateX(${-(y*.35)%(mq.scrollWidth/2)}px)`;
+  // horizontal timeline
+  const r=tl.getBoundingClientRect(),total=tl.offsetHeight-vh,p=Math.min(1,Math.max(0,-r.top/total));
+  const maxX=tlTrack.scrollWidth-innerWidth+innerWidth*.16;
+  tlTrack.style.transform=`translateX(${-p*maxX}px)`;tlLine.style.transform=`scaleX(${p})`;
+  // beer fill
+  const br=beerSec.getBoundingClientRect(),bp=Math.min(1,Math.max(0,(vh-br.top)/(vh+br.height*.3)));
+  beerFill.setAttribute('transform',`translate(0 ${260-bp*235})`);prost.classList.toggle('show',bp>.95);
+  // kuchen row
+  const or=onceSec.getBoundingClientRect();kRow.style.transform=`translateX(${(or.top/vh)*220-80}px)`;
+  // clouds
+  const gr=granja.getBoundingClientRect();clouds.forEach(c=>c.style.transform=`translateX(${gr.top*.3*c.dataset.drift}px)`);
+  ticking=false;
+}
+addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(onScroll);ticking=true}},{passive:true});
+addEventListener('resize',onScroll);onScroll();
+
+/* foam wobble */
+let ft=0;(function wob(){ft+=.04;const a=Math.sin(ft)*4;
+  $('#foam').setAttribute('d',`M0 12 Q15 ${-6+a} 30 10 T60 ${8-a} T90 10 T120 ${6+a} T150 10 T180 ${8-a} T210 10 V24 H0Z`);
+  $$('#bubbles circle').forEach((c,i)=>{let cy=+c.getAttribute('cy')-(.6+i*.15);if(cy<20)cy=260;c.setAttribute('cy',cy)});
+  if(!reduce)requestAnimationFrame(wob)})();
+
+/* Menu */
+const dishes=[
+ {f:'de',e:'🥨',n:'Pichanga Alemana',d:'Embutidos, chucrut, nabo rallado, pepinillos y rabanitos con salsa curry y mostaza.'},
+ {f:'de',e:'🍖',n:'Schweinshaxe',d:'Codillo de cerdo dorado, con chucrut y puré de papas.'},
+ {f:'de',e:'🌭',n:'Salchichas bávaras',d:'Weisswurst y bratwurst con mostaza dulce y pretzel.'},
+ {f:'de',e:'🥩',n:'Schnitzel',d:'Escalope apanado con ensalada de papas alemana.'},
+ {f:'cl',e:'🌽',n:'Pastel de choclo',d:'En greda, con pino, pollo y azúcar quemada (temporada).'},
+ {f:'cl',e:'🥟',n:'Empanadas de pino',d:'Horneadas, jugosas, como en el campo.'},
+ {f:'cl',e:'🍲',n:'Cazuela',d:'De vacuno o ave, con zapallo, choclo y papa.'},
+ {f:'mix',e:'🥪',n:'Lomito alemán',d:'Lomito con chucrut, pepinillo y mostaza en pan amasado.'},
+ {f:'mix',e:'🍰',n:'Once Munich',d:'Kuchen, pan amasado, agregados y café de grano.'}
+];
+const box=$('#dishes'),lab={de:'Alemana',cl:'Chilena',mix:'Mestiza'};
+function renderMenu(f){box.innerHTML=dishes.filter(d=>f==='all'||d.f===f).map((d,i)=>`<article class="dish" style="animation-delay:${i*.06}s"><span class="orig ${d.f}">${lab[d.f]}</span><span class="emoji">${d.e}</span><h3>${d.n}</h3><p>${d.d}</p></article>`).join('');
+  $$('.dish').forEach(c=>{c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(600px) rotateY(${x*14}deg) rotateX(${-y*14}deg) translateY(-6px)`};c.onmouseleave=()=>c.style.transform=''})}
+$$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));renderMenu(b.dataset.f)});
+renderMenu('all');
+
+/* Pichanga builder */
+const ings=[
+ {e:'🌭',n:'Embutidos',ok:1,c:3},{e:'🥬',n:'Chucrut',ok:1,c:3},{e:'🥒',n:'Pepinillos',ok:1,c:3},{e:'🫜',n:'Rabanitos',ok:1,c:3},
+ {e:'🥕',n:'Nabo rallado',ok:1,c:2},{e:'🍛',n:'Salsa curry',ok:1,c:1},{e:'🟡',n:'Mostaza',ok:1,c:1},{e:'🥨',n:'Pretzel',ok:.5,c:1},
+ {e:'🍍',n:'Piña',ok:-1,c:2},{e:'🍫',n:'Chocolate',ok:-1,c:2}
+];
+const board=$('#board'),ingBox=$('#ings'),meter=$('#meter'),verdict=$('#verdict');
+ingBox.innerHTML=ings.map((g,i)=>`<button class="ing" data-i="${i}" aria-pressed="false">${g.e} ${g.n}</button>`).join('');
+function place(i){const g=ings[i],out=[];for(let k=0;k<g.c;k++){const a=Math.random()*Math.PI*2,r=Math.random()*34+4;
+  const s=document.createElement('span');s.className='item';s.dataset.i=i;s.textContent=g.e;s.style.left=50+Math.cos(a)*r+'%';s.style.top=50+Math.sin(a)*r+'%';s.style.setProperty('--rot',(Math.random()*60-30)+'deg');
+  board.appendChild(s);setTimeout(()=>s.classList.add('show'),30+k*90)}}
+function score(){const on=$$('.ing.on').map(b=>ings[b.dataset.i]);let s=on.reduce((a,g)=>a+g.ok,0);const pct=Math.max(0,Math.min(100,s/7*100));meter.style.width=pct+'%';
+  const bad=on.some(g=>g.ok<0);
+  verdict.textContent=!on.length?'La tabla está vacía… ¡empieza a sumar!':bad?'Hmm… la bisabuela Anna no aprobaría eso 😅':pct>=100?'¡Wunderbar! Una pichanga digna de 1930 🏆':pct>=60?'¡Vas muy bien! Falta poquito…':'Buen comienzo, sigue sumando.';
+  if(pct>=100&&!bad)confetti(['🥨','🍺','🌭','🇩🇪','🇨🇱'])}
+ingBox.onclick=e=>{const b=e.target.closest('.ing');if(!b)return;const on=b.classList.toggle('on');b.setAttribute('aria-pressed',on);
+  if(on)place(b.dataset.i);else $$(`.item[data-i="${b.dataset.i}"]`).forEach(s=>{s.classList.remove('show');setTimeout(()=>s.remove(),400)});score()};
+$('#clearBoard').onclick=()=>{$$('.ing.on').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed',false)});board.innerHTML='';score()};
+
+
+/* Animals */
+$$('.animal').forEach(a=>a.onclick=()=>{a.classList.remove('jump');void a.offsetWidth;a.classList.add('jump');
+  const b=document.createElement('div');b.className='bubble';b.textContent=a.dataset.say;b.style.left=a.offsetLeft+a.offsetWidth/2+'px';b.style.top=a.offsetTop+'px';
+  granja.appendChild(b);setTimeout(()=>b.remove(),1200)});
+
+/* Confetti */
+function confetti(set){if(reduce)return;for(let i=0;i<28;i++){const c=document.createElement('span');c.className='confetti';c.textContent=set[i%set.length];
+  c.style.left=Math.random()*100+'vw';c.style.animationDuration=2+Math.random()*2+'s';c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),5000)}}
+
+/* Reserva */
+let pax=2;const paxO=$('#pax');$$('.pax button').forEach(b=>b.onclick=()=>{pax=Math.max(1,Math.min(30,pax+ +b.dataset.d));paxO.textContent=pax});
+const f=$('#fecha');f.min=new Date().toISOString().slice(0,10);
+$('#form').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);let ok=true;
+  ['nombre','fecha','hora','tel'].forEach(n=>{const el=e.target.elements[n];const bad=!el.value.trim();el.style.borderColor=bad?'var(--red)':'';if(bad)ok=false});
+  if(!ok)return;
+  const fecha=new Date(fd.get('fecha')+'T12:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});
+  $('#okTxt').textContent=`${fd.get('nombre')}, recibimos tu solicitud para ${pax} ${pax>1?'personas':'persona'} el ${fecha} a las ${fd.get('hora')}. Te contactaremos para confirmar. ¡Prost!`;
+  [...e.target.children].forEach(c=>{if(c.id!=='ok')c.style.display='none'});$('#ok').classList.add('show');confetti(['🍺','🥨','🎉','🍰'])};
+</script>
+</body>
+</html>

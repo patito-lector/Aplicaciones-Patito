@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Munich Malloco · Tradición Alemana y Chilena desde 1930 | Reserva Ahora</title>
+<meta name="claude:search" content="Página web interactiva para un restaurante alemán-chileno con parallax, línea de tiempo horizontal, jarra de cerveza que se llena al hacer scroll, carta filtrable, juego para armar una pichanga, granja con animales clicables y formulario de reserva. Estilo póster ilustrado bávaro con letras góticas.">
 <meta name="description" content="Munich Malloco: cocina alemana y chilena, hora del té con kuchenes y granja educativa en Malloco, Peñaflor, desde 1930.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -179,8 +180,9 @@ h2 em{font-family:var(--black);font-style:normal;font-weight:400;color:var(--red
 /* reviews */
 .quotes{background:var(--cream)}
 .qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:40px}
-.q{background:#fff;padding:30px;border-radius:20px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.05)}
+.q{text-decoration:none;color:inherit;display:block;transition:transform .3s;background:#fff;padding:30px;border-radius:20px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.05)}
 .q::before{content:"„";font-family:var(--serif);font-size:6rem;position:absolute;top:-40px;left:20px;color:var(--amber);line-height:1}
+.q:hover{transform:translateY(-6px)}
 .q p{font-family:var(--serif);font-style:italic;font-size:1.1rem}
 .q small{display:block;margin-top:14px;color:#7a7264}
 
@@ -474,12 +476,12 @@ footer .logo{color:var(--foam);display:block;margin-bottom:8px;font-size:2rem}
 <!-- RESEÑAS -->
 <section class="quotes pad">
   <div class="wrap">
-    <div class="eyebrow rv">Lo que se dice</div>
+    <div class="eyebrow rv">En la prensa</div>
     <h2 class="rv d1">Un clásico de <em>Peñaflor</em></h2>
     <div class="qgrid">
-      <div class="q rv d1"><p>Un restaurante de casi cien años de tradición, con tesoros escondidos en cada rincón.</p><small>— Inspirado en La Tercera</small></div>
-      <div class="q rv d2"><p>El epicentro de la cultura alemana en la Región Metropolitana.</p><small>— Inspirado en Meteored</small></div>
-      <div class="q rv d3"><p>Kuchen, granja educativa y hospedaje: el histórico restaurante alemán a 30 minutos de Santiago.</p><small>— Inspirado en En Cancha</small></div>
+      <a class="q rv d1" href="https://www.latercera.com/finde/noticia/munich-malloco-los-tesoros-detras-de-un-restaurante-de-casi-100-anos-de-tradicion/" target="_blank" rel="noopener"><p>Munich Malloco: los tesoros detrás de un restaurante de casi 100 años de tradición</p><small>La Tercera · leer nota →</small></a>
+      <a class="q rv d2" href="https://www.meteored.cl/noticias/ocio/munich-de-malloco-descubre-el-epicentro-de-la-cultura-alemana-en-la-region-metropolitana.html" target="_blank" rel="noopener"><p>Munich de Malloco: descubre el epicentro de la cultura alemana en la Región Metropolitana</p><small>Meteored · leer nota →</small></a>
+      <a class="q rv d3" href="https://www.encancha.cl/enlahora/panoramas/2026/05/17/kuchen-granja-educativa-y-hospedaje-el-historico-restaurante-aleman-a-solo-30-minutos-de-santiago/" target="_blank" rel="noopener"><p>Kuchen, granja educativa y hospedaje: el histórico restaurante alemán a solo 30 minutos de Santiago</p><small>En Cancha · leer nota →</small></a>
     </div>
   </div>
 </section>
@@ -498,17 +500,17 @@ footer .logo{color:var(--foam);display:block;margin-bottom:8px;font-size:2rem}
       </ul>
     </div>
     <form id="form" class="rv r" novalidate>
-      <label class="full">Nombre<input name="nombre" required placeholder="Tu nombre"></label>
+      <label class="full">Nombre<input name="nombre" id="f-nombre" required placeholder="Tu nombre"></label>
       <label>Fecha<input type="date" name="fecha" required id="fecha"></label>
-      <label>Hora<select name="hora" required>
+      <label>Hora<select name="hora" id="f-hora" required>
         <option value="">Elige</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>17:00 · Once</option><option>17:30 · Once</option><option>20:00</option>
       </select></label>
       <label>Personas
         <div class="pax"><button type="button" data-d="-1" aria-label="Menos">−</button><output id="pax">2</output><button type="button" data-d="1" aria-label="Más">+</button></div>
       </label>
-      <label>Ocasión<select name="ocasion"><option>Almuerzo</option><option>Once</option><option>Cumpleaños</option><option>Aniversario</option><option>Evento</option></select></label>
-      <label class="full">Teléfono<input name="tel" type="tel" required placeholder="+56 9 ..."></label>
-      <label class="full">Comentarios<textarea name="msg" rows="3" placeholder="Silla para bebé, alergias, mesa en terraza..."></textarea></label>
+      <label>Ocasión<select name="ocasion" id="f-ocasion"><option>Almuerzo</option><option>Once</option><option>Cumpleaños</option><option>Aniversario</option><option>Evento</option></select></label>
+      <label class="full">Teléfono<input name="tel" id="f-tel" type="tel" required placeholder="+56 9 ..."></label>
+      <label class="full">Comentarios<textarea name="msg" id="f-msg" rows="3" placeholder="Silla para bebé, alergias, mesa en terraza..."></textarea></label>
       <button class="btn full" type="submit" style="justify-content:center">🍻 Confirmar reserva</button>
       <div class="ok" id="ok"><div style="font-size:3rem">🥨</div><h3 style="font-family:var(--serif);color:var(--navy)">Danke schön!</h3><p id="okTxt"></p></div>
     </form>

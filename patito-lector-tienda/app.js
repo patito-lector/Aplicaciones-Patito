@@ -34,7 +34,7 @@ var BEB=[
 ['cafe-negro','Café negro','misterio'],['chocolate','Chocolate caliente','cozy'],['te','Té','historica'],
 ['vino','Vino tinto','gotico'],['mocktail','Mocktail tropical','domingo'],['whiskey','Whiskey','dark'],
 ['mojito','Mojito','fantasia'],['cafe-helado','Café helado','romance'],['batido','Batido de fresa','romcom']];
-var FRASES=['¡Qué lindo verte por mi casita! ¿Qué te gustaría leer hoy?','¿Te ayudo? Dime qué estás tomando y te recomiendo algo.','El título es secreto. Ni con migas de pan te lo cuento.','Si no te decides, prueba la máquina de más abajo.'];
+var FRASES=['¡Qué lindo verte por mi casita! ¿Qué te gustaría leer hoy?','¿Te ayudo? Dime qué estás tomando y te recomiendo algo.','El título es secreto. Ni con migas de pan te lo cuento.','Si no te decides, dale una vuelta a la manivela de más abajo.'];
 
 var est={f:'l',c:'',q:'',d:true,o:'n'};
 function cat(id){return CATS.filter(function(c){return c.id===id})[0]}
@@ -88,7 +88,17 @@ function ajustar(){document.querySelectorAll('.lomo span').forEach(function(s){s
 addEventListener('resize',ajustar);if(document.fonts)document.fonts.ready.then(ajustar);
 function decir(t){var g=$('globo');if(g.textContent===t)return;g.textContent=t;var p=$('pato');p.classList.remove('salta');void p.offsetWidth;p.classList.add('salta')}
 $('pato').addEventListener('animationend',function(){this.classList.remove('salta')});
-var nf=0;$('pato').addEventListener('click',function(){nf=(nf+1)%FRASES.length;decir(FRASES[nf])});
+var nf=0;$('pato').addEventListener('click',function(){nf=(nf+1)%FRASES.length;decir(FRASES[nf]);sonar('cuac');corazones(this)});
+function corazones(b){if(quieto||!b.animate)return;for(var i=0;i<7;i++){var c=document.createElement('span');c.className='corazon';c.setAttribute('aria-hidden','true');c.style.background=['#d28dae','#ffd84d','#c23a4e'][i%3];b.appendChild(c);var x=(Math.random()-.5)*150;c.animate([{transform:'translate(-50%,0) scale(.2) rotate(-45deg)',opacity:1},{transform:'translate('+x+'px,'+(-90-Math.random()*90)+'px) scale('+(.7+Math.random()*.7)+') rotate('+(-45+x*.3)+'deg)',opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=(function(n){return function(){n.remove()}})(c)}}
+
+/* sonidos, apagados hasta que alguien los enciende */
+var ctx=null,suena=false;
+function sonar(q){
+  if(!suena||!ctx)return;var t=ctx.currentTime,o=ctx.createOscillator(),v=ctx.createGain();o.connect(v);v.connect(ctx.destination);
+  var d={tic:['square',1500,900,.02,.035],toc:['sine',220,120,.09,.12],plop:['sine',520,130,.2,.22],hoja:['triangle',700,1200,.05,.12],cuac:['sawtooth',480,300,.07,.16]}[q];
+  o.type=d[0];o.frequency.setValueAtTime(d[1],t);o.frequency.exponentialRampToValueAtTime(d[2],t+d[4]);v.gain.setValueAtTime(d[3],t);v.gain.exponentialRampToValueAtTime(.0001,t+d[4]);o.start(t);o.stop(t+d[4]);
+}
+$('sonido').addEventListener('click',function(){suena=!suena;if(suena){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}this.setAttribute('aria-pressed',suena);this.textContent=suena?'Sonido encendido':'Encender sonido';sonar('cuac')});
 
 function pintarFiltros(){
   $('formato').innerHTML=FORM.map(function(f){return '<button type="button" data-formato="'+f.id+'" aria-pressed="'+(est.f===f.id)+'">'+f.n+' '+totalF(f.id)+'</button>'}).join('');
@@ -144,7 +154,7 @@ function abrir(i){
   +(l.o?'<p class="nota">'+esc(l.o)+'</p>':'')
   +(cs.length?'<div class="etiquetas" role="group" aria-label="Ver más de esta categoría">'+cs.map(function(c){return '<button type="button" class="enlace" data-cat="'+c.id+'">'+c.n+'</button>'}).join('')+'</div>':'')
   +'<p class="precio">'+precio(l)+(!l.s?'<small>Agotado</small>':l.q?'<small>'+(l.q===1?'Queda 1':'Quedan '+l.q)+'</small>':'')+'</p>'
-  +'<div class="acciones">'+comprar(l)+(l.s&&l.t!=='c'?'<a href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Ver en la tienda</a>':'')+'</div></div></div>';
+  +'<div class="acciones">'+comprar(l)+(l.s&&l.t!=='c'?'<a href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Ver en la tienda</a>':'')+(window.PASILLO&&PASILLO.tiene(l.i)?'<button type="button" class="enlace" data-buscar="'+l.i+'">Encontrarlo en la librería</button>':'')+'</div></div></div>';
   if(!ficha.open)ficha.showModal();
   ficha.scrollTop=0;
 }
@@ -165,25 +175,13 @@ function maridar(id){
 
 /* máquina */
 function pintarMaquina(){$('maq-cat').innerHTML='<option value="">cualquier categoría</option>'+CATS.filter(function(c){return total(c.id)}).map(function(c){return '<option value="'+c.id+'">'+c.n+'</option>'}).join('')}
-var ultimo=0;
-$('girar').addEventListener('click',function(){
-  var b=this,id=$('maq-cat').value,c=id&&cat(id);
-  var r=LIBROS.filter(function(l){return l.t==='l'&&l.s&&l.i!==3620&&(!c||c.r(l))});
-  if(r.length>1)r=r.filter(function(l){return l.i!==ultimo});
-  var l=r[Math.random()*r.length|0];if(!l)return;ultimo=l.i;
-  var d=document.querySelector('.maq-dibujo');d.classList.add('gira');b.disabled=true;$('premio').innerHTML='';
-  setTimeout(function(){
-    d.classList.remove('gira');b.disabled=false;b.textContent='Girar otra vez';
-    $('premio').innerHTML='<div class="ganador">'+libro(l)+'<div><h3>'+esc(corto(l))+'</h3><ul class="pistas">'+l.h.slice(0,2).map(function(h){return '<li>'+esc(h)+'</li>'}).join('')+'</ul><p class="precio">'+precio(l)+'</p><div class="acciones"><button type="button" class="boton" data-ver="'+l.i+'">Conocer esta cita</button></div></div></div>';
-  },quieto?0:900);
-});
-
 /* eventos */
 document.addEventListener('click',function(e){
-  var t=e.target.closest('[data-ver],[data-cat],[data-formato],[data-beb],[data-cerrar]');if(!t)return;
+  var t=e.target.closest('[data-ver],[data-cat],[data-formato],[data-beb],[data-cerrar],[data-buscar]');if(!t)return;
   if(t.dataset.ver)return abrir(+t.dataset.ver);
   if(t.dataset.beb)return maridar(t.dataset.beb);
   if('cerrar' in t.dataset)return ficha.close();
+  if(t.dataset.buscar){ficha.close();return PASILLO.buscar(+t.dataset.buscar)}
   if(ficha.open)ficha.close();
   var fuera=!t.closest('.catalogo'), lomo=t.classList.contains('lomo');
   if(t.dataset.formato)return elegir(t.dataset.formato,'',fuera);
@@ -199,6 +197,7 @@ $('limpiar').addEventListener('click',function(){elegir('l','',false)});
 
 function todo(){pintarEstante();pintarFiltros();pintar();pintarBebidas();pintarMaquina()}
 function desdeEnlace(){var m=/^#ver=(\w+)$/.exec(location.hash);if(!m)return false;if(form(m[1])&&m[1]!=='l'){est.f=m[1];est.c=''}else if(cat(m[1])){est.f='l';est.c=m[1]}else return false;return true}
+window.PATITO={libros:function(){return LIBROS},esDe:function(id,l){return !id||cat(id).r(l)},corto:corto,esc:esc,pesos:pesos,precio:precio,comprar:comprar,libro:libro,sonar:sonar};
 var directo=desdeEnlace();todo();maridar('chocolate');
 if(directo){decir(est.c?cat(est.c).f:form(est.f).f);requestAnimationFrame(function(){scrollTo(0,$('libros').getBoundingClientRect().top+scrollY-30)})}
 addEventListener('hashchange',function(){if(desdeEnlace())elegir(est.f,est.c,true)});
@@ -209,13 +208,15 @@ function tapaDe(n,c){n=llano(n);var t=[['romantasy','romantasy'],['thriller','mi
 function enVivo(){
   var base=location.origin+'/wp-json/wc/store/v1/products?per_page=100&page=';
   function pag(n){return fetch(base+n).then(function(r){if(!r.ok)throw r.status;var t=+r.headers.get('X-WP-TotalPages')||1;return r.json().then(function(j){return n<t?pag(n+1).then(function(m){return j.concat(m)}):j})})}
-  pag(1).then(function(ps){
+  return pag(1).then(function(ps){
     var por={},ya={};ps.forEach(function(p){por[p.id]=p});
     LIBROS=LIBROS.filter(function(l){ya[l.i]=1;var p=por[l.i];if(!p)return false;var a=+p.prices.price,b=+p.prices.regular_price;l.p=a;l.r=b>a?b:0;l.s=p.is_in_stock?1:0;l.q=p.low_stock_remaining||0;return true});
     ps.forEach(function(p){if(ya[p.id])return;var c=p.categories.map(function(x){return limpio(x.name)});if(c.indexOf('Libro')<0)return;var n=limpio(p.name).replace(/\s*\(\d+\)$/,''),a=+p.prices.price,b=+p.prices.regular_price;
       LIBROS.push({i:p.id,t:'l',n:n,k:tapaDe(n,c),p:a,r:b>a?b:0,d:0,s:p.is_in_stock?1:0,q:p.low_stock_remaining||0,c:c,u:p.permalink.replace(/\/$/,'').split('/').pop(),h:[],f:'',o:'',nuevo:p.images[0]&&p.images[0].src||'img/logo.webp'})});
-    todo();maridar('chocolate');$('aviso').textContent='Precios y disponibilidad en línea con la tienda.';
+    todo();maridar('chocolate');window.MAQUINA&&MAQUINA.llenar();$('aviso').textContent='Precios y disponibilidad en línea con la tienda.';
   }).catch(function(){});
 }
-if(/(^|\.)patitolector\.cl$/.test(location.hostname))enVivo();
+function pasillo(){if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('40px "Croissant One"'),document.fonts.load('700 40px "Josefin Sans"')]).then(poner,poner);else poner()}
+var puesto=false;function poner(){if(puesto)return;puesto=true;if(window.PASILLO_JS)return window.PASILLO_JS();var s=document.createElement('script');s.src='pasillo.js';document.body.appendChild(s)}
+if(/(^|\.)patitolector\.cl$/.test(location.hostname))enVivo().then(pasillo);else pasillo();
 })();

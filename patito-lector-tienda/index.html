@@ -6,7 +6,6 @@
 <title>Patito Lector · Libros sorpresa por categoría</title>
 <meta name="description" content="Todas las citas a ciegas con libros de Patito Lector, ordenadas por categoría y con sus pistas a la vista.">
 <link rel="icon" href="img/icono.png">
-<link rel="preload" href="fonts/croissant-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -15,6 +14,7 @@
 <header class="barra">
   <a class="marca" href="#inicio"><img src="img/logo.webp" width="52" height="52" alt=""><span>Patito Lector</span></a>
   <nav aria-label="Principal">
+    <a href="#libreria">Librería</a>
     <a href="#libros">Libros</a>
     <a href="#bebidas">Bebidas</a>
     <a href="#maquina">Máquina</a>
@@ -34,6 +34,27 @@
     <div class="anfitrion">
       <p class="globo" id="globo" aria-live="polite">¡Qué lindo verte por mi casita! ¿Qué te gustaría leer hoy?</p>
       <button class="pato" id="pato" type="button" aria-label="Pedirle a Patito otra idea"><img src="img/patito.webp" width="491" height="760" alt="Patito Lector con sus lentes celestes" fetchpriority="high"></button>
+    </div>
+  </div>
+</section>
+
+<section class="libreria" id="libreria" aria-labelledby="titulo-lib">
+  <div class="lib-cabeza">
+    <h2 id="titulo-lib">Pasa a vitrinear</h2>
+    <p>Camina por el pasillo, acércate a un estante y toma el libro que te llame.</p>
+  </div>
+  <div class="sala" id="sala">
+    <canvas id="pasillo" tabindex="0" role="application" aria-label="Pasillo de la librería en 3D. Usa las flechas para caminar y mirar, y Enter para tomar un libro. Todos los libros están también en la lista de más abajo."></canvas>
+    <p class="cargando">Abriendo la librería…</p>
+    <div class="sala-generos" id="sala-generos" role="group" aria-label="Ir a un estante"></div>
+    <div class="sala-libro" id="sala-libro" hidden></div>
+    <div class="sala-tarjeta" id="sala-tarjeta" hidden></div>
+    <div class="sala-pie">
+      <div class="sala-mirar" id="sala-mirar" role="group" aria-label="Hacia dónde mirar">
+        <button type="button" data-g="-1" aria-pressed="false">Izquierda</button><button type="button" data-g="0" aria-pressed="true">Pasillo</button><button type="button" data-g="1" aria-pressed="false">Derecha</button>
+      </div>
+      <div class="sala-andar"><button type="button" data-andar="-1">Atrás</button><button type="button" data-andar="1">Avanzar</button></div>
+      <button type="button" class="sala-grande" id="sala-grande">Pantalla completa</button>
     </div>
   </div>
 </section>
@@ -73,13 +94,44 @@
 </section>
 
 <section class="maquina" id="maquina" aria-labelledby="titulo-maq">
-  <div class="maq-dibujo"><img id="maq-img" src="img/maquina.webp" width="545" height="1000" loading="lazy" alt="Máquina de chicles rosada llena de libros"></div>
+  <div class="aparato" id="aparato">
+    <svg viewBox="0 0 420 640" aria-hidden="true">
+      <defs>
+        <linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#c9779d"/><stop offset=".22" stop-color="#f3b5d0"/><stop offset=".6" stop-color="#e59cbf"/><stop offset="1" stop-color="#bb6890"/></linearGradient>
+        <linearGradient id="gc" x1="0" x2="1"><stop offset="0" stop-color="#7fb9d1"/><stop offset=".25" stop-color="#c8e8f4"/><stop offset="1" stop-color="#7ab3cb"/></linearGradient>
+        <linearGradient id="go" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7cfae"/><stop offset=".5" stop-color="#d69a74"/><stop offset="1" stop-color="#b3734d"/></linearGradient>
+        <radialGradient id="gv" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e4f3f9"/><stop offset="1" stop-color="#b4d9e8"/></radialGradient>
+      </defs>
+      <ellipse cx="210" cy="622" rx="176" ry="14" fill="#43203a" opacity=".16"/>
+      <path d="M172 24h76l10 22H162z" fill="url(#go)"/><circle cx="210" cy="17" r="12" fill="url(#go)"/>
+      <circle cx="210" cy="206" r="172" fill="url(#gv)" stroke="#8fc3d8" stroke-width="4"/>
+    </svg>
+    <canvas id="globo-libros" aria-hidden="true"></canvas>
+    <svg class="frente" viewBox="0 0 420 640" aria-hidden="true">
+      <path d="M96 118a140 140 0 0 1 74-70" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" opacity=".75"/><circle cx="82" cy="152" r="8" fill="#fff" opacity=".75"/>
+      <path d="M104 352h212l34 226H70z" fill="url(#gr)"/>
+      <rect x="92" y="336" width="236" height="26" rx="13" fill="url(#gc)"/>
+      <path d="M58 574h304a16 16 0 0 1 16 16v14a16 16 0 0 1-16 16H58a16 16 0 0 1-16-16v-14a16 16 0 0 1 16-16z" fill="url(#gr)"/>
+      <circle cx="262" cy="442" r="62" fill="url(#go)"/><circle cx="262" cy="442" r="49" fill="#fbe3d0" opacity=".45"/>
+      <path d="M92 600v-62a56 56 0 0 1 112 0v62z" fill="url(#gc)"/><path d="M104 600v-60a44 44 0 0 1 88 0v60z" fill="#5b2f4e"/>
+    </svg>
+    <img class="aparato-logo" src="img/logo.webp" width="256" height="256" alt="">
+    <div class="bandeja" id="bandeja"></div>
+    <svg class="frente" viewBox="0 0 420 640" aria-hidden="true"><path d="M82 588h132l-10 34a10 10 0 0 1-10 8h-92a10 10 0 0 1-10-8z" fill="url(#gc)"/></svg>
+    <button type="button" class="manivela" id="manivela" aria-describedby="maq-pista" aria-label="Manivela. Arrástrala una vuelta completa, o presiona Enter para que gire sola">
+      <svg viewBox="-100 -100 200 200" aria-hidden="true">
+        <circle r="56" fill="none" stroke="#fff" stroke-width="7" opacity=".55"/><circle id="avance" r="56" fill="none" stroke="#ffd84d" stroke-width="7" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="351.86" stroke-dashoffset="351.86"/>
+        <g id="brazo"><rect x="-10" y="-76" width="20" height="86" rx="10" fill="url(#go)" stroke="#9c6040" stroke-width="1.5"/><circle r="20" fill="url(#go)" stroke="#9c6040" stroke-width="1.5"/><circle r="7" fill="#9c6040"/><circle cy="-76" r="21" fill="#c23a4e"/><circle cx="-7" cy="-83" r="6" fill="#fff" opacity=".6"/></g>
+      </svg>
+      <span class="gesto" aria-hidden="true"></span>
+    </button>
+  </div>
   <div class="maq-texto">
     <h2 id="titulo-maq">¿No te decides?</h2>
-    <p>Gira la manivela y deja que la máquina elija por ti entre los libros disponibles.</p>
+    <p id="maq-pista" aria-live="polite">Toma la manivela y dale una vuelta completa hacia la derecha.</p>
     <div class="maq-control">
       <label>Quiero algo de <select id="maq-cat"></select></label>
-      <button class="boton" type="button" id="girar">Girar la manivela</button>
+      <button type="button" class="enlace" id="sonido" aria-pressed="false">Encender sonido</button>
     </div>
     <div class="premio" id="premio" aria-live="polite"></div>
   </div>
@@ -126,6 +178,8 @@
 <dialog id="ficha" aria-labelledby="ficha-nombre"><div id="ficha-cuerpo"></div></dialog>
 
 <script src="datos.js"></script>
+<script src="texturas.js"></script>
 <script src="app.js"></script>
+<script src="maquina.js"></script>
 </body>
 </html>

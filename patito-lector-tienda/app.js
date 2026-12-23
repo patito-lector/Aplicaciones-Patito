@@ -148,7 +148,7 @@ var ficha=$('ficha');
 function abrir(i){
   var l=LIBROS.filter(function(x){return x.i===i})[0];if(!l)return;
   var cs=l.t==='l'?CATS.filter(function(c){return c.r(l)}):[];
-  $('ficha-cuerpo').innerHTML='<button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button><div class="ficha"><img src="'+esc(foto(l))+'" alt="Foto de '+esc(l.n)+' en la tienda"><div class="ficha-texto"><h2 id="ficha-nombre">'+esc(l.t==='l'?corto(l):l.n)+'</h2>'
+  $('ficha-cuerpo').innerHTML='<button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button><div class="ficha"><div class="ficha-foto"'+(l.t==='c'||l.nuevo||l.i===3620?'':' style="background-image:url(img/amb/'+l.i+'.webp)"')+'><img src="'+esc(foto(l))+'" alt="Foto de '+esc(l.n)+' en la tienda"></div><div class="ficha-texto"><h2 id="ficha-nombre">'+esc(l.t==='l'?corto(l):l.n)+'</h2>'
   +'<ul class="pistas">'+l.h.map(function(h){return '<li>'+esc(h)+'</li>'}).join('')+'</ul>'
   +(l.f?'<blockquote>«'+esc(l.f)+'»</blockquote>':'')
   +(l.o?'<p class="nota">'+esc(l.o)+'</p>':'')

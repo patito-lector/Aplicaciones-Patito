@@ -90,7 +90,7 @@ h1{font-size:clamp(42px,6.6vw,92px)}
 .grilla{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(222px,1fr));row-gap:34px}
 .tarjeta{position:relative;display:flex;flex-direction:column}
 .escena{position:relative;display:flex;align-items:flex-end;justify-content:center;height:262px;margin:0 7px;border-radius:14px 14px 0 0;background:#e9e2d6 center/cover;overflow:hidden;perspective:900px}
-.escena .foto{width:100%;height:100%;object-fit:cover}
+.escena .foto{width:100%;height:100%;object-fit:contain}
 .escena::after,.repisa{content:"";position:absolute;left:0;right:0;bottom:0;height:12px}
 .escena::after{box-shadow:0 0 22px 12px #0006;height:0}
 .repisa{position:relative;background:linear-gradient(#e3a9c4 0 5px,#c0789b 5px);height:13px}
@@ -228,7 +228,8 @@ dialog::backdrop{background:#2a1224b8}
 dialog[open]{animation:sube .32s cubic-bezier(.2,.9,.3,1)}
 @keyframes sube{from{transform:translateY(30px);opacity:0}}
 .ficha{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,12fr)}
-.ficha>img{width:100%;height:100%;object-fit:cover;min-height:100%}
+.ficha-foto{display:grid;place-items:center;background:#f3e6dc center/cover}
+.ficha-foto img{width:100%;height:auto;max-height:calc(100dvh - 24px);object-fit:contain}
 .ficha-texto{padding:30px 32px 28px;display:flex;flex-direction:column;gap:14px}
 .ficha h2{font-size:32px;padding-right:44px}
 .ficha .pistas{margin:0;font-size:18px;color:var(--tinta)}
@@ -286,7 +287,7 @@ dialog[open]{animation:sube .32s cubic-bezier(.2,.9,.3,1)}
   .sala-tarjeta h3{font-size:21px}.sala-tarjeta .pistas li:nth-child(n+3){display:none}.sala-tarjeta .acciones{gap:8px 18px;margin-top:8px}
   @keyframes sube2{from{opacity:0;transform:translateY(26px)}}
   .ganador{grid-template-columns:104px 1fr;gap:16px;padding:16px}.ganador .libro{width:104px}.ganador h3{font-size:21px}
-  .ficha{grid-template-columns:1fr}.ficha>img{height:min(300px,38dvh);object-position:50% 45%;min-height:0}
+  .ficha{grid-template-columns:1fr}.ficha-foto img{max-height:56dvh}
   .ficha-texto{padding:20px 20px 24px}.ficha h2{font-size:27px;padding:0}
   .ficha .boton{width:100%}
 }

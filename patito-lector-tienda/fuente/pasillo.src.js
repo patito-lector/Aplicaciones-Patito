@@ -10,7 +10,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 const P = window.PATITO, $ = id => document.getElementById(id);
 const sala = $('sala'), lienzo = $('pasillo'), aviso = $('sala-libro'), tarjeta = $('sala-tarjeta');
 const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const W = 1.75, FONDO = .42, ANCHO = 2.6, TABLAS = [.36, 1.14, 1.92], ALTO = 2.72, TOPE = 3.75;
+const W = 1.75, FONDO = .42, ANCHO = 2.6, TABLAS = [.34, 1.16, 1.98], ALTO = 2.72, TOPE = 3.75;
 
 /* género, nombre, color, módulos */
 const IZQ = [['romantasy', 'Romantasy', '#8fbca6', 3], ['gotico', 'Gótico', '#6e2427', 1], ['dark', 'Dark Romance', '#211c21', 1], ['vintage', 'Vintage', '#e9b68c', 1], ['misterio', 'Misterio', '#2b747c', 1], ['cozy', 'Cozy', '#b99b83', 1], ['rincon', 'Rincón', '#a8d5e8', 1]];
@@ -29,6 +29,7 @@ function montar() {
 
   const url = f => (window.TEX || {})[f] || f, cargador = new TextureLoader();
   const tex = f => { const t = cargador.load(url(f), pedir); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t };
+  const nitida = t => { t.anisotropy = r.capabilities.getMaxAnisotropy(); return t };
   const lamb = c => new MeshLambertMaterial({ color: c });
   function dibujar(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t }
 
@@ -53,7 +54,7 @@ function montar() {
   const canto = lamb('#fffaf0'), geoL = new BoxGeometry(.42, .63, .05); geoL.clearGroups(); geoL.addGroup(0, 24, 0); geoL.addGroup(24, 6, 1);
   const geoC = new BoxGeometry(.53, .6, .2); geoC.clearGroups(); geoC.addGroup(0, 24, 0); geoC.addGroup(24, 6, 1);
   const kraft = lamb('#c99a62'), tapaM = k => portadas[k] || (portadas[k] = new MeshBasicMaterial({ map: tex('img/tapas/' + k + '.webp') }));
-  const precioM = p => precios[p] || (precios[p] = new MeshLambertMaterial({ map: dibujar(192, 72, (c, w, h) => { c.fillStyle = '#fffdf6'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd84d'; c.fillRect(0, h - 9, w, 9); c.fillStyle = '#43203a'; c.font = '700 40px "Josefin Sans",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p, w / 2, h / 2 - 1) }) }));
+  const precioM = p => precios[p] || (precios[p] = new MeshBasicMaterial({ map: nitida(dibujar(768, 240, (c, w, h) => { c.fillStyle = '#fffdf6'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd84d'; c.fillRect(0, h - 26, w, 26); c.fillStyle = '#2e1226'; let t = 190; do c.font = '700 ' + t + 'px "Josefin Sans",sans-serif'; while (c.measureText(p).width > w - 50 && (t -= 4)); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(p, w / 2, 112 + t * .34) })) }));
   let semilla = 7; const azar = () => (semilla = semilla * 16807 % 2147483647) / 2147483647;
   const TONOS = ['#d28dae', '#f3b9d6', '#a8d5e8', '#7fbcd6', '#ffd84d', '#8fbca6', '#b99b83', '#6e2427', '#2b5a9b', '#2b747c', '#cfa4da', '#fff1de', '#8a5fae', '#e88f6c', '#5b2f4e'];
 
@@ -76,6 +77,7 @@ function montar() {
       for (const x of [66, w - 66]) { c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, q = k % 2 ? 7 : 26; c.lineTo(x + Math.cos(a) * q, h / 2 + Math.sin(a) * q) } c.fill() }
     });
   }
+  function proporcion(m, l, f) { const i = new Image(); i.onload = () => { const q = Math.min(1.1, .53 / .6 * i.naturalHeight / i.naturalWidth); m.scale.y = q; f && f(q); pedir() }; i.src = url('img/fotos/' + l.i + '.webp') }
   const libros = P.libros();
   function modulo(lado, i, g, parte, partes) {
     const [k, nombre, color] = g, z = zDe(i);
@@ -108,9 +110,9 @@ function montar() {
       f.forEach((l, j) => {
         const caja = l.t === 'c', x = x0 + .3 + j * .6;
         const m = new Mesh(caja ? geoC : geoL, caja ? [kraft, new MeshBasicMaterial({ map: tex('img/fotos/' + l.i + '.webp') })] : [canto, tapaM(l.k)]);
-        m.position.set(x, y + (caja ? .305 : .32), caja ? .24 : .3); m.rotation.x = caja ? 0 : -.11; m.userData = { l, lado, z, base: m.position.clone(), sale: 0 };
+        m.position.set(x, y + (caja ? .305 : .32), caja ? .24 : .3); if (caja) proporcion(m, l, q => { m.position.y = m.userData.base.y = y + .3 * q + .005 }); m.rotation.x = caja ? 0 : -.11; m.userData = { l, lado, z, base: m.position.clone(), sale: 0 };
         grupo.add(m); tomables.push(m); lugares.push([l.i, m]);
-        const e = new Mesh(new PlaneGeometry(.21, .079), precioM(P.pesos(l.p))); e.position.set(x, y - .022, FONDO + .012); grupo.add(e);
+        const e = new Mesh(new PlaneGeometry(.46, .144), precioM((l.d ? 'Desde ' : '') + P.pesos(l.p))); e.position.set(x, y - .062, FONDO + .014); grupo.add(e);
       });
       if (n < 4) { const b = n * .3 + .02; llenarLomos(base, -1.22, -b, y); llenarLomos(base, b, 1.22, y) }
     });
@@ -157,7 +159,7 @@ function montar() {
   let bloque, bisagra, enMano = null, giroX = 0, giroY = 0;
   function armarMano(l) {
     mano.clear(); bisagra = null;
-    if (l.t === 'c') { bloque = deMano(new Mesh(geoC, [kraft, new MeshBasicMaterial({ map: tex('img/fotos/' + l.i + '.webp') })])); mano.add(bloque); return }
+    if (l.t === 'c') { bloque = deMano(new Mesh(geoC, [kraft, new MeshBasicMaterial({ map: tex('img/fotos/' + l.i + '.webp') })])); mano.add(bloque); proporcion(bloque, l); return }
     bloque = deMano(new Mesh(new BoxGeometry(.41, .62, .042), [canto, canto, canto, canto, new MeshBasicMaterial({ map: hoja }), canto])); mano.add(bloque);
     const c = new Color({ romantasy: '#8fbca6', fantasia: '#5f9c80', romance: '#c98cab', ebook: '#c98cab', romcom: '#f0b4d3', gotico: '#6e2427', dark: '#211c21', vintage: '#f1c6a4', misterio: '#2b747c', cozy: '#b99b83', historica: '#2b5a9b', ingles: '#cfa4da' }[l.k] || '#d28dae');
     const lado = deMano(new Mesh(new BoxGeometry(.42, .63, .006), lamb(c))); lado.position.z = -.024; mano.add(lado);
@@ -177,7 +179,7 @@ function montar() {
     let act = null; if (e.g) { const i = Math.round((e.ts - .3 - ANCHO / 2) / ANCHO); act = (e.g < 0 ? IZQ : DER).find(g => i >= g.i && i < g.i + g[3]) }
     $('sala-generos').querySelectorAll('button').forEach(b => { const si = !!act && b.dataset.k === act[0]; if (si && b.getAttribute('aria-pressed') !== 'true') { const c = $('sala-generos'); c.scrollTo({ left: b.offsetLeft - c.clientWidth / 2 + b.offsetWidth / 2, behavior: quieto ? 'auto' : 'smooth' }) } b.setAttribute('aria-pressed', si) });
   }
-  function medir() { const w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); r.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 60; cam.updateProjectionMatrix(); pedir() }
+  function medir() { const w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.max(1.35, Math.min(devicePixelRatio || 1, 2))); r.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 60; cam.updateProjectionMatrix(); pedir() }
   new ResizeObserver(medir).observe(sala);
 
   function cuadro(t) {

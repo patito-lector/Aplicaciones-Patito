@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Hotel Hortensia</title>
+<meta name="claude:search" content="Sitio web de un hotel boutique ficticio, Hotel Hortensia. Se toca un timbre de bronce o se hace scroll y una puerta se abre hacia una habitación rosada. Incluye cuatro puertas de habitaciones que se abren, un tablero de timbres de servicio, un recorrido por las horas del día y un formulario de reserva de muestra.">
+<meta name="description" content="Hotel Hortensia: cuatro habitaciones, cada una del color de una hortensia. Toque el timbre y pase.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/webp" href="img/timbre.webp">
+<link rel="preload" as="image" href="img/puerta-1.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Gilda+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="saltar" href="#habitaciones">Saltar la entrada</a>
+
+<header id="barra">
+  <a class="marca" href="#entrada">Hotel Hortensia</a>
+  <nav aria-label="Principal">
+    <a href="#habitaciones">Habitaciones</a>
+    <a href="#servicio">Servicio</a>
+    <a href="#dia">Un día aquí</a>
+  </nav>
+  <a class="boton chico" href="#reserva">Reservar</a>
+</header>
+
+<main>
+<section id="entrada" aria-label="Entrada">
+  <div class="escena" id="escena">
+    <img class="cuarto" id="cuarto" src="img/habitacion.webp" alt="Una mano enguantada invita a pasar a una habitación con cama rosada, lámpara de cristal y hortensias">
+    <div class="pared" id="pared">
+      <div class="muro izq"></div><div class="muro der"></div>
+      <img class="marco izq" src="img/marco-izq.webp" alt=""><img class="marco der" src="img/marco-der.webp" alt="">
+      <div class="dintel"></div>
+      <div class="vano">
+        <div class="hoja" id="hoja"><img src="img/puerta-1.webp" alt="Puerta color marfil con el número 1 y un timbre de bronce"><i class="sombra" id="sombra"></i></div>
+      </div>
+      <div class="pulso" id="pulso"></div>
+      <div class="mano" id="mano"><img src="img/mano.webp" alt=""></div>
+      <button class="timbre" id="timbre" type="button" aria-label="Tocar el timbre y abrir la puerta"></button>
+    </div>
+    <div class="copia" id="copia">
+      <div class="panel p1"><h1>Hotel Hortensia</h1></div>
+      <div class="panel p2">
+        <p>Cuatro habitaciones, cada una del color de una hortensia, y alguien siempre atento al timbre.</p>
+        <button class="boton" id="tocar" type="button">Tocar el timbre</button>
+      </div>
+    </div>
+    <div class="pase" id="pase">
+      <h2>Pase, por favor</h2>
+      <p>La cama está hecha, la lámpara encendida y las flores son de esta mañana.</p>
+      <a class="boton" href="#habitaciones">Ver las habitaciones</a>
+    </div>
+  </div>
+</section>
+
+<section id="habitaciones">
+  <div class="ancho">
+    <div class="titulo">
+      <h2>Elija una puerta</h2>
+      <p>Una misma hortensia florece rosada, azul o lila según la tierra donde crece. De ahí salieron los colores de la casa.</p>
+    </div>
+    <div class="pasillo" id="pasillo" role="group" aria-label="Habitaciones"></div>
+    <div class="ficha" id="ficha" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="servicio">
+  <div class="ancho">
+    <div class="titulo">
+      <h2>Un timbre para cada cosa</h2>
+      <p>En cada habitación hay un tablero como este. Toque uno y vea quién llega.</p>
+    </div>
+    <div class="tablero" id="tablero" role="group" aria-label="Timbres de servicio"></div>
+  </div>
+  <div class="bandeja" id="bandeja">
+    <img class="brazo" id="brazo" src="img/brazo.webp" alt="">
+    <div class="tarjeta" id="tarjeta" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="dia">
+  <div class="jornada" id="jornada">
+    <div class="ventana">
+      <div class="vista" id="vista"><img src="img/dia.webp" alt="La habitación rosada, que pasa de la luz de la mañana a la noche con los veladores encendidos"><img id="noche" src="img/dia-noche.webp" alt=""></div>
+      <i class="luz" id="luz"></i>
+    </div>
+    <div class="relato">
+      <svg id="reloj" viewBox="0 0 200 200" role="img" aria-label="Reloj"><circle cx="100" cy="100" r="96"/><g id="marcas"></g><line id="hora" x1="100" y1="108" x2="100" y2="52"/><line id="minuto" x1="100" y1="112" x2="100" y2="26"/><circle class="eje" cx="100" cy="100" r="5"/></svg>
+      <div class="momentos" id="momentos"></div>
+    </div>
+  </div>
+</section>
+
+<section id="reserva">
+  <div class="ancho dos">
+    <form id="forma" novalidate>
+      <h2>Reserve su puerta</h2>
+      <div class="campos">
+        <label class="todo" for="habitacion">Habitación<select id="habitacion"></select></label>
+        <label for="llegada">Llegada<input id="llegada" type="date" required></label>
+        <label for="salida">Salida<input id="salida" type="date" required></label>
+        <label for="huespedes">Huéspedes<select id="huespedes"><option value="1">1 persona</option><option value="2" selected>2 personas</option></select></label>
+        <label for="nombre">Nombre<input id="nombre" type="text" autocomplete="name" required></label>
+      </div>
+      <p class="aviso" id="aviso" role="alert"></p>
+      <button class="boton lleno" type="submit">Reservar</button>
+      <p class="nota">Hotel ficticio: el formulario es una demostración y no envía ni guarda datos.</p>
+    </form>
+    <div class="llavero" aria-live="polite">
+      <div class="cinta"></div>
+      <div class="placa" id="placa">
+        <span class="num" id="pnum">1</span>
+        <strong id="pnom"></strong>
+        <span id="pfechas"></span>
+        <span class="total" id="ptotal"></span>
+        <span id="pestado"></span>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="ancho">
+    <p class="gigante">Hotel Hortensia</p>
+    <div class="pie">
+      <p>Calle de los Jardines 1<br>Recepción abierta las 24 horas</p>
+      <p>Llegada desde las 15:00<br>Salida hasta las 12:00</p>
+      <nav aria-label="Pie"><a href="#habitaciones">Habitaciones</a><a href="#servicio">Servicio</a><a href="#dia">Un día aquí</a><a href="#reserva">Reservar</a></nav>
+      <p>Hotel, dirección y precios son ficticios.</p>
+    </div>
+  </div>
+</footer>
+<script src="sitio.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

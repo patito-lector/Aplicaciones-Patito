@@ -5,6 +5,7 @@ Sitio web de una viña ficticia en Isla de Maipo. HTML, CSS y JavaScript, sin co
 - `index.html`, `estilo.css`: estructura y diseño adaptable.
 - `sitio.js`: vinos, mapa, caja de seis y visitas. Los datos están al inicio, en `VINOS` y `PLANES`.
 - `paisaje.js`: viñedo en 3D, estaciones, caballo y descenso por el suelo.
+- `caballo.js`: el caballo del modo a caballo.
 - `bodega.js`: túnel de barricas en 3D.
 - `lib/`: three.js 0.160.0 (licencia MIT).
 

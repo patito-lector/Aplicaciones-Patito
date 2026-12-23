@@ -1,5 +1,6 @@
 // Viñedo en 3D. Medidas en metros: las hileras corren hacia la cordillera (eje -z).
 import * as T from './lib/three.module.min.js';
+import { crearCaballo } from './caballo.js';
 T.ColorManagement.enabled = false;
 
 const $ = id => document.getElementById(id);
@@ -156,23 +157,7 @@ const agua = new T.Mesh(new T.PlaneGeometry(16, 3.4), new T.ShaderMaterial({ tra
   fragmentShader: `varying vec2 q;uniform float t;${ruido}void main(){float b=1.7-q.y+sin(q.x*2.+t*.8)*.025+sin(q.x*5.-t)*.012-.06;float k=n(vec2(q.x*1.6-t*.35,q.y*9.+sin(q.x+t*.3)));float l=smoothstep(.72,.8,k)*(1.-smoothstep(.2,1.5,b));vec3 c=mix(vec3(.25,.56,.57),vec3(.07,.247,.27),smoothstep(0.,1.3,b));c=mix(c,vec3(.7,.88,.85),l*.55+smoothstep(.03,.0,b)*.6);gl_FragColor=vec4(c,step(0.,b)*mix(.62,1.,smoothstep(.1,1.35,b)));}` }));
 agua.position.set(0, -3.6 - 1.7 + .06, PARED + .42); escena.add(agua);
 
-/* Caballo visto desde la montura: cuello, orejas, crin y cabezada */
-const caballo = new T.Group(); escena.add(caballo); caballo.visible = false;
-{
-  const pelo = new T.MeshPhongMaterial({ color: '#2a201d', specular: '#6a5a58', shininess: 28, fog: false }), oscuro = new T.MeshPhongMaterial({ color: '#1b1719', specular: '#5d6272', shininess: 40, fog: false });
-  const add = (g, m, x, y, z) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); caballo.add(o); return o; };
-  const cuello = add(new T.CylinderGeometry(.115, .3, 1.15, 24, 8), pelo, 0, -.17, -.38); cuello.rotation.x = -1.18; cuello.scale.x = .8;
-  add(new T.SphereGeometry(.135, 22, 16), pelo, 0, .055, -.93).scale.set(.95, .8, 1.15);
-  const cara = add(new T.CylinderGeometry(.115, .075, .55, 18), pelo, 0, -.09, -1.17); cara.rotation.x = 1.0;
-  const oreja = new T.LatheGeometry([[.012, 0], [.05, .03], [.062, .085], [.048, .15], [.022, .2], [0, .225]].map(q => new T.Vector2(...q)), 14);
-  caballo.userData.orejas = [-1, 1].map(l => { const g = new T.Group(); g.position.set(l * .088, .125, -.92); const o = new T.Mesh(oreja, pelo); o.scale.z = .55; g.add(o); const d = new T.Mesh(oreja, new T.MeshLambertMaterial({ color: '#6b4a40', fog: false })); d.scale.set(.62, .84, .3); d.position.set(0, .012, .022); g.add(d); g.rotation.set(-.16, 0, -l * .1); caballo.add(g); return g; });
-  const correa = add(new T.TorusGeometry(.137, .012, 8, 30, Math.PI), new T.MeshLambertMaterial({ color: '#a8765a', fog: false }), 0, .035, -.85); correa.scale.set(1, .92, 1.6);
-  // crin: mechones que nacen en la línea del cuello y caen a ambos lados
-  const hebra = new T.TubeGeometry(new T.CatmullRomCurve3([[0, 0, 0], [.06, .035, .03], [.15, -.01, .09], [.215, -.12, .17], [.235, -.25, .25]].map(q => new T.Vector3(...q))), 12, .0055, 4);
-  const N = chico ? 750 : 900, crin = new T.InstancedMesh(hebra, oscuro, N); crin.frustumCulled = false;
-  for (let i = 0; i < N; i++) { const u = rnd(), l = rnd() < .62 ? 1 : -1, z = lerp(-.98, .14, u), y = lerp(.155, -.16, u) + .035 - u * .02; poner(crin, i, entre(-.012, .012), y, z, entre(-.25, .25), entre(-.5, .3) * l, entre(-.18, .3) * l, l * entre(.55, 1.05) * (.72 + u * .5), entre(.75, 1.15), entre(.7, 1.3)); }
-  caballo.add(crin);
-}
+const caballo = crearCaballo(chico); escena.add(caballo); caballo.visible = false;
 let montado = 0, monta = false;
 $('modo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; monta = b === $('modo').lastElementChild; [...$('modo').children].forEach(x => x.setAttribute('aria-pressed', x === b)); despertar(); });
 
@@ -207,7 +192,7 @@ function cuadro(dt, ahora) {
   if (caballo.visible) {
     caballo.position.set(cam.position.x * .6, y - .62 - (1 - montado) * .9 - baja2 * 1.3 - trote * .035, z - .28 + baja2 * .6);
     caballo.rotation.set(trote * .035, -mx * .35, 0);
-    const [i, d] = caballo.userData.orejas; if (!quieto) { i.rotation.y = Math.max(0, Math.sin(ahora * .0011)) * .7; d.rotation.y = -Math.max(0, Math.sin(ahora * .0009 + 2)) * .7; }
+    if (!quieto) caballo.userData.vivir(ahora);
   }
   raices.forEach(([m, n, h]) => m.geometry.setDrawRange(0, Math.floor(n * sat((hondo + 1.15) / h) / 3) * 3));
 

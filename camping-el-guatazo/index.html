@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Camping El Guatazo</title>
+<meta name="claude:search" content="Sitio web de un camping ficticio en Isla de Maipo con piscina, toboganes, mesas de almuerzo y sitios para carpa. Al hacer scroll se baja en 3D por un tobogán, se cae al agua, se pasa por las mesas y se termina de noche junto a la fogata. Incluye medidor de estatura para los toboganes, calculadora de la visita con reserva y lista para el bolso.">
+<meta name="description" content="Piscina, toboganes, mesas de almuerzo y camping en Isla de Maipo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23ff4f6d' stroke-width='9'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23fff' stroke-width='9' stroke-dasharray='8.6 8.7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="saltar" href="#estatura">Saltar el recorrido</a>
+<header id="barra">
+  <a class="marca" href="#recinto">El Guatazo</a>
+  <nav aria-label="Principal"><a class="extra" href="#estatura">Toboganes</a><a class="extra" href="#bolso">Qué traer</a><a class="boton chico" href="#visita">Reservar</a></nav>
+</header>
+<main>
+<section id="recinto" aria-label="Recorrido por el camping">
+  <div class="escena" id="escena">
+    <canvas id="lienzo" role="img" aria-label="Maqueta del camping con piscina, toboganes, mesas bajo los árboles y carpas"></canvas>
+    <div class="portada" id="portada">
+      <h1>El Guatazo</h1>
+      <p>Piscina, toboganes, mesas de almuerzo y camping en Isla de Maipo.</p>
+      <button class="boton" id="tirarse" type="button">Tirarse por el tobogán</button>
+    </div>
+    <div class="carteles" id="carteles">
+      <article><h2>Toboganes</h2><p>Son cuatro. Este baja desde 10 metros y da dos vueltas antes de soltarte.</p></article>
+      <article><h2>Piscina</h2><p>Agua a 26 grados, salvavidas todo el día y una piscina baja para los más chicos.</p></article>
+      <article><h2>Mesas de almuerzo</h2><p>Trae tu comida. Hay 40 mesas con sombra, parrilla y lavaplatos cerca.</p></article>
+      <article><h2>Camping</h2><p>60 sitios sobre pasto, con luz, duchas calientes y fogata cada noche.</p></article>
+    </div>
+    <p class="altura" id="altura" aria-hidden="true"><b>10,0 m</b><span>sobre el agua</span></p>
+  </div>
+</section>
+
+<section id="estatura">
+  <div class="ancho">
+    <h2>¿A cuáles te puedes tirar?</h2>
+    <div class="medir">
+      <div class="regla">
+        <svg id="regla" viewBox="0 0 300 440" aria-hidden="true"></svg>
+        <label for="cm">Mueve la barra hasta tu estatura <output id="vercm">1,25 m</output></label>
+        <input id="cm" type="range" min="70" max="200" value="125">
+      </div>
+      <div class="toboganes" id="toboganes" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section id="visita">
+  <div class="ancho">
+    <h2>Arma tu visita</h2>
+    <form id="forma" class="armar" novalidate>
+      <div class="opciones">
+        <div class="modo" id="modo" role="group" aria-label="Tipo de visita"><button type="button" data-m="dia">Por el día</button><button type="button" data-m="noche">Con carpa</button></div>
+        <div id="contadores"></div>
+        <fieldset id="extras"><legend>¿Algo más?</legend></fieldset>
+      </div>
+      <div class="cuenta">
+        <ul id="detalle"></ul>
+        <p class="total"><span>Total</span><strong id="total" aria-live="polite"></strong></p>
+        <label for="fecha"><span id="lf">Día</span><input id="fecha" type="date" required></label>
+        <label for="nombre">Nombre<input id="nombre" type="text" autocomplete="name" required></label>
+        <button class="boton" type="submit">Reservar</button>
+        <p id="aviso" role="status"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section id="bolso">
+  <div class="ancho">
+    <h2>Qué echar al bolso</h2>
+    <p class="bajada" id="faltan" aria-live="polite"></p>
+    <div class="cosas" id="cosas"></div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="ancho pie">
+    <p class="gigante">Nos vemos en el agua</p>
+    <div><h3>Horario</h3><p>De noviembre a marzo, todos los días.<br>Piscina de 10:00 a 19:30.<br>Camping abierto toda la noche.</p></div>
+    <div><h3>Cómo llegar</h3><p>Isla de Maipo, Región Metropolitana. Hay estacionamiento adentro, al lado de los sitios.</p></div>
+    <div><h3>Antes de venir</h3><p>Al agua se entra con traje de baño. No se permiten envases de vidrio cerca de la piscina. Las mascotas se quedan en el sector de carpas.</p></div>
+    <p class="nota">Camping, precios y servicios ficticios. La reserva es de muestra y no envía datos.</p>
+  </div>
+</footer>
+<script src="sitio.js"></script>
+<script type="module" src="recinto.js"></script>
+</body>
+</html>

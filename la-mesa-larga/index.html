@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La Mesa Larga</title>
+<meta name="claude:search" content="Sitio web de un restaurante de pueblo ficticio con comida casera chilena, en colores cálidos. Una casona en 3D abre su portón al hacer scroll, se entra al patio con parrón y se recorre una mesa larga con cazuela, pastel de choclo, empanadas y porotos. Incluye el plato del día, la carta con filtros, un plano para elegir mesa y un paseo por el pueblo.">
+<meta name="description" content="Comida casera en una casona de pueblo, con patio, parrón y una mesa para veintidós.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23c2331f'/%3E%3Cpath d='M5 15h22c0 7-4 11-11 11S5 22 5 15Z' fill='%23f7c948'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="saltar" href="#semana">Saltar el recorrido</a>
+<header id="barra">
+  <a class="marca" href="#casa">La Mesa Larga</a>
+  <nav aria-label="Principal"><a href="#carta">Carta</a><a class="extra" href="#pueblo">El pueblo</a><a class="boton chico" href="#mesas">Reservar mesa</a></nav>
+</header>
+<main>
+<section id="casa" aria-label="La casona">
+  <div class="escena" id="escena">
+    <canvas id="lienzo" role="img" aria-label="Casona colonial de adobe con tejas, corredor y un portón de madera"></canvas>
+    <div class="portada" id="portada"><h1>La Mesa Larga</h1><p>Comida casera en una casona de pueblo, con patio, parrón y lugar para todos.</p></div>
+    <div class="horas" id="horas" role="group" aria-label="Cambiar la hora del día"></div>
+    <p class="frase" id="frase">Pase, que está servido</p>
+    <div class="platos" id="platos"></div>
+  </div>
+</section>
+
+<section id="semana">
+  <div class="ancho">
+    <h2>El plato del día</h2>
+    <p class="bajada">Uno distinto cada día, con ensalada, pan amasado y postre.</p>
+    <div class="dias" id="dias" role="group" aria-label="Días de la semana"></div>
+    <div class="hoy" id="hoy" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="carta">
+  <div class="ancho">
+    <div class="cab"><h2>La carta</h2><label class="interruptor" for="sincarne"><input type="checkbox" id="sincarne"><i></i>Solo platos sin carne</label></div>
+    <div class="tipos" id="tipos" role="group" aria-label="Secciones de la carta"></div>
+    <div class="lista" id="lista" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="mesas">
+  <div class="ancho">
+    <h2>Elija su mesa</h2>
+    <p class="bajada">Hay 28 mesas entre el corredor, el patio, el comedor y el salón. Las amarillas están libres y le quedan bien a su grupo.</p>
+    <div class="reservar">
+      <div class="plano" id="plano"></div>
+      <form id="forma" novalidate>
+        <div class="campo"><span id="lp">¿Cuántos vienen?</span><div class="paso" role="group" aria-labelledby="lp"><button type="button" id="menos" aria-label="Uno menos">−</button><output id="gente">4</output><button type="button" id="mas" aria-label="Uno más">+</button></div></div>
+        <label for="fecha">Día<input id="fecha" type="date" required></label>
+        <label for="hora">Hora<select id="hora"></select></label>
+        <label for="nombre">A nombre de<input id="nombre" type="text" autocomplete="name" required></label>
+        <p class="elegida" id="elegida" aria-live="polite"></p>
+        <button class="boton" type="submit">Reservar mesa</button>
+        <p class="aviso" id="aviso" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="pueblo">
+  <div class="ancho"><h2>Quédese el día entero</h2><p class="bajada">Todo queda a pie desde la casona. Toque un lugar para saber más.</p></div>
+  <div class="calle" id="calle"></div>
+  <div class="ancho parada" id="parada" aria-live="polite"></div>
+</section>
+</main>
+<footer>
+  <div class="ancho pie">
+    <p class="gigante">Lo esperamos con la olla puesta</p>
+    <p>Frente a la plaza<br>San Roque del Valle</p>
+    <p>Martes a domingo, 12:30 a 22:30<br>Lunes cerrado</p>
+    <p>Hay estacionamiento para buses, rampa de acceso y sillas para niños.</p>
+    <p>Restaurante, pueblo y precios ficticios. La reserva es de muestra y no envía datos.</p>
+  </div>
+</footer>
+<script src="sitio.js"></script>
+<script type="module" src="casa.js"></script>
+</body>
+</html>

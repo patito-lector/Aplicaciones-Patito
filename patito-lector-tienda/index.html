@@ -26,15 +26,18 @@
 <section class="hero" id="inicio">
   <div class="hero-texto">
     <h1>Elige tu cita a ciegas</h1>
-    <p>Conoces el género y las pistas. El título lo descubres al abrirlo. Saca un libro del estante para empezar.</p>
+    <p>Conoces el género y las pistas. El título lo descubres al abrirlo.</p>
   </div>
-  <div class="mueble">
-    <div class="estante" id="estante" role="group" aria-label="Categorías de libros sorpresa"></div>
-    <div class="anfitrion">
-      <p class="globo" id="globo" aria-live="polite">¡Qué lindo verte por mi casita! ¿Qué te gustaría leer hoy?</p>
-      <button class="pato" id="pato" type="button" aria-label="Pedirle a Patito otra idea"><img src="img/patito.webp" width="491" height="760" alt="Patito Lector con sus lentes celestes" fetchpriority="high"></button>
-    </div>
+  <div class="carrusel" id="carrusel" role="group" aria-label="Géneros de libros sorpresa">
+    <div class="cl-pista" id="cl-pista" aria-hidden="true"></div>
+    <button type="button" class="cl-flecha" id="cl-antes" aria-label="Género anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button type="button" class="cl-flecha" id="cl-despues" aria-label="Género siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </div>
+  <div class="cl-datos">
+    <div aria-live="polite"><h2 id="cl-nombre"></h2><p id="cl-frase"></p></div>
+    <button type="button" class="boton" id="cl-ver"></button>
+  </div>
+  <div class="cl-temas" id="cl-temas" role="group" aria-label="Más géneros"></div>
 </section>
 
 <section class="libreria" id="libreria" aria-labelledby="titulo-lib">
@@ -174,7 +177,7 @@
 <script src="datos.js"></script>
 <script src="accesorios.js"></script>
 <script src="texturas.js"></script>
-<script src="estante.js"></script>
+<script src="carrusel.js"></script>
 <script src="app.js"></script>
 <script src="maquina.js"></script>
 </body>

@@ -12,10 +12,22 @@ const sala = $('sala'), lienzo = $('pasillo'), aviso = $('sala-libro'), tarjeta 
 const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const W = 1.75, FONDO = .42, ANCHO = 2.6, TABLAS = [.34, 1.16, 1.98], ALTO = 2.72, TOPE = 3.75;
 
-/* género, nombre, color, módulos */
-const IZQ = [['romantasy', 'Romantasy', '#8fbca6', 3], ['gotico', 'Gótico', '#6e2427', 1], ['dark', 'Dark Romance', '#211c21', 1], ['vintage', 'Vintage', '#e9b68c', 1], ['misterio', 'Misterio', '#2b747c', 1], ['cozy', 'Cozy', '#b99b83', 1], ['rincon', 'Rincón', '#a8d5e8', 1]];
-const DER = [['romance', 'Romance', '#d28dae', 2], ['romcom', 'Comedia Romántica', '#f3b9d6', 1], ['historica', 'Ficción Histórica', '#2b5a9b', 1], ['fantasia', 'Fantasía', '#5f9c80', 1], ['ingles', 'En inglés', '#cfa4da', 1], ['ebook', 'E-books', '#4a5160', 2], ['caja', 'Cajitas', '#d3a873', 1]];
-const N = 9, LARGO = .3 + N * ANCHO, zDe = i => -(.3 + ANCHO / 2 + i * ANCHO);
+/* clave, nombre, color, módulos */
+const IZQ = [['fundas', 'Fundas para Libros', '#d28dae', 1], ['vasos', 'Vasos Literarios', '#8fbca6', 1], ['kindle', 'Fundas para Kindle', '#e9b68c', 1], ['detalles', 'Detalles Lectores', '#2b747c', 1], ['rincon', 'Rincón', '#a8d5e8', 1]];
+const DER = [['totes', 'Tote Bags', '#cfa4da', 1], ['patitos', 'Patitos', '#ffd84d', 1], ['tazas', 'Tazas y Térmicos', '#a8324f', 1], ['cojines', 'Cojines y Mantas', '#2b5a9b', 1], ['caja', 'Cajitas Literarias', '#8a5fae', 1]];
+/* qué va en cada tabla, de abajo hacia arriba: recorte y alto en metros */
+const ESTANTES = {
+  fundas: [[['f_3844', .55], ['f_3829', .56], ['f_3847', .56]], [['f_3828', .56], ['f_3835', .57], ['f_3832', .57], ['f_3841', .57]], [['f_3838', .58], ['h_4051', .56]]],
+  vasos: [[['v_3812', .65], ['v_2395', .65], ['v_3821', .65]], [['v_3800', .66], ['v_3816', .66], ['v_3602', .66], ['v_3808', .66]], [['v_2396', .65], ['v_3598', .58], ['v_3804', .65]]],
+  kindle: [[['k_2574', .56], ['k_2574c', .57]], [['k_3607', .57], ['k_3571', .53]], [['k_3575', .57]]],
+  detalles: [[['h_2296', .58]], [['z_biker', .64], ['m_snitch', .54], ['z_anillos', .42]], [['m_2148', .6], ['m_2028', .58]]],
+  patitos: [[['z_positivo', .55], ['z_positivo2', .55]], [['p_calabaza', .57], ['p_fresa', .54], ['p_ranita', .52], ['p_honguito', .52]], [['p_choco', .52], ['p_menta', .59]]],
+  tazas: [[['t_crema', .54], ['t_flor', .54]], [['z_taza', .46]], [['t_roja', .54], ['t_rosa', .54]]],
+  cojines: [[['h_3353', .56]], [['c_naranja', .6], ['c_roja', .6]], [['c_azul', .6]]],
+  caja: [[['j_3560', .7], ['j_3553', .7], ['j_2021', .7]], [['j_3532', .7], ['j_3538', .7]], [['j_3545', .7], ['j_2123', .52]]]
+};
+const PERCHAS = [['b_4035', 'b_4045', 'b_4036'], ['b_4042', 'b_4039', 'b_4048']];
+const N = 5, LARGO = .3 + N * ANCHO, zDe = i => -(.3 + ANCHO / 2 + i * ANCHO);
 
 let r;
 try { r = new WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' }) } catch (e) { $('libreria').hidden = true }
@@ -50,22 +62,19 @@ function montar() {
   const degradado = dibujar(8, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(50,14,38,.62)'); g.addColorStop(.45, 'rgba(50,14,38,.14)'); g.addColorStop(1, 'rgba(50,14,38,.28)'); c.fillStyle = g; c.fillRect(0, 0, w, h) });
   const sombraM = new MeshBasicMaterial({ map: degradado, transparent: true, depthWrite: false });
 
-  const portadas = {}, tomables = [], paneles = [], lomos = [], precios = {}, lugares = [];
-  const canto = lamb('#fffaf0'), geoL = new BoxGeometry(.42, .63, .05); geoL.clearGroups(); geoL.addGroup(0, 24, 0); geoL.addGroup(24, 6, 1);
-  const geoC = new BoxGeometry(.53, .6, .2); geoC.clearGroups(); geoC.addGroup(0, 24, 0); geoC.addGroup(24, 6, 1);
-  const kraft = lamb('#c99a62'), tapaM = k => portadas[k] || (portadas[k] = new MeshBasicMaterial({ map: tex('img/tapas/' + k + '.webp') }));
-  const precioM = p => precios[p] || (precios[p] = new MeshBasicMaterial({ map: nitida(dibujar(768, 240, (c, w, h) => { c.fillStyle = '#fffdf6'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd84d'; c.fillRect(0, h - 26, w, 26); c.fillStyle = '#2e1226'; let t = 190; do c.font = '700 ' + t + 'px "Josefin Sans",sans-serif'; while (c.measureText(p).width > w - 50 && (t -= 4)); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(p, w / 2, 112 + t * .34) })) }));
+  const tomables = [], paneles = [], lomos = [], precios = {}, lugares = [];
+  const precioM = p => precios[p] || (precios[p] = new MeshBasicMaterial({ map: nitida(dibujar(/D/.test(p) ? 1040 : 768, 240, (c, w, h) => { c.fillStyle = '#fffdf6'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd84d'; c.fillRect(0, h - 26, w, 26); c.fillStyle = '#2e1226'; let t = 190; do c.font = '700 ' + t + 'px "Josefin Sans",sans-serif'; while (c.measureText(p).width > w - 50 && (t -= 4)); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(p, w / 2, 112 + t * .34) })) }));
   let semilla = 7; const azar = () => (semilla = semilla * 16807 % 2147483647) / 2147483647;
   const TONOS = ['#d28dae', '#f3b9d6', '#a8d5e8', '#7fbcd6', '#ffd84d', '#8fbca6', '#b99b83', '#6e2427', '#2b5a9b', '#2b747c', '#cfa4da', '#fff1de', '#8a5fae', '#e88f6c', '#5b2f4e'];
 
-  function llenarLomos(base, x0, x1, y) {
+  function llenarLomos(base, x0, x1, y, fondo) {
     let x = x0;
     while (x < x1 - .03) {
       if (azar() < .05) { x += .05; continue }
       const w = Math.min(.028 + azar() * .035, x1 - x), h = .42 + azar() * .2;
       const inc = azar() < .04 ? .13 : 0;
       M.compose(new Vector3(x + w / 2 + inc * .3, y + h / 2, .2 + azar() * .03), new Quaternion().setFromEuler(new Euler(0, 0, -inc)), new Vector3(w * .95, h, .28));
-      lomos.push([base.clone().multiply(M), TONOS[azar() * TONOS.length | 0]]); x += w + inc * .7;
+      lomos.push([base.clone().multiply(M), new Color(TONOS[azar() * TONOS.length | 0]).lerp(fondo, .5)]); x += w + inc * .7;
     }
   }
   function rotulo(n, color, cant) {
@@ -77,8 +86,27 @@ function montar() {
       for (const x of [66, w - 66]) { c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, q = k % 2 ? 7 : 26; c.lineTo(x + Math.cos(a) * q, h / 2 + Math.sin(a) * q) } c.fill() }
     });
   }
-  function proporcion(m, l, f) { const i = new Image(); i.onload = () => { const q = Math.min(1.1, .53 / .6 * i.naturalHeight / i.naturalWidth); m.scale.y = q; f && f(q); pedir() }; i.src = url('img/fotos/' + l.i + '.webp') }
-  const libros = P.libros();
+  /* productos recortados */
+  const productos = {}; P.libros().forEach(l => { if (!l.s) return; if (l.t === 'a') l.k.forEach(k => { productos[k] = l }); else if (l.t === 'c') productos['j_' + l.i] = l });
+  const TAM = { b_4035: 0.646, b_4036: 0.646, b_4039: 0.646, b_4042: 0.646, b_4045: 0.646, b_4048: 0.646, c_azul: 1.04, c_naranja: 0.988, c_roja: 0.929, f_3828: 0.913, f_3829: 0.798, f_3832: 0.865, f_3835: 0.829, f_3838: 0.783, f_3841: 0.787, f_3844: 0.788, f_3847: 0.773, h_2296: 1.197, h_3353: 0.805, h_4051: 1.145, j_2021: 0.866, j_2123: 1.466, j_3532: 0.989, j_3538: 0.971, j_3545: 0.877, j_3553: 0.882, j_3560: 0.805, k_2574: 0.692, k_2574c: 0.791, k_3571: 1.044, k_3575: 0.735, k_3607: 0.972, m_2028: 0.707, m_2148: 0.611, m_snitch: 1.059, p_calabaza: 0.686, p_choco: 0.862, p_fresa: 0.792, p_honguito: 0.859, p_menta: 0.6, p_ranita: 0.886, t_crema: 0.569, t_flor: 0.599, t_roja: 0.543, t_rosa: 0.587, v_2395: 0.352, v_2396: 0.352, v_3598: 0.412, v_3602: 0.36, v_3800: 0.344, v_3804: 0.363, v_3808: 0.365, v_3812: 0.346, v_3816: 0.36, v_3821: 0.356, z_anillos: 1.081, z_biker: 0.283, z_positivo: 0.88, z_positivo2: 0.872, z_taza: 1.116 }, telas = {}, encarar = [];
+  const mancha = new MeshBasicMaterial({ transparent: true, depthWrite: false, map: dibujar(128, 128, (c, w) => { const g = c.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(50,14,30,.72)'); g.addColorStop(.5, 'rgba(50,14,30,.34)'); g.addColorStop(1, 'rgba(50,14,30,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w) }) });
+  const imagen = n => telas[n] || (telas[n] = tex('img/acc/' + n + '.webp')), mats = {};
+  const tela = (n, t) => mats[n + t] || (mats[n + t] = new MeshBasicMaterial(t < 0 ? { map: imagen(n), color: '#200812', transparent: true, opacity: .26, depthWrite: false } : { map: imagen(n), color: new Color().setScalar(t), transparent: true, alphaTest: .4, side: DoubleSide }));
+  /* lo tejido lleva capas para que tenga grosor de verdad */
+  function figura(n, alto) {
+    const g = new Group(), geo = new PlaneGeometry(alto * TAM[n], alto);
+    if (/^[fkc]_/.test(n)) for (let k = 7; k > 0; k--) { const q = new Mesh(geo, tela(n, .5 + .05 * (7 - k))); q.position.z = -k * .014; q.renderOrder = 1; g.add(q) }
+    const m = new Mesh(geo, tela(n, 1)); m.renderOrder = 2; g.add(m); return g;
+  }
+  function poner(g, n, alto, x, y, z, lado, zm, colgado) {
+    const l = productos[n], w = alto * TAM[n], o = new Group(), giro = figura(n, alto), extra = []; o.position.set(x, y + alto / 2, z); o.add(giro); g.add(o);
+    if (!/^[fkc]_/.test(n) && !colgado) encarar.push(giro);
+    if (lado) { const s = new Mesh(new PlaneGeometry(w, alto), tela(n, -1)); s.position.set(x + .05, y + alto / 2 - .02, .04); s.scale.set(1.05, 1.02, 1); g.add(s); extra.push(s) }
+    if (!colgado) { const b = new Mesh(new PlaneGeometry(w * 1.25, .26), mancha); b.rotation.x = -Math.PI / 2; b.position.set(x, y + .004, z - .02); g.add(b); extra.push(b) }
+    o.userData = { l, n, alto, lado, z: zm, base: o.position.clone(), sale: 0, extra }; tomables.push(o); lugares.push([l.i, o]);
+  }
+  const ver = (m, si) => { m.visible = si; m.userData.extra.forEach(x => { x.visible = si }) };
+  function etiqueta(g, l, x, y, z) { const e = new Mesh(new PlaneGeometry(l.d ? .623 : .46, .144), precioM((l.d ? 'Desde ' : '') + P.pesos(l.p))); e.position.set(x, y, z); g.add(e) }
   function modulo(lado, i, g, parte, partes) {
     const [k, nombre, color] = g, z = zDe(i);
     const base = new Matrix4().makeRotationY(-lado * Math.PI / 2).setPosition(lado * (W + FONDO), 0, z);
@@ -101,27 +129,27 @@ function montar() {
       const mar = new BoxGeometry(.57, .57, .03); mar.rotateX(-.16); pieza(mat.oro, mar, .1, .838, .2, base);
       return;
     }
+    if (k === 'totes') {
+      PERCHAS.forEach((f, q) => {
+        const y = q ? 1.42 : 2.62, b = new CylinderGeometry(.018, .018, 2.46, 12); b.rotateZ(Math.PI / 2); pieza(mat.oro, b, 0, y, .24, base);
+        f.forEach((n, j) => { if (!productos[n]) return; const x = (j - 1) * .8, alto = 1.02; poner(grupo, n, alto, x, y - alto + .035, .25 + .01 * j, lado, z, true); etiqueta(grupo, productos[n], x, y - alto - .055, .3) });
+      });
+      cubo(mat.crema, 2.48, .22, FONDO - .05, 0, .11, (FONDO - .05) / 2, base); return;
+    }
     TABLAS.forEach(y => { cubo(mat.crema, 2.48, .045, FONDO, 0, y - .022, FONDO / 2, base); const s = new Mesh(new PlaneGeometry(2.48, .75), sombraM); s.position.set(0, y + .37, .03); grupo.add(s) });
     cubo(mat.crema, 2.48, .32, FONDO - .05, 0, .16, (FONDO - .05) / 2, base); for (const x of [-.62, .62]) { cubo(mat.rosa2, 1.1, .22, .02, x, .17, FONDO - .04, base); cubo(mat.oro, .14, .025, .03, x, .2, FONDO - .02, base) }
-    const cupo = 12, mios = libros.filter(l => l.k === k && l.s).slice(parte * Math.ceil(libros.filter(l => l.k === k && l.s).length / partes), (parte + 1) * Math.ceil(libros.filter(l => l.k === k && l.s).length / partes)).slice(0, cupo);
-    const filas = [[], [], []]; mios.forEach((l, j) => filas[j < 4 ? 1 : j < 8 ? 2 : 0].push(l));
-    filas.forEach((f, q) => {
-      const y = TABLAS[q], n = f.length, x0 = -n * .3;
-      f.forEach((l, j) => {
-        const caja = l.t === 'c', x = x0 + .3 + j * .6;
-        const m = new Mesh(caja ? geoC : geoL, caja ? [kraft, new MeshBasicMaterial({ map: tex('img/fotos/' + l.i + '.webp') })] : [canto, tapaM(l.k)]);
-        m.position.set(x, y + (caja ? .305 : .32), caja ? .24 : .3); if (caja) proporcion(m, l, q => { m.position.y = m.userData.base.y = y + .3 * q + .005 }); m.rotation.x = caja ? 0 : -.11; m.userData = { l, lado, z, base: m.position.clone(), sale: 0 };
-        grupo.add(m); tomables.push(m); lugares.push([l.i, m]);
-        const e = new Mesh(new PlaneGeometry(.46, .144), precioM((l.d ? 'Desde ' : '') + P.pesos(l.p))); e.position.set(x, y - .062, FONDO + .014); grupo.add(e);
-      });
-      if (n < 4) { const b = n * .3 + .02; llenarLomos(base, -1.22, -b, y); llenarLomos(base, b, 1.22, y) }
+    const apagado = new Color(color).lerp(new Color('#4a1f3a'), .5);
+    ESTANTES[k].forEach((todos, q) => {
+      const y = TABLAS[q], f = todos.filter(([n]) => productos[n]), n = f.length, paso = [0, .8, .86, .78, .6][n];
+      f.forEach(([c, alto], j) => { const x = (j - (n - 1) / 2) * paso; poner(grupo, c, alto, x, y, .28, lado, z); etiqueta(grupo, productos[c], x, y - .062, FONDO + .014) });
+      const b = n * paso / 2 + .03; if (b < 1.1) { llenarLomos(base, -1.22, n ? -b : 1.22, y, apagado); if (n) llenarLomos(base, b, 1.22, y, apagado) }
     });
   }
   for (const [lado, lista] of [[-1, IZQ], [1, DER]]) { let i = 0; for (const g of lista) { g.i = i; g.lado = lado; for (let p = 0; p < g[3]; p++) modulo(lado, i++, g, p, g[3]) } }
 
   /* lomos de relleno */
   const vet = dibujar(32, 256, (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(50,14,38,.42)'; for (const y of [22, 34, 214, 226]) c.fillRect(0, y, w, 5); c.fillRect(11, 80, 10, 90); const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(0,0,0,.22)'); g.addColorStop(.3, 'rgba(255,255,255,.15)'); g.addColorStop(1, 'rgba(0,0,0,.26)'); c.fillStyle = g; c.fillRect(0, 0, w, h) });
-  const inst = new InstancedMesh(new BoxGeometry(1, 1, 1), new MeshLambertMaterial({ map: vet }), lomos.length); lomos.forEach(([m, c], i) => { inst.setMatrixAt(i, m); inst.setColorAt(i, new Color(c)) }); inst.frustumCulled = false; esc.add(inst);
+  const inst = new InstancedMesh(new BoxGeometry(1, 1, 1), new MeshLambertMaterial({ map: vet }), lomos.length); lomos.forEach(([m, c], i) => { inst.setMatrixAt(i, m); inst.setColorAt(i, c) }); inst.frustumCulled = false; esc.add(inst);
 
   /* fondo: mostrador con Patito */
   const zf = -LARGO - 1.6, muro = new Mesh(new PlaneGeometry(4.6, TOPE), lamb('#f3bcd3')); muro.position.set(0, TOPE / 2, zf); esc.add(muro);
@@ -130,6 +158,8 @@ function montar() {
   cubo(mat.mostrador, 2.5, 1, .6, 0, .5, zf + .7); cubo(mat.crema, 2.7, .08, .75, 0, 1.04, zf + .7); for (const x of [-.8, 0, .8]) cubo(mat.crema, .66, .7, .03, x, .5, zf + 1.005);
   const patoT = tex('img/patito.webp'), patoM = new MeshBasicMaterial({ map: patoT, transparent: true, alphaTest: .35, color: '#fffaf2' });
   const anf = new Mesh(new PlaneGeometry(.905, 1.4), patoM); anf.position.set(0, 1.75, zf + .75); esc.add(anf);
+  const meson = new Group(); meson.position.set(0, 1.08, zf + .72); esc.add(meson);
+  for (const [n, a, x, z] of [['f_3838', .5, -1.05, 0], ['v_3800', .5, -.72, .16], ['p_fresa', .3, -.47, .27], ['z_taza', .27, .5, .27], ['v_3602', .5, .76, .14], ['f_3835', .5, 1.07, 0], ['p_ranita', .28, -1.1, .3], ['p_calabaza', .3, 1.12, .3]]) if (productos[n]) poner(meson, n, a, x, 0, z, 0, zf + 3.6);
   const letrero = new Mesh(new PlaneGeometry(2.9, .62), new MeshBasicMaterial({ transparent: true, map: dibujar(1160, 248, (c, w, h) => { c.font = '400 108px "Croissant One",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#a8396f'; c.fillText('Tu hogar literario', w / 2, h / 2) }) })); letrero.position.set(0, 2.85, zf + .03); esc.add(letrero);
   const saludo = new Mesh(new PlaneGeometry(1.9, 1.3), new MeshBasicMaterial({ map: dibujar(760, 520, (c, w, h) => { c.fillStyle = '#fffaf0'; c.fillRect(0, 0, w, h); c.strokeStyle = '#d28dae'; c.lineWidth = 12; c.strokeRect(20, 20, w - 40, h - 40); c.fillStyle = '#43203a'; c.textAlign = 'center'; c.font = '400 76px "Croissant One",serif'; c.fillText('¡Qué lindo', w / 2, 185); c.fillText('verte por', w / 2, 280); c.fillText('mi casita!', w / 2, 375) }) })); saludo.position.set(0, 1.8, -.28); saludo.rotation.y = Math.PI; esc.add(saludo);
 
@@ -150,26 +180,19 @@ function montar() {
   /* Patito acompañante */
   const guia = new Mesh(new PlaneGeometry(.42, .65), patoM); esc.add(guia); const sombraP = new Mesh(new CircleGeometry(.17, 24), new MeshBasicMaterial({ color: '#43203a', transparent: true, opacity: .25, depthWrite: false })); sombraP.rotation.x = -Math.PI / 2; sombraP.scale.y = .5; esc.add(sombraP);
 
-  /* libro en la mano */
+  /* producto en la mano */
   const mano = new Group(); mano.visible = false; cam.add(mano);
   const velo = new Mesh(new PlaneGeometry(12, 12), new MeshBasicMaterial({ color: '#43203a', transparent: true, opacity: 0, depthTest: false, depthWrite: false })); velo.position.z = -2; velo.renderOrder = 5; cam.add(velo);
-  const deMano = m => { m.renderOrder = 10; m.material = [].concat(m.material).map(q => { q = q.clone(); q.transparent = true; return q }); if (m.material.length === 1) m.material = m.material[0]; return m };
-  const hoja = dibujar(420, 630, (c, w, h) => { c.fillStyle = '#fffaf0'; c.fillRect(0, 0, w, h); const g = c.createLinearGradient(0, 0, 60, 0); g.addColorStop(0, 'rgba(67,32,58,.35)'); g.addColorStop(1, 'rgba(67,32,58,0)'); c.fillStyle = g; c.fillRect(0, 0, 60, h); c.fillStyle = '#d28dae'; c.textAlign = 'center'; c.font = '400 270px "Croissant One",serif'; c.fillText('?', w / 2, 370); c.fillStyle = '#43203a'; c.font = '400 32px "Croissant One",serif'; c.fillText('El título lo descubres', w / 2, 478); c.fillText('al abrirlo en casa', w / 2, 522) });
-  const guarda = c0 => new MeshBasicMaterial({ map: dibujar(420, 630, (c, w, h) => { const cl = c0.getHSL({}).l > .5; c.fillStyle = '#' + c0.clone().lerp(new Color('#fff6ea'), .3).getHexString(); c.fillRect(0, 0, w, h); c.fillStyle = cl ? 'rgba(67,32,58,.2)' : 'rgba(255,246,234,.25)'; for (let y = 35; y < h; y += 56) for (let x = (y / 56 | 0) % 2 ? 30 : 60; x < w; x += 60) { c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, q = k % 2 ? 3 : 11; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) } c.fill() } c.fillStyle = '#fffaf0'; c.fillRect(75, 220, 270, 190); c.strokeStyle = '#43203a'; c.lineWidth = 3; c.strokeRect(86, 231, 248, 168); c.fillStyle = '#43203a'; c.textAlign = 'center'; c.font = '400 32px "Croissant One",serif'; c.fillText('Cita a ciegas', w / 2, 292); c.font = '600 25px "Josefin Sans",sans-serif'; c.fillText('contigo', w / 2, 330); c.fillRect(120, 370, 180, 2) }) });
-  let bloque, bisagra, enMano = null, giroX = 0, giroY = 0;
-  function armarMano(l) {
-    mano.clear(); bisagra = null;
-    if (l.t === 'c') { bloque = deMano(new Mesh(geoC, [kraft, new MeshBasicMaterial({ map: tex('img/fotos/' + l.i + '.webp') })])); mano.add(bloque); proporcion(bloque, l); return }
-    bloque = deMano(new Mesh(new BoxGeometry(.41, .62, .042), [canto, canto, canto, canto, new MeshBasicMaterial({ map: hoja }), canto])); mano.add(bloque);
-    const c = new Color({ romantasy: '#8fbca6', fantasia: '#5f9c80', romance: '#c98cab', ebook: '#c98cab', romcom: '#f0b4d3', gotico: '#6e2427', dark: '#211c21', vintage: '#f1c6a4', misterio: '#2b747c', cozy: '#b99b83', historica: '#2b5a9b', ingles: '#cfa4da' }[l.k] || '#d28dae');
-    const lado = deMano(new Mesh(new BoxGeometry(.42, .63, .006), lamb(c))); lado.position.z = -.024; mano.add(lado);
-    bisagra = new Group(); bisagra.position.set(-.21, 0, .024); const t = deMano(new Mesh(new BoxGeometry(.42, .63, .006), [0, 0, 0, 0, 1, 2].map(q => q === 1 ? tapaM(l.k) : q ? guarda(c) : lamb(c)))); t.position.x = .21; bisagra.add(t); mano.add(bisagra);
+  let enMano = null, giroX = 0, giroY = 0;
+  function armarMano(d) {
+    mano.clear(); const f = figura(d.n, d.alto); f.children.forEach(m => { m.renderOrder += 9; m.material = m.material.clone(); m.material.fog = false });
+    const k = Math.min(.68 / d.alto, .62 / (d.alto * TAM[d.n])); mano.add(f); mano.userData.k = k;
   }
 
   /* estado y recorrido */
   const e = { s: 1.6, ts: 2.1, g: 0, yaw: 0, off: 0, x: 0, dentro: false, vel: 0 };
   const MIN = 1.6, tope = v => Math.max(MIN, Math.min(e.g ? LARGO - 1.6 : LARGO - 2.2, v));
-  let t0 = 0, viva = false, sobre = null, pedido = 0, arr = null, paso = 0, mx = 0, my = 0, fovH = 1, abre = 0, veloO = 0;
+  let t0 = 0, viva = false, sobre = null, pedido = 0, arr = null, paso = 0, mx = 0, my = 0, fovH = 1, veloO = 0;
   const rayo = new Raycaster(), pt = new Vector2(), v = new Vector3(), q0 = new Quaternion(), qa = new Quaternion(), p0 = new Vector3(), p1 = new Vector3();
   function pedir() { if (viva && !pedido) pedido = requestAnimationFrame(cuadro) }
   function mirar(g) { e.g = g; e.ts = tope(e.ts); e.off = 0; marcar(); pedir() }
@@ -196,17 +219,18 @@ function montar() {
     guia.position.y = .325 + sal; guia.lookAt(cam.position.x, guia.position.y, cam.position.z); guia.rotateZ(quieto ? 0 : Math.sin(t * .011) * Math.min(.14, an * .3)); guia.scale.y = quieto ? 1 : 1 + Math.sin(t * .003) * .012; sombraP.position.set(guia.position.x, .014, guia.position.z); guia.visible = sombraP.visible = !enMano;
     anf.position.y = 1.75 + (quieto ? 0 : Math.sin(t * .0022) * .012);
     halos.forEach(h => h.quaternion.copy(cam.quaternion));
-    /* libros que asoman */
-    for (const m of tomables) { const d = m.userData, m1 = m === sobre && !enMano ? 1 : 0; if (Math.abs(m1 - d.sale) > .002) { d.sale += (m1 - d.sale) * A(12); m.position.set(d.base.x, d.base.y + d.sale * .03, d.base.z + d.sale * .16); m.rotation.y = d.sale * -.18 } }
-    /* libro en la mano */
+    for (const o of encarar) { o.parent.getWorldPosition(v); const d = Math.atan2(cam.position.x - v.x, cam.position.z - v.z) - (o.parent.userData.lado ? -o.parent.userData.lado * Math.PI / 2 : 0); o.rotation.y = Math.max(-.9, Math.min(.9, Math.atan2(Math.sin(d), Math.cos(d)))) }
+    /* productos que asoman */
+    for (const m of tomables) { const d = m.userData, m1 = m === sobre && !enMano ? 1 : 0; if (Math.abs(m1 - d.sale) > .002) { d.sale += (m1 - d.sale) * A(12); m.position.set(d.base.x, d.base.y + d.sale * .03, d.base.z + d.sale * .13); m.rotation.y = d.sale * -.18 } }
+    /* producto en la mano */
     if (enMano) {
       const h = enMano; h.t = Math.min(1, h.t + (quieto ? 1 : dt * 1.7) * (h.vuelve ? -1.25 : 1)); if (h.t < 0) h.t = 0;
-      const u = h.t * h.t * (3 - 2 * h.t); abre += ((h.t > .92 && !h.vuelve ? 1 : 0) - abre) * A(h.vuelve ? 14 : 4.2);
+      const u = h.t * h.t * (3 - 2 * h.t);
       h.m.updateWorldMatrix(true, false); M.copy(cam.matrixWorld).invert().multiply(h.m.matrixWorld).decompose(p0, q0, v);
-      const alto = cam.aspect < 1; p1.set(alto ? .02 + abre * .1 : -.36 + abre * .12, alto ? .33 : .02, alto ? -1.55 : -1.12); mano.position.lerpVectors(p0, p1, u); mano.position.y += Math.sin(u * Math.PI) * .06;
-      qa.setFromEuler(new Euler(giroX - .05, giroY + .22 - abre * .05 + (quieto ? 0 : Math.sin(t * .0012) * .05), 0)); mano.quaternion.slerpQuaternions(q0, qa, u);
-      if (bisagra) bisagra.rotation.y = -abre * 2.25; veloO = u * .5;
-      if (h.vuelve && h.t === 0) { h.m.visible = true; mano.visible = false; enMano = null; veloO = 0 }
+      const alto = cam.aspect < 1; p1.set(alto ? 0 : -.3, alto ? .33 : .02, alto ? -1.55 : -1.12); mano.position.lerpVectors(p0, p1, u); mano.position.y += Math.sin(u * Math.PI) * .06;
+      qa.setFromEuler(new Euler(giroX - .05, giroY + .12 + (quieto ? 0 : Math.sin(t * .0012) * .09), 0)); mano.quaternion.slerpQuaternions(q0, qa, u);
+      mano.scale.setScalar(1 + (mano.userData.k - 1) * u); veloO = u * .5;
+      if (h.vuelve && h.t === 0) { ver(h.m, true); mano.visible = false; enMano = null; veloO = 0 }
     }
     velo.material.opacity = veloO; velo.visible = veloO > .01;
     r.render(esc, cam); if (sobre && !enMano) ponerAviso();
@@ -215,11 +239,11 @@ function montar() {
 
   /* señalar y tomar */
   function apuntar(ev) { const b = lienzo.getBoundingClientRect(); pt.set((ev.clientX - b.left) / b.width * 2 - 1, 1 - (ev.clientY - b.top) / b.height * 2); rayo.setFromCamera(pt, cam) }
-  function libroEn(ev) { apuntar(ev); const h = rayo.intersectObjects(tomables, false)[0]; return h && h.distance < 5.2 ? h.object : null }
+  function libroEn(ev) { apuntar(ev); const h = rayo.intersectObjects(tomables, true)[0]; if (!h || h.distance > 5.2) return null; let o = h.object; while (!o.userData.l) o = o.parent; return o }
   function ponerAviso() { sobre.getWorldPosition(v); v.y += .42; v.project(cam); const x = (v.x + 1) / 2 * sala.clientWidth, y = (1 - v.y) / 2 * lienzo.clientHeight + lienzo.offsetTop; aviso.style.transform = 'translate(' + Math.max(120, Math.min(sala.clientWidth - 120, x)) + 'px,' + Math.max(150, y) + 'px) translate(-50%,-100%)' }
   function senalar(m) { if (m === sobre) return; sobre = m; lienzo.style.cursor = m ? 'pointer' : ''; aviso.hidden = !m; if (m) { const l = m.userData.l; aviso.innerHTML = '<strong>' + P.esc(P.corto(l)) + '</strong><span>' + P.esc(l.h[0] || '') + '</span>'; ponerAviso() } pedir() }
   function tomar(m) {
-    if (enMano) return; senalar(null); const l = m.userData.l; armarMano(l); giroX = giroY = abre = 0; enMano = { m, t: 0 }; m.visible = false; mano.visible = true;
+    if (enMano) return; senalar(null); const l = m.userData.l; armarMano(m.userData); giroX = giroY = 0; enMano = { m, t: 0 }; ver(m, false); mano.visible = true;
     tarjeta.innerHTML = '<h3 tabindex="-1">' + P.esc(P.corto(l)) + '</h3><ul class="pistas">' + l.h.slice(0, 3).map(h => '<li>' + P.esc(h) + '</li>').join('') + '</ul><p class="precio">' + P.precio(l) + '</p><div class="acciones">' + P.comprar(l) + '<button type="button" class="enlace" data-ver="' + l.i + '">Ver ficha</button><button type="button" class="enlace" data-devolver>Devolver al estante</button></div>';
     tarjeta.hidden = false; sala.classList.add('con-libro'); P.sonar && P.sonar('hoja'); pedir(); setTimeout(() => { const h = tarjeta.querySelector('h3'); h && h.focus({ preventScroll: true }) }, 50);
   }
@@ -230,7 +254,7 @@ function montar() {
     const b = lienzo.getBoundingClientRect(); if (ev.pointerType === 'mouse') { mx = (ev.clientX - b.left) / b.width * 2 - 1; my = (ev.clientY - b.top) / b.height * 2 - 1 }
     if (!arr) { if (ev.pointerType === 'mouse' && !enMano) senalar(libroEn(ev)); return }
     const dx = ev.clientX - arr.x, dy = ev.clientY - arr.y, ahora = performance.now(); arr.x = ev.clientX; arr.y = ev.clientY; arr.mov = Math.max(arr.mov, Math.hypot(ev.clientX - arr.x0, ev.clientY - arr.y0)); if (arr.mov < 7) return; senalar(null);
-    if (enMano) { giroY += dx * .008; giroX = Math.max(-.7, Math.min(.7, giroX + dy * .006)); pedir(); return }
+    if (enMano) { giroY = Math.max(-1.05, Math.min(1.05, giroY + dx * .008)); giroX = Math.max(-.7, Math.min(.7, giroX + dy * .006)); pedir(); return }
     const k = 2.9 * 2 * Math.tan(cam.fov * Math.PI / 360) / b.height;
     if (e.g) { const d = dx * k * e.g; e.ts = tope(e.ts + d); e.s = tope(e.s + d * .6); e.vel = e.vel * .6 + d / Math.max(.008, (ahora - arr.t) / 1000) * .4; marcar() }
     else { e.off = Math.max(-1.5, Math.min(1.5, e.off - dx * .0042)); e.ts = tope(e.ts + dy * .014) }
@@ -241,7 +265,7 @@ function montar() {
     if (ev.type === 'pointercancel') { if (!e.g && Math.abs(e.off) > .4) mirar(Math.sign(e.off)); return }
     if (a.mov < 7) {
       if (enMano) { if (enMano.t > .9) devolver(); return }
-      const m = libroEn(ev); if (m && (e.g || rayo.intersectObject(m)[0].distance < 3.4)) { if (!e.g) ir(m.userData.lado, m.userData.z); return tomar(m) }
+      const m = libroEn(ev); if (m && (e.g || rayo.intersectObject(m, true)[0].distance < 3.6)) { if (!e.g && m.userData.lado) ir(m.userData.lado, m.userData.z); return tomar(m) }
       const p = rayo.intersectObjects(paneles, false)[0]; if (p && (!e.g)) return ir(p.object.userData.lado, p.object.userData.z);
       const s = rayo.intersectObject(piso)[0]; if (s && !e.g) { e.ts = tope(-s.point.z); marcar(); pedir() }
     } else if (!enMano && !e.g && Math.abs(e.off) > .42) mirar(Math.sign(e.off)); pedir();
@@ -273,7 +297,7 @@ function montar() {
   new IntersectionObserver(x => { viva = x[0].isIntersecting; pedir() }, { rootMargin: '80px' }).observe(sala);
   window.PASILLO = {
     tiene: i => lugares.some(x => x[0] === i),
-    buscar(i) { const x = lugares.find(x => x[0] === i); if (!x) return; if (enMano) { enMano.m.visible = true; mano.visible = false; enMano = null; veloO = 0; tarjeta.hidden = true } const m = x[1]; viva = true; m.getWorldPosition(v); ir(m.userData.lado, v.z); $('libreria').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' }); setTimeout(() => { sobre = null; senalar(m) }, 900); setTimeout(() => tomar(m), quieto ? 1000 : 2300) }
+    buscar(i) { const x = lugares.find(x => x[0] === i); if (!x) return; if (enMano) { ver(enMano.m, true); mano.visible = false; enMano = null; veloO = 0; tarjeta.hidden = true } const m = x[1]; viva = true; m.getWorldPosition(v); ir(m.userData.lado, v.z); $('libreria').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' }); setTimeout(() => { sobre = null; senalar(m) }, 900); setTimeout(() => tomar(m), quieto ? 1000 : 2300) }
   };
   medir(); marcar(); sala.classList.add('lista'); document.documentElement.classList.add('con-pasillo');
 }

@@ -29,8 +29,9 @@ var CATS=[
 var FORM=[
 {id:'l',n:'Libros',t:'Todos los libros sorpresa',nota:'Todos incluyen accesorios de lectura de regalo.'},
 {id:'e',n:'E-books',t:'E-books sorpresa',nota:'Clásicos de la literatura traducidos y maquetados por Patito Lector. Vienen en epub y pdf.',f:'Una sorpresa para tu Kindle, tablet o celular.'},
+{id:'a',n:'Accesorios',t:'Accesorios de lectura',nota:'Fundas, vasos, tote bags y regalitos para acompañar tu lectura.',f:'¡Mis favoritos! Se llevan muy bien con un libro sorpresa.'},
 {id:'c',n:'Cajitas',t:'Cajitas literarias',nota:'Con cualquier Cajita Literaria Sorpresa, tu pedido va con envío gratis a todo Chile.',f:'¡Regalitos! Y con una cajita, tu envío es gratis.'}];
-var FRASES=['¡Qué lindo verte por mi casita! ¿Qué te gustaría leer hoy?','¿Te ayudo? Entra a la librería y toma el libro que te llame.','El título es secreto. Ni con migas de pan te lo cuento.','Si no te decides, dale una vuelta a la manivela de más abajo.'];
+var FRASES=['¡Qué lindo verte por mi casita! ¿Qué te gustaría leer hoy?','¿Te ayudo? Entra a la librería y toma lo que más te guste.','El título es secreto. Ni con migas de pan te lo cuento.','Si no te decides, dale una vuelta a la manivela de más abajo.'];
 
 var est={f:'l',c:'',q:'',d:true,o:'n'};
 function cat(id){return CATS.filter(function(c){return c.id===id})[0]}
@@ -59,6 +60,7 @@ function precio(l){return (l.d?'Desde ':'')+pesos(l.p)+(l.r?' <s><span class="oc
 function foto(l){return l.nuevo||'img/fotos/'+l.i+'.webp'}
 function tarjeta(l){
   var esc1;
+  if(l.t==='a')esc1='<div class="escena suelta"><img class="foto" src="img/acc/'+l.k[0]+'.webp" alt="" loading="lazy"></div>';else
   if(l.t==='c'||l.nuevo||l.i===3620)esc1='<div class="escena"><img class="foto" src="'+esc(foto(l))+'" alt="" loading="lazy"></div>';
   else esc1='<div class="escena" style="background-image:url(img/amb/'+l.i+'.webp)">'+libro(l)+'</div>';
   var s=!l.s?'<span class="sello">Agotado</span>':l.r?'<span class="sello">Oferta</span>':'';
@@ -67,7 +69,7 @@ function tarjeta(l){
 }
 function comprar(l){
   if(!l.s)return '<a class="boton" href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Ver en la tienda</a>';
-  if(l.t==='c')return '<a class="boton" href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Elegir opción en la tienda</a>';
+  if(l.t==='c'||l.v)return '<a class="boton" href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Elegir opción en la tienda</a>';
   return '<a class="boton" href="'+TIENDA+'/cart/?add-to-cart='+l.i+'" target="_blank" rel="noopener">Agregar al carrito</a>';
 }
 
@@ -119,7 +121,7 @@ function pintar(){
   var c=est.c&&cat(est.c), f=form(est.f);
   $('titulo-cat').textContent=est.f==='l'&&c?c.n:f.t;
   $('nota-cat').textContent=f.nota;
-  $('conteo').textContent=est.f==='c'?cuantos(r.length,'cajita','cajitas'):cuantos(r.length,est.f==='e'?'e-book':'libro',est.f==='e'?'e-books':'libros')+(est.q?' con «'+est.q.trim()+'»':'');
+  $('conteo').textContent=(est.f==='c'?cuantos(r.length,'cajita','cajitas'):est.f==='a'?cuantos(r.length,'accesorio','accesorios'):cuantos(r.length,est.f==='e'?'e-book':'libro',est.f==='e'?'e-books':'libros'))+(est.q?' con «'+est.q.trim()+'»':'');
   $('vacio').hidden=r.length>0;
   marcar();
   if(!quieto&&g.animate){var n=0;[].slice.call(g.children,0,30).forEach(function(t){
@@ -147,13 +149,13 @@ var ficha=$('ficha');
 function abrir(i){
   var l=LIBROS.filter(function(x){return x.i===i})[0];if(!l)return;
   var cs=l.t==='l'?CATS.filter(function(c){return c.r(l)}):[];
-  $('ficha-cuerpo').innerHTML='<button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button><div class="ficha"><div class="ficha-foto"'+(l.t==='c'||l.nuevo||l.i===3620?'':' style="background-image:url(img/amb/'+l.i+'.webp)"')+'><img src="'+esc(foto(l))+'" alt="Foto de '+esc(l.n)+' en la tienda"></div><div class="ficha-texto"><h2 id="ficha-nombre">'+esc(l.t==='l'?corto(l):l.n)+'</h2>'
+  $('ficha-cuerpo').innerHTML='<button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button><div class="ficha"><div class="ficha-foto"'+(l.t==='c'||l.t==='a'||l.nuevo||l.i===3620?'':' style="background-image:url(img/amb/'+l.i+'.webp)"')+'><img src="'+esc(foto(l))+'" alt="Foto de '+esc(l.n)+' en la tienda"></div><div class="ficha-texto"><h2 id="ficha-nombre">'+esc(l.t==='l'?corto(l):l.n)+'</h2>'
   +'<ul class="pistas">'+l.h.map(function(h){return '<li>'+esc(h)+'</li>'}).join('')+'</ul>'
   +(l.f?'<blockquote>«'+esc(l.f)+'»</blockquote>':'')
   +(l.o?'<p class="nota">'+esc(l.o)+'</p>':'')
   +(cs.length?'<div class="etiquetas" role="group" aria-label="Ver más de esta categoría">'+cs.map(function(c){return '<button type="button" class="enlace" data-cat="'+c.id+'">'+c.n+'</button>'}).join('')+'</div>':'')
   +'<p class="precio">'+precio(l)+(!l.s?'<small>Agotado</small>':l.q?'<small>'+(l.q===1?'Queda 1':'Quedan '+l.q)+'</small>':'')+'</p>'
-  +'<div class="acciones">'+comprar(l)+(l.s&&l.t!=='c'?'<a href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Ver en la tienda</a>':'')+(window.PASILLO&&PASILLO.tiene(l.i)?'<button type="button" class="enlace" data-buscar="'+l.i+'">Encontrarlo en la librería</button>':'')+'</div></div></div>';
+  +'<div class="acciones">'+comprar(l)+(l.s&&l.t!=='c'&&!l.v?'<a href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Ver en la tienda</a>':'')+(window.PASILLO&&PASILLO.tiene(l.i)?'<button type="button" class="enlace" data-buscar="'+l.i+'">Encontrarlo en la librería</button>':'')+'</div></div></div>';
   if(!ficha.open)ficha.showModal();
   ficha.scrollTop=0;
 }

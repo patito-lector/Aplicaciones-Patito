@@ -27,7 +27,7 @@ var CATS=[
 ['erotico','Erótico','#7a1233','#ffe1ea',.89,'Yo me tapo los ojitos. Tú sigue.',de('Erótico')]
 ].map(function(a){return{id:a[0],n:a[1],c:a[2],x:a[3],h:a[4],f:a[5],r:a[6]}});
 var FORM=[
-{id:'l',n:'Libros',t:'Todos los libros sorpresa',nota:'Todos incluyen accesorios de lectura de regalo.'},
+{id:'l',n:'Libros',t:'Todos los libros sorpresa',nota:'Todos incluyen accesorios de lectura de regalo. Los envoltorios de las imágenes son ilustrativos.'},
 {id:'e',n:'E-books',t:'E-books sorpresa',nota:'Clásicos de la literatura traducidos y maquetados por Patito Lector. Vienen en epub y pdf.',f:'Una sorpresa para tu Kindle, tablet o celular.'},
 {id:'a',n:'Accesorios',t:'Accesorios de lectura',nota:'Fundas, vasos, tote bags y regalitos para acompañar tu lectura.',f:'¡Mis favoritos! Se llevan muy bien con un libro sorpresa.'},
 {id:'c',n:'Cajitas',t:'Cajitas literarias',nota:'Con cualquier Cajita Literaria Sorpresa, tu pedido va con envío gratis a todo Chile.',f:'¡Regalitos! Y con una cajita, tu envío es gratis.'}];
@@ -71,22 +71,23 @@ function libro(l){return '<div class="libro"><div class="hojas" aria-hidden="tru
 function precio(l){return (l.d?'Desde ':'')+pesos(l.p)+(l.r?' <s><span class="oculto">Antes </span>'+pesos(l.r)+'</s>':'')}
 function foto(l){return l.nuevo||'img/fotos/'+l.i+'.webp'}
 function tarjeta(l){
+  if(l.t==='l')return regalo(l);
   var esc1;
   if(l.t==='a')esc1='<div class="escena suelta"><img class="foto" src="img/acc/'+l.k[0]+'.webp" alt="" loading="lazy"></div>';else
-  if(l.t==='c'||l.nuevo||l.i===3620)esc1='<div class="escena"><img class="foto" src="'+esc(foto(l))+'" alt="" loading="lazy"></div>';
+  if(l.t==='c'||l.nuevo)esc1='<div class="escena"><img class="foto" src="'+esc(foto(l))+'" alt="" loading="lazy"></div>';
   else if(l.t==='e')esc1='<div class="escena real"><img class="foto" data-foto="'+l.i+'" src="'+esc(foto(l))+'" alt="" loading="lazy"></div>';
-  else if(REGALO[l.k])return regalo(l);
   else esc1='<div class="escena">'+libro(l)+'</div>';
   var s=!l.s?'<span class="sello">Agotado</span>':l.r?'<span class="sello">Oferta</span>':'';
   var col={romantasy:'#7fae98',romance:'#bf789b',historica:'#1f4a86'}[l.k]||'#999';
   return '<li class="tarjeta'+(l.s?'':' agotado')+(doble(l)?' doble':'')+'" style="--c:'+col+'" data-i="'+l.i+'">'+esc1+s+'<div class="repisa"></div><div class="info"><h3><button type="button" data-ver="'+l.i+'">'+esc(corto(l))+'</button></h3><ul class="pistas">'+l.h.slice(0,3).map(function(h){return '<li>'+esc(h)+'</li>'}).join('')+'</ul><p class="precio">'+precio(l)+'</p></div></li>';
 }
 function regalo(l){
-  var im='<img src="img/regalos/'+l.k+'.webp" width="640" height="796" alt="" loading="lazy">',h=l.h.filter(function(x){return x.length<=64});
-  if(!h.length)h=l.h.slice(0,1);
-  return '<li class="tarjeta regalo'+(l.s?'':' agotado')+(doble(l)?' doble':'')+'" style="--c:'+REGALO[l.k]+'" data-i="'+l.i+'"><div class="paq">'+(doble(l)?im.replace('<img','<img class="atras"'):'')+im+'</div>'
-    +'<div class="etiqueta"><div class="et-papel"><h3><button type="button" data-ver="'+l.i+'">'+esc(corto(l))+'</button></h3><ul>'+h.slice(0,corto(l).length>27?1:2).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><p class="precio">'+precio(l)+'</p></div><span class="patito-sello">'+patito(l.k)+'</span></div>'
-    +(!l.s?'<span class="sello">Agotado</span>':l.r?'<span class="sello">Oferta</span>':'')+'</li>';
+  var conFoto=l.nuevo||l.i===3620||!REGALO[l.k];
+  var im=conFoto?'<img class="real" data-foto="'+l.i+'" src="'+esc(foto(l))+'" alt="" loading="lazy">':'<img src="img/regalos/'+l.k+'.webp" width="640" height="721" alt="" loading="lazy">',f=l.f&&l.f.replace(/^["«“]|["»”]$/g,'');
+  return '<li class="tarjeta regalo'+(l.s?'':' agotado')+(doble(l)?' doble':'')+'" style="--c:'+(REGALO[l.k]||'#d5a0bc')+'" data-i="'+l.i+'"><div class="paq">'+(doble(l)&&!conFoto?im.replace('<img','<img class="atras"'):'')+im+(REGALO[l.k]?'<span class="patito-sello">'+patito(l.k)+'</span>':'')
+    +(!l.s?'<span class="sello">Agotado</span>':l.r?'<span class="sello">Oferta</span>':'')+'</div>'
+    +'<div class="carta"><h3><button type="button" data-ver="'+l.i+'">'+esc(corto(l))+'</button></h3><ul class="pistas">'+l.h.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'
+    +(f?'<blockquote>«'+esc(f)+'»</blockquote>':'')+(l.o?'<p class="aviso">'+esc(l.o)+'</p>':'')+'<div class="pie"><p class="precio">'+precio(l)+'</p>'+comprar(l)+'</div></div></li>';
 }
 function comprar(l){
   if(!l.s)return '<a class="boton" href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Ver en la tienda</a>';
@@ -130,10 +131,12 @@ function marcar(){
 }
 
 /* grilla con reacomodo animado */
-function pintar(){
+var PAGINA=24,tope=PAGINA;
+function pintar(mas){
   var g=$('grilla'), r=filtrar(est), antes={}, alto=innerHeight;
   if(!quieto)g.querySelectorAll('.tarjeta').forEach(function(t){var b=t.getBoundingClientRect();if(b.bottom>-300&&b.top<alto+300)antes[t.dataset.i]=b});
-  g.innerHTML=r.map(tarjeta).join('');g.classList.toggle('regalos',est.f==='l');
+  if(!mas)tope=PAGINA;var ver=est.f==='l'?r.slice(0,tope):r;
+  g.innerHTML=ver.map(tarjeta).join('');$('mas').hidden=ver.length>=r.length;$('mas').textContent='Ver '+cuantos(Math.min(PAGINA,r.length-ver.length),'libro más','libros más');g.classList.toggle('regalos',est.f==='l');
   var c=est.c&&cat(est.c), f=form(est.f);
   $('titulo-cat').textContent=est.f==='l'&&c?c.n:f.t;
   $('nota-cat').textContent=f.nota;
@@ -193,6 +196,7 @@ document.addEventListener('click',function(e){
 var esp;$('buscar').addEventListener('input',function(){clearTimeout(esp);esp=setTimeout(function(){est.q=$('buscar').value;pintar()},140)});
 $('disponibles').addEventListener('change',function(){est.d=this.checked;pintarPortada();pintarFiltros();pintar()});
 $('orden').addEventListener('change',function(){est.o=this.value;pintar()});
+$('mas').addEventListener('click',function(){var n=tope;tope+=PAGINA;pintar(true);var b=$('grilla').children[n];if(b)b.querySelector('button').focus({preventScroll:true})});
 $('limpiar').addEventListener('click',function(){elegir('l','',false)});
 
 function todo(){pintarPortada();pintarFiltros();pintar();pintarMaquina()}

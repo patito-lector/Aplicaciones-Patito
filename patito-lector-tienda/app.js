@@ -27,12 +27,12 @@ var CATS=[
 ['erotico','Erótico','#7a1233','#ffe1ea',.89,'Yo me tapo los ojitos. Tú sigue.',de('Erótico')]
 ].map(function(a){return{id:a[0],n:a[1],c:a[2],x:a[3],h:a[4],f:a[5],r:a[6]}});
 var FORM=[
-{id:'l',n:'Libros',t:'Todos los libros sorpresa',nota:'Todos incluyen accesorios de lectura de regalo. Los envoltorios de las imágenes son ilustrativos.'},
+{id:'l',n:'Libros',t:'Todos los libros sorpresa',nota:'Todos incluyen accesorios de lectura de regalo. Las imágenes son ilustrativas: cada cita es diferente.'},
 {id:'e',n:'E-books',t:'E-books sorpresa',nota:'Clásicos de la literatura traducidos y maquetados por Patito Lector. Vienen en epub y pdf.',f:'Una sorpresa para tu Kindle, tablet o celular.'},
 {id:'a',n:'Accesorios',t:'Accesorios de lectura',nota:'Fundas, vasos, tote bags y regalitos para acompañar tu lectura.',f:'¡Mis favoritos! Se llevan muy bien con un libro sorpresa.'},
 {id:'c',n:'Cajitas',t:'Cajitas literarias',nota:'Con cualquier Cajita Literaria Sorpresa, tu pedido va con envío gratis a todo Chile.',f:'¡Regalitos! Y con una cajita, tu envío es gratis.'}];
 
-/* envoltorio de regalo por portada, y fondo del sello con su patito */
+/* color del círculo de cada patito en los filtros */
 var REGALO={romance:'#d5a0bc',romantasy:'#a3cbb8',fantasia:'#6fa68c',misterio:'#2b747c',historica:'#2b5a9b',cozy:'#c6ab95',romcom:'#f3b9d6',gotico:'#6e2a2c',dark:'#231c22',vintage:'#f1c6a4',ingles:'#d2a9dc'};
 var ICONO={corazon:'M12 21C5 15 2 11.500 2 7.800 2 4.800 4.300 3 6.800 3 9 3 11 4.200 12 6.200 13 4.200 15 3 17.200 3 19.700 3 22 4.800 22 7.800 22 11.500 19 15 12 21z',sol:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4 5.400 5.400 4l2.800 2.800-1.400 1.400zM15.800 17.200l1.400-1.400L20 18.600 18.600 20zM18.600 4 20 5.400l-2.800 2.800-1.400-1.400zM6.800 15.800l1.400 1.400L5.400 20 4 18.600z',espadas:'M2 2l13 13-1.500 1.500L2 4.500zM22 2 9 15l1.500 1.500L22 4.500zM14 18l4.500-4.500L20 15l-1.300 1.300L22 19.600 19.600 22l-3.300-3.300L15.500 19.500zM10 18l-4.500-4.500L4 15l1.300 1.300L2 19.600 4.400 22l3.300-3.300.8.800z',gota:'M12 1.500C8 8 5 11.500 5 15a7 7 0 0 0 14 0c0-3.500-3-7-7-13.500z',luna:'M15 2a10 10 0 1 0 7 14A9 9 0 0 1 15 2z',venus:'M12 1a7 7 0 0 0-1.500 13.800V17H7v3h3.500v3h3v-3H17v-3h-3.500v-2.200A7 7 0 0 0 12 1zm0 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8z',fuego:'M12 1c1 5 7 7 7 14a7 7 0 0 1-14 0c0-3 1.500-5 3.500-7 .3 2 1 3 2 3.500C11 8 11 4 12 1z'};
 var ICONO_DE={domingo:'sol',enemies:'espadas',drama:'gota',sobrenatural:'luna',lgbt:'corazon',feminismo:'venus',erotico:'fuego'};
@@ -56,11 +56,10 @@ function filtrar(e){
   else r.sort(function(a,b){return b.i-a.i});
   return e.o==='v'&&e.f==='l'?variar(r):r;
 }
-/* del más nuevo al más antiguo, sin repetir envoltorio entre vecinos cuando se puede */
+/* del más nuevo al más antiguo, sin repetir paquete ni género entre vecinos cuando se puede */
 function variar(r){
-  var q=r.slice(),s=[],u=[];
-  while(q.length){var j=0;for(var m=u.length;m>=0;m--){var ev=u.slice(u.length-m),i=-1;for(var x=0;x<q.length;x++)if(ev.indexOf(q[x].k)<0){i=x;break}if(i>-1){j=i;break}}
-    var l=q.splice(j,1)[0];s.push(l);u.push(l.k);if(u.length>4)u.shift()}
+  var q=r.slice(),s=[];
+  while(q.length){var j=0,mejor=-1;for(var x=0;x<q.length;x++){var p=0;for(var m=1;m<=5&&m<=s.length;m++){var v=s[s.length-m];if(v.paq===q[x].paq||v.k===q[x].k&&m<4){break}p=m}if(p>mejor){mejor=p;j=x}if(p>=Math.min(5,s.length))break}s.push(q.splice(j,1)[0])}
   return s;
 }
 function total(id){return LIBROS.filter(function(l){return l.t==='l'&&(!est.d||l.s)&&cat(id).r(l)}).length}
@@ -81,10 +80,15 @@ function tarjeta(l){
   var col={romantasy:'#7fae98',romance:'#bf789b',historica:'#1f4a86'}[l.k]||'#999';
   return '<li class="tarjeta'+(l.s?'':' agotado')+(doble(l)?' doble':'')+'" style="--c:'+col+'" data-i="'+l.i+'">'+esc1+s+'<div class="repisa"></div><div class="info"><h3><button type="button" data-ver="'+l.i+'">'+esc(corto(l))+'</button></h3><ul class="pistas">'+l.h.slice(0,3).map(function(h){return '<li>'+esc(h)+'</li>'}).join('')+'</ul><p class="precio">'+precio(l)+'</p></div></li>';
 }
+/* paquetes ilustrados de Patito Lector: cada libro muestra uno de los que van con su género */
+var PAQUETES={romance:['rosa','celeste','coral'],romantasy:['verde','celeste','rosa'],fantasia:['verde','celeste'],misterio:['gris','kraft','verde'],historica:['coral','kraft','celeste'],cozy:['kraft','coral'],romcom:['celeste','rosa'],gotico:['gris'],dark:['gris'],vintage:['kraft','coral'],ingles:['celeste','rosa']};
+var MEDIDA={kraft:[728,900],rosa:[725,900],coral:[690,900],celeste:[689,900],gris:[732,900],verde:[715,900]};
+var turno={};
+LIBROS.forEach(function(l){var c=PAQUETES[l.k];if(l.t!=='l'||!c)return;if(/navid/i.test(l.n+l.h.join(' '))){l.paq='verde';l.paq2=c[0];return}var n=turno[l.k]=(turno[l.k]||0)+1;l.paq=c[(n-1)%c.length];l.paq2=c[n%c.length]});
 function regalo(l){
-  var conFoto=l.nuevo||l.i===3620||!REGALO[l.k];
-  var im=conFoto?'<img class="real" data-foto="'+l.i+'" src="'+esc(foto(l))+'" alt="" loading="lazy">':'<img src="img/regalos/'+l.k+'.webp" width="640" height="721" alt="" loading="lazy">',f=l.f&&l.f.replace(/^["«“]|["»”]$/g,'');
-  return '<li class="tarjeta regalo'+(l.s?'':' agotado')+(doble(l)?' doble':'')+'" style="--c:'+(REGALO[l.k]||'#d5a0bc')+'" data-i="'+l.i+'"><div class="paq">'+(doble(l)&&!conFoto?im.replace('<img','<img class="atras"'):'')+im+(REGALO[l.k]?'<span class="patito-sello">'+patito(l.k)+'</span>':'')
+  var f=l.f&&l.f.replace(/^["«“]|["»”]$/g,''),conFoto=l.nuevo||l.i===3620||!l.paq;
+  function im(k,x){return '<img class="paquete'+(x||'')+'" src="img/paquetes/'+k+'.webp" width="'+MEDIDA[k][0]+'" height="'+MEDIDA[k][1]+'" alt="" loading="lazy">'}
+  return '<li class="tarjeta regalo'+(l.s?'':' agotado')+(doble(l)?' doble':'')+'" data-i="'+l.i+'"><div class="paq">'+(conFoto?'<img class="real" data-foto="'+l.i+'" src="'+esc(foto(l))+'" alt="" loading="lazy">':(doble(l)?im(l.paq2,' atras'):'')+im(l.paq))
     +(!l.s?'<span class="sello">Agotado</span>':l.r?'<span class="sello">Oferta</span>':'')+'</div>'
     +'<div class="carta"><h3><button type="button" data-ver="'+l.i+'">'+esc(corto(l))+'</button></h3><ul class="pistas">'+l.h.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'
     +(f?'<blockquote>«'+esc(f)+'»</blockquote>':'')+(l.o?'<p class="aviso">'+esc(l.o)+'</p>':'')+'<div class="pie"><p class="precio">'+precio(l)+'</p>'+comprar(l)+'</div></div></li>';
@@ -223,4 +227,16 @@ function enVivo(){
 function pasillo(){if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('40px "Croissant One"'),document.fonts.load('700 40px "Josefin Sans"')]).then(poner,poner);else poner()}
 var puesto=false;function poner(){if(puesto)return;puesto=true;if(window.PASILLO_JS)return window.PASILLO_JS();var s=document.createElement('script');s.src='pasillo.js';document.body.appendChild(s)}
 if(/(^|\.)patitolector\.cl$/.test(location.hostname))enVivo().then(pasillo);else pasillo();
+})();
+
+/* así llega tu cita: fotos reales para deslizar */
+(function(){
+  var $=function(id){return document.getElementById(id)},p=$('reales'),n=p.children.length,t=0;
+  function cual(){var m=p.scrollLeft+p.clientWidth/2,j=0,d=1e9;for(var i=0;i<n;i++){var x=Math.abs(p.children[i].offsetLeft+p.children[i].offsetWidth/2-m);if(x<d){d=x;j=i}}return j}
+  function marcar(){t=0;var c=cual();for(var i=0;i<n;i++)p.children[i].classList.toggle('centro',i===c);$('reales-n').textContent=(c+1)+' de '+n}
+  function ir(i){var e=p.children[(i+n)%n];p.scrollTo({left:e.offsetLeft+e.offsetWidth/2-p.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  p.addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(marcar)},{passive:true});
+  p.addEventListener('click',function(e){var l=e.target.closest('li');if(l)ir([].indexOf.call(p.children,l))});
+  $('real-antes').addEventListener('click',function(){ir(cual()-1)});$('real-sigue').addEventListener('click',function(){ir(cual()+1)});
+  var e=p.children[2];p.scrollLeft=e.offsetLeft+e.offsetWidth/2-p.clientWidth/2;marcar();
 })();

@@ -86,6 +86,8 @@
 </section>
 
 <section class="maquina" id="maquina" aria-labelledby="titulo-maq">
+  <div class="maq-columna">
+  <label class="maq-elige">Primero, elige la categoría <select id="maq-cat"></select></label>
   <div class="aparato" id="aparato">
     <svg viewBox="0 0 420 640" aria-hidden="true">
       <defs>
@@ -118,11 +120,11 @@
       <span class="gesto" aria-hidden="true"></span>
     </button>
   </div>
+  </div>
   <div class="maq-texto">
     <h2 id="titulo-maq">¿No te decides?</h2>
-    <p id="maq-pista" aria-live="polite">Toma la manivela y dale una vuelta completa hacia la derecha.</p>
+    <p id="maq-pista" aria-live="polite">Elige una categoría, toma la manivela y dale una vuelta completa hacia la derecha.</p>
     <div class="maq-control">
-      <label>Quiero algo de <select id="maq-cat"></select></label>
       <button type="button" class="enlace" id="sonido" aria-pressed="false">Encender sonido</button>
     </div>
     <div class="premio" id="premio" aria-live="polite"></div>

@@ -82,7 +82,7 @@ h1{font-size:clamp(42px,6.6vw,92px)}
 .herramientas{display:flex;align-items:center;gap:10px 26px;margin-top:14px}
 .buscar{position:relative;flex:1;max-width:460px}
 .buscar svg{position:absolute;left:13px;top:12px;width:22px;fill:none;stroke:var(--tinta);stroke-width:2.2;stroke-linecap:round}
-.buscar input,.orden select,.maq-control select{width:100%;min-height:46px;border:2px solid #b98aa3;border-radius:12px;background:#fff;padding:5px 12px 1px}
+.buscar input,.orden select,.maq-elige select{width:100%;min-height:46px;border:2px solid #b98aa3;border-radius:12px;background:#fff;padding:5px 12px 1px}
 .buscar input{padding-left:44px}
 .buscar input::placeholder{color:#7d6075;opacity:1}
 .casilla{display:flex;align-items:center;gap:9px;min-height:44px;white-space:nowrap}
@@ -154,7 +154,9 @@ h1{font-size:clamp(42px,6.6vw,92px)}
 
 /* Máquina */
 .maquina{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,6vw,96px);align-items:center;max-width:1240px;margin:auto;padding:clamp(56px,7vw,100px) var(--lado)}
-.aparato{position:relative;width:min(100%,460px);aspect-ratio:420/640;margin:auto;user-select:none;-webkit-user-select:none}
+.maq-elige{display:block;width:min(100%,340px);margin:0 auto 18px;font-weight:700;font-size:18px;text-align:center}
+.maq-elige select{margin-top:6px;min-height:52px;font-size:18px;text-align:center;text-align-last:center}
+.aparato{position:relative;width:min(100%,460px,max(330px,calc((100svh - 230px)*.656)));aspect-ratio:420/640;margin:auto;user-select:none;-webkit-user-select:none}
 .aparato>svg{position:absolute;inset:0;width:100%;height:100%}
 .aparato>.frente{pointer-events:none}
 .aparato canvas{position:absolute;left:9.52%;top:5.63%;width:80.95%;aspect-ratio:1;touch-action:pan-y;cursor:grab}
@@ -172,7 +174,6 @@ h1{font-size:clamp(42px,6.6vw,92px)}
 @keyframes caer{from{transform:translateY(-130%) rotate(25deg)}}
 .maq-texto>p{margin-top:12px;font-size:20px;max-width:38ch;min-height:3em}
 .maq-control{display:flex;flex-wrap:wrap;align-items:end;gap:12px 24px;margin:14px 0 24px}
-.maq-control label{flex:0 1 250px}
 .maq-control .enlace{min-height:44px}
 .corazon{position:absolute;left:50%;top:35%;width:16px;height:16px;pointer-events:none;border-radius:2px}
 .corazon::before,.corazon::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:inherit}
@@ -263,7 +264,7 @@ dialog[open]{animation:sube .32s cubic-bezier(.2,.9,.3,1)}
   .escena{height:196px;margin:0 4px}.libro{width:112px}
   .info{padding:10px 8px 0}.info h3{font-size:18px}.pistas{font-size:16px}.info .pistas li:nth-child(n+3){display:none}
   .precio{font-size:19px}.sello{font-size:15px;padding:5px 9px 1px}
-  .maquina{grid-template-columns:1fr}.aparato{width:min(88%,340px)}.maq-texto{display:contents}.aparato{order:2;margin-block:6px 10px}.maq-control{order:3;margin:0}.premio{order:4}.maq-texto>p{margin:-14px 0 0;min-height:0}.maq-control label{flex:1 0 100%}
+  .maquina{grid-template-columns:1fr}.aparato{width:min(88%,340px)}.maq-texto{display:contents}.maq-columna{order:2;margin-block:2px 10px}.maq-elige{margin-bottom:12px}.maq-control{order:3;margin:0}.premio{order:4}.maq-texto>p{margin:-14px 0 0;min-height:0}
   .lib-cabeza p{font-size:17px}
   .sala{height:clamp(440px,calc(100svh - 200px),700px)}
   .sala-generos{justify-content:flex-start;height:62px}.sala canvas{top:62px;height:calc(100% - 62px)}

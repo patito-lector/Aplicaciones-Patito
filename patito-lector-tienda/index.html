@@ -14,10 +14,10 @@
 <header class="barra">
   <a class="marca" href="#inicio"><img src="img/logo.webp" width="52" height="52" alt=""><span>Patito Lector</span></a>
   <nav aria-label="Principal">
-    <a href="#libreria">Librería</a>
     <a href="#libros">Libros</a>
     <a href="#maquina">Máquina</a>
     <a href="#preguntas">Preguntas</a>
+    <a href="#libreria">Librería</a>
   </nav>
   <a class="boton chico" href="https://patitolector.cl/cart/" target="_blank" rel="noopener">Mi carrito</a>
 </header>
@@ -38,27 +38,6 @@
     <button type="button" class="boton" id="cl-ver"></button>
   </div>
   <div class="cl-temas" id="cl-temas" role="group" aria-label="Más géneros"></div>
-</section>
-
-<section class="libreria" id="libreria" aria-labelledby="titulo-lib">
-  <div class="lib-cabeza">
-    <h2 id="titulo-lib">Pasa a vitrinear</h2>
-    <p>Camina por el pasillo, acércate a un estante y toma lo que más te guste.</p>
-  </div>
-  <div class="sala" id="sala">
-    <canvas id="pasillo" tabindex="0" role="application" aria-label="Pasillo de la librería en 3D. Usa las flechas para caminar y mirar, y Enter para tomar un producto. Todo está también en la lista de más abajo, en Accesorios y Cajitas."></canvas>
-    <p class="cargando">Abriendo la librería…</p>
-    <div class="sala-generos" id="sala-generos" role="group" aria-label="Ir a un estante"></div>
-    <div class="sala-libro" id="sala-libro" hidden></div>
-    <div class="sala-tarjeta" id="sala-tarjeta" hidden></div>
-    <div class="sala-pie">
-      <div class="sala-mirar" id="sala-mirar" role="group" aria-label="Hacia dónde mirar">
-        <button type="button" data-g="-1" aria-pressed="false">Izquierda</button><button type="button" data-g="0" aria-pressed="true">Pasillo</button><button type="button" data-g="1" aria-pressed="false">Derecha</button>
-      </div>
-      <div class="sala-andar"><button type="button" data-andar="-1">Atrás</button><button type="button" data-andar="1">Avanzar</button></div>
-      <button type="button" class="sala-grande" id="sala-grande">Pantalla completa</button>
-    </div>
-  </div>
 </section>
 
 <section class="catalogo" id="libros" aria-labelledby="titulo-cat">
@@ -159,10 +138,31 @@
     <details><summary>¿Cómo leo un e-book sorpresa?</summary><p>Incluye versión epub, para Kindle, Kobo y similares, y versión pdf, para tablet, celular o computador.</p></details>
   </div>
 </section>
+
+<section class="libreria" id="libreria" aria-labelledby="titulo-lib">
+  <div class="lib-cabeza">
+    <h2 id="titulo-lib">Pasa a vitrinear</h2>
+    <p>Camina por el pasillo, acércate a un estante y toma lo que más te guste.</p>
+  </div>
+  <div class="sala" id="sala">
+    <canvas id="pasillo" tabindex="0" role="application" aria-label="Pasillo de la librería en 3D. Usa las flechas para caminar y mirar, y Enter para tomar un producto. Todo está también en la lista de más arriba, en Accesorios y Cajitas."></canvas>
+    <p class="cargando">Abriendo la librería…</p>
+    <div class="sala-generos" id="sala-generos" role="group" aria-label="Ir a un estante"></div>
+    <div class="sala-libro" id="sala-libro" hidden></div>
+    <div class="sala-tarjeta" id="sala-tarjeta" hidden></div>
+    <div class="sala-pie">
+      <div class="sala-mirar" id="sala-mirar" role="group" aria-label="Hacia dónde mirar">
+        <button type="button" data-g="-1" aria-pressed="false">Izquierda</button><button type="button" data-g="0" aria-pressed="true">Pasillo</button><button type="button" data-g="1" aria-pressed="false">Derecha</button>
+      </div>
+      <div class="sala-andar"><button type="button" data-andar="-1">Atrás</button><button type="button" data-andar="1">Avanzar</button></div>
+      <button type="button" class="sala-grande" id="sala-grande">Pantalla completa</button>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer>
-  <img src="img/logo.webp" width="96" height="96" alt="" loading="lazy">
+  <span class="pie-patito"><img src="img/patito.webp" width="493" height="760" alt="Patito Lector con las alas en alto" loading="lazy"></span>
   <p class="lema">Tu hogar literario</p>
   <nav aria-label="Más de Patito Lector">
     <a href="https://patitolector.cl/" target="_blank" rel="noopener">Tienda completa</a>

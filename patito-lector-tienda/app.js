@@ -90,9 +90,9 @@ function regalo(l){
     +(f?'<blockquote>«'+esc(f)+'»</blockquote>':'')+(l.o?'<p class="aviso">'+esc(l.o)+'</p>':'')+'<div class="pie"><p class="precio">'+precio(l)+'</p>'+comprar(l)+'</div></div></li>';
 }
 function comprar(l){
-  if(!l.s)return '<a class="boton" href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Ver en la tienda</a>';
-  if(l.t==='c'||l.v)return '<a class="boton" href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Elegir opción en la tienda</a>';
-  return '<a class="boton" href="'+TIENDA+'/cart/?add-to-cart='+l.i+'" target="_blank" rel="noopener">Agregar al carrito</a>';
+  if(!l.s)return '<a class="boton comprar" href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Ver en la tienda</a>';
+  if(l.t==='c'||l.v)return '<a class="boton comprar" href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Elegir opción en la tienda</a>';
+  return '<a class="boton comprar" href="'+TIENDA+'/cart/?add-to-cart='+l.i+'" target="_blank" rel="noopener">Agregar al carrito</a>';
 }
 
 /* carrusel de la portada */

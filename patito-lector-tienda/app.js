@@ -85,10 +85,12 @@ var PAQUETES={romance:['rosa','celeste','coral'],romantasy:['verde','celeste','r
 var MEDIDA={kraft:[728,900],rosa:[725,900],coral:[690,900],celeste:[689,900],gris:[732,900],verde:[715,900]};
 var turno={};
 LIBROS.forEach(function(l){var c=PAQUETES[l.k];if(l.t!=='l'||!c)return;if(/navid/i.test(l.n+l.h.join(' '))){l.paq='verde';l.paq2=c[0];return}var n=turno[l.k]=(turno[l.k]||0)+1;l.paq=c[(n-1)%c.length];l.paq2=c[n%c.length]});
+function paquete(k,x){return '<img class="paquete'+(x||'')+'" src="img/paquetes/'+k+'.webp" width="'+MEDIDA[k][0]+'" height="'+MEDIDA[k][1]+'" alt="" loading="lazy" draggable="false">'}
+function deFoto(l){return l.nuevo||l.i===3620||!l.paq}
+function imagen(l){return deFoto(l)?'<img class="real" data-foto="'+l.i+'" src="'+esc(foto(l))+'" alt="" loading="lazy" draggable="false">':(doble(l)?paquete(l.paq2,' atras'):'')+paquete(l.paq)}
 function regalo(l){
-  var f=l.f&&l.f.replace(/^["«“]|["»”]$/g,''),conFoto=l.nuevo||l.i===3620||!l.paq;
-  function im(k,x){return '<img class="paquete'+(x||'')+'" src="img/paquetes/'+k+'.webp" width="'+MEDIDA[k][0]+'" height="'+MEDIDA[k][1]+'" alt="" loading="lazy">'}
-  return '<li class="tarjeta regalo'+(l.s?'':' agotado')+(doble(l)?' doble':'')+'" data-i="'+l.i+'"><div class="paq">'+(conFoto?'<img class="real" data-foto="'+l.i+'" src="'+esc(foto(l))+'" alt="" loading="lazy">':(doble(l)?im(l.paq2,' atras'):'')+im(l.paq))
+  var f=l.f&&l.f.replace(/^["«“]|["»”]$/g,'');
+  return '<li class="tarjeta regalo'+(l.s?'':' agotado')+(doble(l)?' doble':'')+'" data-i="'+l.i+'"><div class="paq">'+imagen(l)
     +(!l.s?'<span class="sello">Agotado</span>':l.r?'<span class="sello">Oferta</span>':'')+'</div>'
     +'<div class="carta"><h3><button type="button" data-ver="'+l.i+'">'+esc(corto(l))+'</button></h3><ul class="pistas">'+l.h.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'
     +(f?'<blockquote>«'+esc(f)+'»</blockquote>':'')+(l.o?'<p class="aviso">'+esc(l.o)+'</p>':'')+'<div class="pie"><p class="precio">'+precio(l)+'</p>'+comprar(l)+'</div></div></li>';
@@ -205,7 +207,7 @@ $('limpiar').addEventListener('click',function(){elegir('l','',false)});
 
 function todo(){pintarPortada();pintarFiltros();pintar();pintarMaquina()}
 function desdeEnlace(){var m=/^#ver=(\w+)$/.exec(location.hash);if(!m)return false;if(form(m[1])&&m[1]!=='l'){est.f=m[1];est.c=''}else if(cat(m[1])){est.f='l';est.c=m[1]}else return false;return true}
-window.PATITO={libros:function(){return LIBROS},esDe:function(id,l){return !id||cat(id).r(l)},corto:corto,esc:esc,pesos:pesos,precio:precio,comprar:comprar,libro:libro,sonar:sonar};
+window.PATITO={libros:function(){return LIBROS},esDe:function(id,l){return !id||cat(id).r(l)},corto:corto,esc:esc,pesos:pesos,precio:precio,comprar:comprar,libro:libro,sonar:sonar,paquete:imagen,variar:variar};
 var directo=desdeEnlace();todo();CARRUSEL.iniciar({datos:datosPortada(),centrar:centrar,tocar:verPortada});
 if(directo){CARRUSEL.ir(est.f==='l'?est.c:est.f);requestAnimationFrame(function(){scrollTo(0,$('libros').getBoundingClientRect().top+scrollY-30)})}
 addEventListener('hashchange',function(){if(desdeEnlace())elegir(est.f,est.c,true)});
@@ -221,7 +223,7 @@ function enVivo(){
     LIBROS=LIBROS.filter(function(l){ya[l.i]=1;var p=por[l.i];if(!p)return false;var a=+p.prices.price,b=+p.prices.regular_price;l.p=a;l.r=b>a?b:0;l.s=p.is_in_stock?1:0;l.q=p.low_stock_remaining||0;return true});
     ps.forEach(function(p){if(ya[p.id])return;var c=p.categories.map(function(x){return limpio(x.name)});if(c.indexOf('Libro')<0)return;var n=limpio(p.name).replace(/\s*\(\d+\)$/,''),a=+p.prices.price,b=+p.prices.regular_price;
       LIBROS.push({i:p.id,t:'l',n:n,k:tapaDe(n,c),p:a,r:b>a?b:0,d:0,s:p.is_in_stock?1:0,q:p.low_stock_remaining||0,c:c,u:p.permalink.replace(/\/$/,'').split('/').pop(),h:[],f:'',o:'',nuevo:p.images[0]&&p.images[0].src||'img/logo.webp'})});
-    todo();window.MAQUINA&&MAQUINA.llenar();$('aviso').textContent='Precios y disponibilidad en línea con la tienda.';
+    todo();window.MAQUINA&&MAQUINA.llenar();window.MATCH&&MATCH.renovar();$('aviso').textContent='Precios y disponibilidad en línea con la tienda.';
   }).catch(function(){});
 }
 function pasillo(){if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('40px "Croissant One"'),document.fonts.load('700 40px "Josefin Sans"')]).then(poner,poner);else poner()}

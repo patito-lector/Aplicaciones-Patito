@@ -15,6 +15,7 @@
   <a class="marca" href="#inicio"><img src="img/logo.webp" width="52" height="52" alt=""><span>Patito Lector</span></a>
   <nav aria-label="Principal">
     <a href="#libros">Libros</a>
+    <a href="#match">Match</a>
     <a href="#maquina">Máquina</a>
     <a href="#preguntas">Preguntas</a>
     <a href="#libreria">Librería</a>
@@ -65,6 +66,29 @@
     <img src="img/patito.webp" width="110" alt="">
     <p>Con esa búsqueda no encontré ningún libro.</p>
     <button class="boton" type="button" id="limpiar">Ver todos los libros</button>
+  </div>
+</section>
+
+<section class="match" id="match" aria-labelledby="titulo-match">
+  <div class="match-texto">
+    <h2 id="titulo-match">¿Match o paso?</h2>
+    <p>Conoce tus citas de a una. Desliza a la derecha si te tinca y a la izquierda si no es tu tipo.</p>
+    <label>¿Qué buscas? <select id="match-cat"></select></label>
+  </div>
+  <div class="match-juego">
+    <div class="mazo" id="mazo" tabindex="0" role="group" aria-label="Citas para elegir. Flecha derecha es match, flecha izquierda es paso."></div>
+    <div class="match-botones">
+      <button type="button" class="mb no" id="match-no"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Paso</button>
+      <button type="button" class="mb atras" id="match-atras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 010 10"/></svg>Deshacer</button>
+      <button type="button" class="mb si" id="match-si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.500 14.500 3.500 8.700A4.600 4.600 0 0112 6.300a4.600 4.600 0 018.500 2.400C20.500 14.500 12 20 12 20z"/></svg>Match</button>
+    </div>
+    <p class="match-cuenta" id="match-cuenta"></p><p class="oculto" id="match-voz" aria-live="polite"></p>
+  </div>
+  <div class="match-lista">
+    <h3>Tus matches <span id="match-n"></span></h3>
+    <p id="match-vacio">Aquí se guardan las citas que te gusten.</p>
+    <ul id="matches"></ul>
+    <button type="button" class="enlace" id="match-borrar" hidden>Empezar de cero</button>
   </div>
 </section>
 
@@ -200,5 +224,6 @@
 <script src="carrusel.js"></script>
 <script src="app.js"></script>
 <script src="maquina.js"></script>
+<script src="match.js"></script>
 </body>
 </html>

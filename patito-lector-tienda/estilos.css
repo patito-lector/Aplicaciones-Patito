@@ -409,7 +409,7 @@ header .marca{color:var(--crema)}
 .pildoras small{color:#4d7f95}
 .pildoras button[aria-pressed=true],.sala-generos button[aria-pressed=true]{background:var(--celeste-texto);color:var(--crema)}
 .pildoras button[aria-pressed=true] small{color:#d5edf7}
-#cl-nombre{color:var(--celeste-texto)}
+#cl-nombre{color:var(--frambuesa)}
 /* pie: todo en crema; el celeste va más profundo para que se lea */
 footer .lema,footer .aviso,footer a{color:var(--crema)}
 footer{font-weight:600}footer :focus-visible{outline-color:var(--crema)}

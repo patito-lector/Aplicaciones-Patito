@@ -413,3 +413,8 @@ header .marca{color:var(--crema)}
 /* pie: todo en crema; el celeste va más profundo para que se lea */
 footer .lema,footer .aviso,footer a{color:var(--crema)}
 footer{font-weight:600}footer :focus-visible{outline-color:var(--crema)}
+/* títulos en rosa, subtítulos en celeste */
+:root{--subtitulo:#1a6585}
+h1,h2,h3{color:var(--frambuesa)}
+.hero-texto p,#cl-frase,.cl-temas>span,.cat-cabeza p,.match-texto p,.match-texto label,#match-vacio,.maq-elige,.maq-texto>p,.cita-texto>p:not(.envio),.cita ol strong,.cita-fotos p,summary,.lib-cabeza p{color:var(--subtitulo)}
+.hero-texto p,#cl-frase,.cl-temas>span,.cat-cabeza p,.match-texto p,#match-vacio,.maq-texto>p,.cita-texto>p:not(.envio),.lib-cabeza p{font-weight:600}

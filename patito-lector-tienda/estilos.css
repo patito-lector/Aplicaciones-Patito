@@ -296,7 +296,7 @@ h1{font-size:clamp(42px,5.6vw,80px);flex:none}
 .cita ol li{counter-increment:p;position:relative;padding-left:52px}
 .cita ol li::before{content:counter(p);position:absolute;left:0;top:-4px;font:400 34px/1 var(--t);color:var(--frambuesa)}
 .cita ol li strong{display:block}
-.cita .envio{background:var(--amarillo);border-radius:16px;padding:16px 20px 12px;font-weight:600}
+.cita .envio{background:#f6cfe0;border-radius:16px;padding:16px 20px 12px;font-weight:600}
 .cita-fotos{min-width:0;padding-block:clamp(28px,4vw,56px);text-align:center}
 .reales{list-style:none;padding:26px 50% 34px;margin:0;display:flex;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative}
 .reales::-webkit-scrollbar{display:none}

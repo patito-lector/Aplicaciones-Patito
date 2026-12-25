@@ -1,6 +1,6 @@
 @font-face{font-family:"Croissant One";src:url(fonts/croissant-one.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Josefin Sans";src:url(fonts/josefin-sans.woff2) format("woff2");font-weight:100 700;font-display:swap}
-:root{--tinta:#43203a;--tinta2:#6d4a63;--rosa:#d28dae;--rosa-claro:#f8e3ed;--celeste:#a8d5e8;--celeste-claro:#e2f2f8;--marfil:#fcfbf7;--amarillo:#ffd84d;--frambuesa:#a8396f;--crema:#fff8ea;--celeste-boton:#4ba5cb;--rosa-titulo:#c56b96;
+:root{--tinta:#43203a;--tinta2:#6d4a63;--rosa:#d28dae;--rosa-claro:#f8e3ed;--celeste:#a8d5e8;--celeste-claro:#e2f2f8;--marfil:#fcfbf7;--amarillo:#ffd84d;--frambuesa:#a8396f;--crema:#fff8ea;--celeste-boton:#4ba5cb;--rosa-titulo:#c56b96;--rosa-boton:#bd5487;
 --t:"Croissant One",Georgia,serif;--b:"Josefin Sans","Trebuchet MS",sans-serif;--lado:clamp(16px,4vw,56px)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:71px;overflow-x:clip}
@@ -17,9 +17,9 @@ button{cursor:pointer}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .saltar{position:absolute;left:12px;top:-60px;z-index:50;background:var(--tinta);color:#fff;padding:10px 16px;border-radius:0 0 10px 10px}
 .saltar:focus{top:0}
-.boton{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:7px 24px 3px;border:0;border-radius:14px;background:var(--amarillo);color:var(--tinta);font-weight:700;text-decoration:none;box-shadow:0 5px 0 #dba714;transition:transform .15s,box-shadow .15s}
-.boton:hover{transform:translateY(2px);box-shadow:0 3px 0 #dba714}
-.boton:active{transform:translateY(5px);box-shadow:0 0 0 #dba714}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:7px 24px 3px;border:0;border-radius:14px;background:var(--rosa-boton);color:var(--crema);font-weight:700;text-decoration:none;box-shadow:0 5px 0 #8c3a62;transition:transform .15s,box-shadow .15s}
+.boton:hover{transform:translateY(2px);box-shadow:0 3px 0 #8c3a62}
+.boton:active{transform:translateY(5px);box-shadow:0 0 0 #8c3a62}
 .boton.comprar{--s:color-mix(in srgb,var(--celeste-boton),#123 28%);background:var(--celeste-boton);color:var(--crema);font-size:19px;text-shadow:0 1px 2px #1b566f8c;box-shadow:0 5px 0 var(--s)}
 .boton.comprar:hover{box-shadow:0 3px 0 var(--s)}.boton.comprar:active{box-shadow:0 0 0 var(--s)}
 .boton.chico{min-height:44px;padding:6px 18px 2px;font-size:17px}
@@ -73,7 +73,7 @@ h1{font-size:clamp(42px,5.6vw,80px);flex:none}
 .cl-temas{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px var(--lado) 22px;color:#fff6ea}
 .cl-temas span{margin-right:8px;white-space:nowrap}
 .cl-temas button{border:0;min-height:44px;padding:4px 15px 0;border-radius:12px;background:#fff6ea;color:var(--tinta);font-weight:600;white-space:nowrap}
-.cl-temas button:hover{background:var(--amarillo)}
+.cl-temas button:hover{background:var(--rosa-boton);color:var(--crema)}
 .hero :focus-visible{outline-color:var(--tinta)}.cl-datos :focus-visible,.cl-temas :focus-visible{outline-color:#fff}
 @media(prefers-reduced-motion:reduce){.hero,.cl-tapa{transition:none}}
 
@@ -127,7 +127,7 @@ h1{font-size:clamp(42px,5.6vw,80px);flex:none}
 .pistas li{padding-left:20px;position:relative;margin-top:5px}
 .pistas li::before{content:"";position:absolute;left:0;top:.2em;width:12px;height:12px;background:var(--rosa);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
 .info .pistas li{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.precio{margin-top:auto;font-weight:700;font-size:21px;font-variant-numeric:tabular-nums}
+.precio{margin-top:auto;color:var(--rosa-boton);font-weight:700;font-size:21px;font-variant-numeric:tabular-nums}
 .precio s{font-weight:400;font-size:17px;color:var(--tinta2);margin-left:6px}
 .sello{position:absolute;z-index:1;top:12px;right:0;padding:6px 12px 2px;background:var(--amarillo);font-weight:700;font-size:16px;border-radius:6px 0 0 6px}
 .agotado .escena{filter:grayscale(.85) opacity(.65)}
@@ -192,7 +192,7 @@ h1{font-size:clamp(42px,5.6vw,80px);flex:none}
 .sala-mirar,.sala-andar{display:flex;gap:3px}
 .sala-mirar button,.sala-andar button{border-radius:4px}
 .sala-pie div button:first-child{border-radius:12px 4px 4px 12px}.sala-pie div button:last-child{border-radius:4px 12px 12px 4px}
-@media(hover:hover){.sala-pie button:not([aria-pressed=true]):hover,.sala-generos button:not([aria-pressed=true]):hover{background:var(--amarillo)}}
+@media(hover:hover){.sala-pie button:not([aria-pressed=true]):hover,.sala-generos button:not([aria-pressed=true]):hover{background:var(--rosa-boton);color:var(--crema)}}
 .sala-libro{position:absolute;left:0;top:0;width:max-content;max-width:230px;padding:11px 14px 8px;border-radius:14px;background:#fffdf8;box-shadow:0 6px 18px #43203a50;text-align:center;line-height:1.2;pointer-events:none}
 .sala-libro strong{display:block;font:400 18px/1.15 var(--t)}
 .sala-libro span{display:block;font-size:16px;color:var(--tinta2);margin-top:4px}
@@ -341,7 +341,7 @@ dialog[open]{animation:sube .32s cubic-bezier(.2,.9,.3,1)}
 .etiquetas{display:flex;flex-wrap:wrap;gap:6px 14px}
 .etiquetas button{min-height:32px}
 .ficha .precio{font-size:28px;margin-top:4px}
-.ficha .precio small{font-size:17px;font-weight:400;margin-left:8px}
+.ficha .precio small{font-size:17px;color:var(--tinta2);font-weight:400;margin-left:8px}
 .acciones{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
 .cerrar{position:absolute;right:14px;top:14px;width:46px;height:46px;border:0;border-radius:50%;background:var(--tinta);color:#fff;font:400 34px/1 var(--b);z-index:2;padding:4px 0 0}
 
@@ -399,3 +399,5 @@ dialog[open]{animation:sube .32s cubic-bezier(.2,.9,.3,1)}
 @media(max-width:350px){header .boton{font-size:15px;padding-inline:11px;white-space:nowrap}header .marca{font-size:16px;gap:6px}}
 @media(max-width:1080px){.match{grid-template-columns:minmax(0,1fr) 380px}.match-texto{align-self:start}.match-juego{grid-area:1/2/3/3}.match-lista{align-self:start}}
 @media(max-width:800px){.match{grid-template-columns:minmax(0,1fr);gap:22px}.match-juego{grid-area:auto;width:min(100%,400px);justify-self:center}.match-texto p{margin-bottom:14px}.match-texto label{max-width:none}.mazo{height:min(590px,calc(100svh - 230px));min-height:500px}.match-lista ul{max-height:none}}
+/* nombre en crema: el borde rosa lo hace legible sobre el celeste */
+header .marca{color:var(--crema);-webkit-text-stroke:5px #a3466f;paint-order:stroke fill;letter-spacing:.03em}

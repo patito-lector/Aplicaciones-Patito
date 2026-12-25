@@ -1,6 +1,6 @@
 @font-face{font-family:"Croissant One";src:url(fonts/croissant-one.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Josefin Sans";src:url(fonts/josefin-sans.woff2) format("woff2");font-weight:100 700;font-display:swap}
-:root{--tinta:#43203a;--tinta2:#6d4a63;--rosa:#d28dae;--rosa-claro:#f8e3ed;--celeste:#a8d5e8;--celeste-claro:#e2f2f8;--marfil:#fcfbf7;--amarillo:#ffd84d;--frambuesa:#a8396f;--crema:#fff8ea;--celeste-boton:#4ba5cb;--rosa-titulo:#c56b96;--rosa-boton:#bd5487;
+:root{--tinta:#43203a;--tinta2:#6d4a63;--rosa:#d28faf;--rosa-claro:#f8e3ed;--celeste:#a7d7e5;--celeste-claro:#e2f2f8;--marfil:#fcfbf7;--amarillo:#ffd84d;--frambuesa:#d28faf;--crema:#fff8ea;--celeste-boton:#a7d7e5;--rosa-titulo:#d28faf;--rosa-boton:#d28faf;
 --t:"Croissant One",Georgia,serif;--b:"Josefin Sans","Trebuchet MS",sans-serif;--lado:clamp(16px,4vw,56px)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:71px;overflow-x:clip}
@@ -17,9 +17,9 @@ button{cursor:pointer}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .saltar{position:absolute;left:12px;top:-60px;z-index:50;background:var(--tinta);color:#fff;padding:10px 16px;border-radius:0 0 10px 10px}
 .saltar:focus{top:0}
-.boton{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:7px 24px 3px;border:0;border-radius:14px;background:var(--rosa-boton);color:var(--crema);font-weight:700;text-decoration:none;box-shadow:0 5px 0 #8c3a62;transition:transform .15s,box-shadow .15s}
-.boton:hover{transform:translateY(2px);box-shadow:0 3px 0 #8c3a62}
-.boton:active{transform:translateY(5px);box-shadow:0 0 0 #8c3a62}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:7px 24px 3px;border:0;border-radius:14px;background:var(--rosa-boton);color:var(--crema);font-weight:700;text-decoration:none;box-shadow:0 5px 0 #b0708f;transition:transform .15s,box-shadow .15s}
+.boton:hover{transform:translateY(2px);box-shadow:0 3px 0 #b0708f}
+.boton:active{transform:translateY(5px);box-shadow:0 0 0 #b0708f}
 .boton.comprar{--s:color-mix(in srgb,var(--celeste-boton),#123 28%);background:var(--celeste-boton);color:var(--crema);font-size:19px;text-shadow:0 1px 2px #1b566f8c;box-shadow:0 5px 0 var(--s)}
 .boton.comprar:hover{box-shadow:0 3px 0 var(--s)}.boton.comprar:active{box-shadow:0 0 0 var(--s)}
 .boton.chico{min-height:44px;padding:6px 18px 2px;font-size:17px}
@@ -82,8 +82,8 @@ h1{font-size:clamp(42px,5.6vw,80px);flex:none}
 .cat-cabeza p{margin-top:8px;max-width:56ch;color:var(--tinta2)}
 .formato{display:flex;background:var(--rosa-boton);border-radius:16px;padding:5px}
 .formato button{border:0;background:none;min-height:46px;padding:5px 18px 1px;border-radius:12px;font-weight:700;color:var(--crema)}
-.formato button[aria-pressed=true]{background:#82305a}
-.formato button:not([aria-pressed=true]):hover{background:#82305a66}
+.formato button[aria-pressed=true]{background:#b0708f}
+.formato button:not([aria-pressed=true]):hover{background:#b0708f66}
 .filtros{display:contents}
 .pildoras{display:flex;flex-wrap:wrap;gap:9px 8px;margin:18px calc(var(--lado)*-1) 0;padding:10px var(--lado)}
 @media(max-width:900px){.pildoras{position:sticky;top:71px;z-index:10;background:#eef5f6;box-shadow:0 2px 0 #43203a14}}
@@ -234,8 +234,8 @@ h1{font-size:clamp(42px,5.6vw,80px);flex:none}
 .mfin img{width:auto;height:210px}.mfin h3{font-size:29px;color:var(--rosa-titulo)}.mfin .boton{margin-top:12px}
 .match-botones{display:flex;justify-content:center;align-items:flex-start;gap:26px;margin-top:4px}
 .mb{border:0;background:none;padding:0;display:grid;justify-items:center;gap:5px;font-weight:700;font-size:17px;line-height:1.1}
-.mb svg{width:70px;height:70px;padding:19px;border-radius:50%;background:var(--celeste-boton);fill:none;stroke:var(--crema);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;box-shadow:0 5px 0 #337a99;transition:transform .15s,box-shadow .15s}
-.mb.si svg{background:var(--rosa-titulo);fill:var(--crema);box-shadow:0 5px 0 #934a6d}
+.mb svg{width:70px;height:70px;padding:19px;border-radius:50%;background:var(--celeste-boton);fill:none;stroke:var(--crema);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;box-shadow:0 5px 0 #7fb6c7;transition:transform .15s,box-shadow .15s}
+.mb.si svg{background:var(--rosa-titulo);fill:var(--crema);box-shadow:0 5px 0 #b0708f}
 .mb.atras{margin-top:10px;font-weight:600;font-size:16px}.mb.atras svg{width:50px;height:50px;padding:13px;background:#fff;stroke:var(--tinta);box-shadow:0 4px 0 #dcb8ca}
 .mb:active:not(:disabled) svg{transform:translateY(4px);box-shadow:none}.mb:disabled{opacity:.4;cursor:default}
 .match-cuenta{text-align:center;margin-top:12px;min-height:1.5em;color:var(--tinta2)}
@@ -318,7 +318,7 @@ summary::after{content:"+";flex:none;align-self:flex-start;font:400 30px/1 var(-
 details[open] summary::after{transform:rotate(45deg)}
 details p{padding-bottom:18px;max-width:62ch}
 
-footer{background:#3a8db3;color:var(--crema);text-align:center;padding:52px var(--lado) 40px;display:grid;justify-items:center;gap:14px}
+footer{background:#a7d7e5;color:var(--crema);text-align:center;padding:52px var(--lado) 40px;display:grid;justify-items:center;gap:14px}
 .pie-patito{position:relative;width:200px;height:200px;border-radius:50%;background:var(--marfil);margin-top:30px}.pie-patito img{position:absolute;left:24px;bottom:4px;width:152px;max-width:none}
 .lema{font:400 30px/1.2 var(--t)}
 footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px}
@@ -403,18 +403,23 @@ dialog[open]{animation:sube .32s cubic-bezier(.2,.9,.3,1)}
 header .marca{color:var(--crema)}
 @media(min-width:901px){header .marca span{font-size:1.2em}}
 /* categorías en celeste; sobre fondo claro va más profundo para que se lea */
-:root{--celeste-texto:#1f7396}
+:root{--celeste-texto:#1f7790}
 .pildoras button,.cl-temas button:not(:hover),.sala-generos button:not([aria-pressed=true]):not(:hover),#maq-cat,#match-cat{color:var(--celeste-texto)}
 .pildoras button{font-weight:700}
 .pildoras small{color:#4d7f95}
-.pildoras button[aria-pressed=true],.sala-generos button[aria-pressed=true]{background:var(--celeste-texto);color:var(--crema)}
-.pildoras button[aria-pressed=true] small{color:#d5edf7}
+.pildoras button[aria-pressed=true],.sala-generos button[aria-pressed=true]{background:var(--celeste);color:var(--tinta)}
+.pildoras button[aria-pressed=true] small{color:var(--tinta)}
 #cl-nombre{color:var(--frambuesa)}
-/* pie: todo en crema; el celeste va más profundo para que se lea */
+/* pie: todo en crema; la sombra ayuda a leerlo sobre el celeste del logo */
 footer .lema,footer .aviso,footer a{color:var(--crema)}
 footer{font-weight:600}footer :focus-visible{outline-color:var(--crema)}
 /* títulos en rosa, subtítulos en celeste */
-:root{--subtitulo:#1a6585}
+:root{--subtitulo:#1f7790}
 h1,h2,h3{color:var(--frambuesa)}
 .hero-texto p,#cl-frase,.cl-temas>span,.cat-cabeza p,.match-texto p,.match-texto label,#match-vacio,.maq-elige,.maq-texto>p,.cita-texto>p:not(.envio),.cita ol strong,.cita-fotos p,summary,.lib-cabeza p{color:var(--subtitulo)}
 .hero-texto p,#cl-frase,.cl-temas>span,.cat-cabeza p,.match-texto p,#match-vacio,.maq-texto>p,.cita-texto>p:not(.envio),.lib-cabeza p{font-weight:600}
+/* rosa y celeste exactos del logo; las letras celestes chicas usan el mismo matiz, más profundo */
+.hero{background:linear-gradient(#fffc,#fff9),var(--pared)}
+.match{background:#fdf4f8}
+footer,.boton.comprar,.reales-pie button{text-shadow:0 1px 2px #1d6a82b3,0 0 1px #1d6a8299}
+.boton:not(.comprar),.formato button{text-shadow:0 1px 2px #7a3a5a8c}

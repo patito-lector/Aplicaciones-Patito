@@ -41,6 +41,12 @@
   <div class="cl-temas" id="cl-temas" role="group" aria-label="Más géneros"></div>
 </section>
 
+<section class="banda" aria-labelledby="titulo-test">
+  <img src="img/patito.webp" width="493" height="760" alt="">
+  <div><h2 id="titulo-test">Encuentra tu cita ideal</h2><p>Cuatro preguntas y Patito te presenta tres citas que van contigo.</p></div>
+  <button type="button" class="boton" data-test>Hacer el test</button>
+</section>
+
 <section class="catalogo" id="libros" aria-labelledby="titulo-cat">
   <div class="cat-cabeza">
     <div>
@@ -88,7 +94,8 @@
     <h3>Tus matches <span id="match-n"></span></h3>
     <p id="match-vacio">Aquí se guardan las citas que te gusten.</p>
     <ul id="matches"></ul>
-    <button type="button" class="enlace" id="match-borrar" hidden>Empezar de cero</button>
+    <div class="match-pie"><a class="boton wsp" id="match-wsp" target="_blank" rel="noopener" hidden>Mandar por WhatsApp</a>
+    <button type="button" class="enlace" id="match-borrar" hidden>Empezar de cero</button></div>
   </div>
 </section>
 
@@ -216,6 +223,8 @@
 
 <dialog id="ficha" aria-labelledby="ficha-nombre"><div id="ficha-cuerpo"></div></dialog>
 
+<dialog id="test" aria-labelledby="test-titulo"><button class="cerrar" type="button" id="test-cerrar" aria-label="Cerrar">×</button><img class="t-patito" src="img/patito.webp" width="493" height="760" alt=""><div id="test-caja"></div></dialog>
+
 <script src="datos.js"></script>
 <script src="accesorios.js"></script>
 <script src="texturas.js"></script>
@@ -224,5 +233,6 @@
 <script src="maquina.js"></script>
 <script src="match.js"></script>
 <script src="stand.js"></script>
+<script src="test.js"></script>
 </body>
 </html>

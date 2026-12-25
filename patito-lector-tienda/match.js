@@ -32,9 +32,12 @@ function pintar(){
 }
 function pintarLista(){
   var ls=ids.map(libro).filter(Boolean);
-  $('match-n').textContent=ls.length||'';$('match-vacio').hidden=!!ls.length;$('match-borrar').hidden=!ls.length;
+  $('match-n').textContent=ls.length||'';$('match-vacio').hidden=!!ls.length;$('match-borrar').hidden=!ls.length;$('match-wsp').hidden=!ls.length;$('match-wsp').href='https://wa.me/?text='+encodeURIComponent(mensaje(ls));
   lista.innerHTML=ls.map(function(l){return '<li data-i="'+l.i+'">'+P.paquete(l)+'<div><button type="button" class="mnombre" data-ver="'+l.i+'">'+P.esc(P.corto(l))+'</button><p class="precio">'+P.precio(l)+'</p>'+P.comprar(l)+'</div><button type="button" class="mquitar" aria-label="Quitar '+P.esc(P.corto(l))+'">×</button></li>'}).join('');
 }
+/* mensaje con los matches para mandar por WhatsApp */
+function mensaje(ls){return '¡Hice match con '+(ls.length===1?'esta cita':'estas citas')+' a ciegas de Patito Lector!\n\n'+ls.slice(0,8).map(function(l){return '• '+P.corto(l)+' ('+P.pesos(l.p)+')\nhttps://patitolector.cl/product/'+l.u+'/'}).join('\n\n')+'\n\n¿Con cuál me quedo?'}
+function agregar(i){if(ids.indexOf(i)>-1)return;ids.unshift(i);guardar();var n=cola.length;cola=cola.filter(function(l){return l.i!==i});largo-=n-cola.length;pintarLista();pintar()}
 function arriba(){return cola.length?mazo.querySelector('.mcarta[data-i="'+cola[0].i+'"]:not(.fuera)'):null}
 function decidir(si,vel){
   var e=arriba();if(!e)return;var l=cola.shift();vistos[l.i]=1;hechas.push({l:l,si:si});
@@ -74,6 +77,6 @@ $('match-si').addEventListener('click',function(){decidir(true)});$('match-no').
 $('match-borrar').addEventListener('click',function(){ids=[];guardar();hechas=[];pintarLista();if(!cola.length&&!largo)ronda();else pintar()});
 lista.addEventListener('click',function(e){var b=e.target.closest('.mquitar');if(!b)return;var i=+b.parentNode.dataset.i;ids=ids.filter(function(x){return x!==i});hechas=hechas.filter(function(h){return h.l.i!==i});guardar();pintarLista();if(!largo)ronda();else pintar()});
 sel.innerHTML=$('maq-cat').innerHTML;sel.options[0].text='Cualquier categoría';sel.addEventListener('change',function(){vistos={};ronda()});
-window.MATCH={renovar:function(){pintarLista();if(!hechas.length)ronda()}};
+window.MATCH={agregar:agregar,tiene:function(i){return ids.indexOf(i)>-1},renovar:function(){pintarLista();if(!hechas.length)ronda()}};
 pintarLista();ronda();
 })();

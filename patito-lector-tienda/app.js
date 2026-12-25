@@ -169,6 +169,19 @@ function elegir(f,c,ir){
   else{var t=$('grilla').getBoundingClientRect().top;if(t<0)scrollTo({top:$('libros').getBoundingClientRect().top+scrollY-30,behavior:'auto'})}
 }
 
+/* acompaña tu cita: dos accesorios que combinan con las pistas del libro */
+var JUNTOS=[
+[/holocausto|guerra/,[2396,2148]],
+[/bruj|magia|maldici|hechi/,[3816,3800,2159]],[/vampir|terror|gótic|dark|oscur/,[3800,4035,3812]],[/spicy|erótic|mafia/,[4048,4035]],
+[/cuento de hadas|retelling|rapunzel|blancanieves/,[4042,2159]],[/cozy|acogedor|otoñ|cottagecore/,[3821,3808,3580]],[/navid/,[3838,3808]],
+[/bridgerton|victorian|época|clásico/,[4051,4045]],[/feminis|mujeres fuertes/,[4045,4036]],[/fantas|romantasy|reino|fae|elfos/,[2159,4042,3816]],
+[/misterio|thriller|suspenso/,[2396,4036,3527]],[/históric/,[4051,4045]],[/comedia|cómic|humor/,[3835,3950]],[/romance/,[4039,3832,2396]],[/./,[2148,2396]]];
+function acompanar(b){
+  var t=[b.n,b.h.join(' '),b.k].join(' ').toLowerCase(),r=[],gr={};
+  JUNTOS.forEach(function(j){if(r.length<2&&j[0].test(t))j[1].forEach(function(i){var l=LIBROS.filter(function(x){return x.i===i&&x.s})[0];if(l&&r.length<2&&r.indexOf(l)<0&&!gr[l.g]){gr[l.g]=1;r.push(l)}})});
+  return !r.length?'':'<div class="junto"><h3>Acompaña tu cita</h3><ul>'+r.map(function(l){return '<li><img src="img/acc/'+l.k[0]+'.webp" alt=""><div><button type="button" class="mnombre" data-ver="'+l.i+'">'+esc(l.n)+'</button><p class="precio">'+precio(l)+'</p></div><a class="sumar" href="'+(l.v||l.d?TIENDA+'/product/'+l.u+'/':TIENDA+'/cart/?add-to-cart='+l.i)+'" target="_blank" rel="noopener" aria-label="'+(l.v||l.d?'Elegir opción de ':'Sumar ')+esc(l.n)+'">'+(l.v||l.d?'Elegir':'Sumar')+'</a></li>'}).join('')+'</ul></div>';
+}
+
 /* ficha */
 var ficha=$('ficha');
 function abrir(i){
@@ -180,7 +193,7 @@ function abrir(i){
   +(l.o?'<p class="nota">'+esc(l.o)+'</p>':'')
   +(cs.length?'<div class="etiquetas" role="group" aria-label="Ver más de esta categoría">'+cs.map(function(c){return '<button type="button" class="enlace" data-cat="'+c.id+'">'+c.n+'</button>'}).join('')+'</div>':'')
   +'<p class="precio">'+precio(l)+(!l.s?'<small>Agotado</small>':l.q?'<small>'+(l.q===1?'Queda 1':'Quedan '+l.q)+'</small>':'')+'</p>'
-  +'<div class="acciones">'+comprar(l)+(l.s&&l.t!=='c'&&!l.v?'<a href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Ver en la tienda</a>':'')+'</div></div></div>';
+  +'<div class="acciones">'+comprar(l)+(l.s&&l.t!=='c'&&!l.v?'<a href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Ver en la tienda</a>':'')+'</div>'+(l.t==='l'&&l.s?acompanar(l):'')+'</div></div>';
   if(!ficha.open)ficha.showModal();
   ficha.scrollTop=0;
 }

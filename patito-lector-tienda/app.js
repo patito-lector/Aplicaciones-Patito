@@ -137,7 +137,7 @@ function marcar(){
 }
 
 /* grilla con reacomodo animado */
-var PAGINA=24,tope=PAGINA;
+var PAGINA=8,tope=PAGINA;
 function pintar(mas){
   var g=$('grilla'), r=filtrar(est), antes={}, alto=innerHeight;
   if(!quieto)g.querySelectorAll('.tarjeta').forEach(function(t){var b=t.getBoundingClientRect();if(b.bottom>-300&&b.top<alto+300)antes[t.dataset.i]=b});
@@ -146,7 +146,7 @@ function pintar(mas){
   var c=est.c&&cat(est.c), f=form(est.f);
   $('titulo-cat').textContent=est.f==='l'&&c?c.n:f.t;
   $('nota-cat').textContent=f.nota;
-  $('conteo').textContent=(est.f==='c'?cuantos(r.length,'cajita','cajitas'):est.f==='a'?cuantos(r.length,'accesorio','accesorios'):cuantos(r.length,est.f==='e'?'e-book':'libro',est.f==='e'?'e-books':'libros'))+(est.q?' con «'+est.q.trim()+'»':'');
+  $('conteo').textContent=(ver.length<r.length?'Mostrando '+ver.length+' de ':'')+(est.f==='c'?cuantos(r.length,'cajita','cajitas'):est.f==='a'?cuantos(r.length,'accesorio','accesorios'):cuantos(r.length,est.f==='e'?'e-book':'libro',est.f==='e'?'e-books':'libros'))+(est.q?' con «'+est.q.trim()+'»':'');
   $('vacio').hidden=r.length>0;
   marcar();
   if(!quieto&&g.animate){var n=0;[].slice.call(g.children,0,30).forEach(function(t){

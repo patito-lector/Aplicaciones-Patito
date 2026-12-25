@@ -401,3 +401,11 @@ dialog[open]{animation:sube .32s cubic-bezier(.2,.9,.3,1)}
 @media(max-width:800px){.match{grid-template-columns:minmax(0,1fr);gap:22px}.match-juego{grid-area:auto;width:min(100%,400px);justify-self:center}.match-texto p{margin-bottom:14px}.match-texto label{max-width:none}.mazo{height:min(590px,calc(100svh - 230px));min-height:500px}.match-lista ul{max-height:none}}
 /* nombre en crema: el borde rosa lo hace legible sobre el celeste */
 header .marca{color:var(--crema);-webkit-text-stroke:5px #a3466f;paint-order:stroke fill;letter-spacing:.03em}
+/* categorías en celeste; sobre fondo claro va más profundo para que se lea */
+:root{--celeste-texto:#1f7396}
+.pildoras button,.cl-temas button:not(:hover),.sala-generos button:not([aria-pressed=true]):not(:hover),#maq-cat,#match-cat{color:var(--celeste-texto)}
+.pildoras button{font-weight:700}
+.pildoras small{color:#4d7f95}
+.pildoras button[aria-pressed=true],.sala-generos button[aria-pressed=true]{background:var(--celeste-texto);color:var(--crema)}
+.pildoras button[aria-pressed=true] small{color:#d5edf7}
+#cl-nombre{color:var(--celeste)}

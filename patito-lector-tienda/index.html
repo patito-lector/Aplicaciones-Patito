@@ -20,7 +20,7 @@
     <a href="#preguntas">Preguntas</a>
     <a href="#stand">Stand</a>
   </nav>
-  <a class="boton chico" href="https://patitolector.cl/cart/" target="_blank" rel="noopener">Mi carrito</a>
+  <button type="button" class="boton chico" id="abrir-carrito" aria-label="Mi carrito">Mi carrito<b id="carrito-n" hidden></b></button><span class="oculto" id="carrito-dice" role="status"></span>
 </header>
 
 <main>
@@ -223,10 +223,24 @@
 
 <dialog id="ficha" aria-labelledby="ficha-nombre"><div id="ficha-cuerpo"></div></dialog>
 
+<dialog id="carrito" aria-labelledby="car-titulo"><button class="cerrar" type="button" data-salir aria-label="Cerrar">×</button>
+  <h2 id="car-titulo" tabindex="-1">Mi carrito</h2>
+  <p id="car-nota" role="status"></p>
+  <div id="car-vacio"><img src="img/patito.webp" width="493" height="760" alt=""><p>Todavía no hay nada por aquí. Patito te ayuda a encontrar tu primera cita.</p><button type="button" class="boton" data-salir>Seguir mirando</button></div>
+  <ul id="car-lista"></ul>
+  <div id="car-pie">
+    <div class="car-fin"><p class="car-total"><span>Subtotal</span><b id="car-total"></b></p>
+    <a class="boton comprar" id="car-ir" target="_blank" rel="noopener">Finalizar en la tienda</a></div>
+    <p>Se abre patitolector.cl con estos productos listos para pagar. Ahí eliges el envío. Si ya tenías otro carrito en la tienda, este lo reemplaza.</p>
+    <div id="car-listo" hidden><p>¿Ya terminaste tu compra?</p><button type="button" class="enlace" data-vaciar>Vaciar este carrito</button></div>
+  </div>
+</dialog>
+
 <dialog id="test" aria-labelledby="test-titulo"><button class="cerrar" type="button" id="test-cerrar" aria-label="Cerrar">×</button><img class="t-patito" src="img/patito.webp" width="493" height="760" alt=""><div id="test-caja"></div></dialog>
 
 <script src="datos.js"></script>
 <script src="accesorios.js"></script>
+<script src="opciones.js"></script>
 <script src="texturas.js"></script>
 <script src="carrusel.js"></script>
 <script src="app.js"></script>
@@ -234,5 +248,6 @@
 <script src="match.js"></script>
 <script src="stand.js"></script>
 <script src="test.js"></script>
+<script src="carrito.js"></script>
 </body>
 </html>

@@ -180,7 +180,7 @@ function abrir(i){
   +(l.o?'<p class="nota">'+esc(l.o)+'</p>':'')
   +(cs.length?'<div class="etiquetas" role="group" aria-label="Ver más de esta categoría">'+cs.map(function(c){return '<button type="button" class="enlace" data-cat="'+c.id+'">'+c.n+'</button>'}).join('')+'</div>':'')
   +'<p class="precio">'+precio(l)+(!l.s?'<small>Agotado</small>':l.q?'<small>'+(l.q===1?'Queda 1':'Quedan '+l.q)+'</small>':'')+'</p>'
-  +'<div class="acciones">'+comprar(l)+(l.s&&l.t!=='c'&&!l.v?'<a href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Ver en la tienda</a>':'')+(window.PASILLO&&PASILLO.tiene(l.i)?'<button type="button" class="enlace" data-buscar="'+l.i+'">Encontrarlo en la librería</button>':'')+'</div></div></div>';
+  +'<div class="acciones">'+comprar(l)+(l.s&&l.t!=='c'&&!l.v?'<a href="'+TIENDA+'/product/'+l.u+'/" target="_blank" rel="noopener">Ver en la tienda</a>':'')+'</div></div></div>';
   if(!ficha.open)ficha.showModal();
   ficha.scrollTop=0;
 }
@@ -190,10 +190,9 @@ ficha.addEventListener('click',function(e){if(e.target===ficha)ficha.close()});
 function pintarMaquina(){$('maq-cat').innerHTML='<option value="">cualquier categoría</option>'+CATS.filter(function(c){return total(c.id)}).map(function(c){return '<option value="'+c.id+'">'+c.n+'</option>'}).join('')}
 /* eventos */
 document.addEventListener('click',function(e){
-  var t=e.target.closest('[data-ver],[data-cat],[data-formato],[data-cerrar],[data-buscar]');if(!t)return;
+  var t=e.target.closest('[data-ver],[data-cat],[data-formato],[data-cerrar]');if(!t)return;
   if(t.dataset.ver)return abrir(+t.dataset.ver);
   if('cerrar' in t.dataset)return ficha.close();
-  if(t.dataset.buscar){ficha.close();return PASILLO.buscar(+t.dataset.buscar)}
   if(ficha.open)ficha.close();
   var fuera=!t.closest('.catalogo');
   if(t.dataset.formato)return elegir(t.dataset.formato,'',fuera);
@@ -223,12 +222,10 @@ function enVivo(){
     LIBROS=LIBROS.filter(function(l){ya[l.i]=1;var p=por[l.i];if(!p)return false;var a=+p.prices.price,b=+p.prices.regular_price;l.p=a;l.r=b>a?b:0;l.s=p.is_in_stock?1:0;l.q=p.low_stock_remaining||0;return true});
     ps.forEach(function(p){if(ya[p.id])return;var c=p.categories.map(function(x){return limpio(x.name)});if(c.indexOf('Libro')<0)return;var n=limpio(p.name).replace(/\s*\(\d+\)$/,''),a=+p.prices.price,b=+p.prices.regular_price;
       LIBROS.push({i:p.id,t:'l',n:n,k:tapaDe(n,c),p:a,r:b>a?b:0,d:0,s:p.is_in_stock?1:0,q:p.low_stock_remaining||0,c:c,u:p.permalink.replace(/\/$/,'').split('/').pop(),h:[],f:'',o:'',nuevo:p.images[0]&&p.images[0].src||'img/logo.webp'})});
-    todo();window.MAQUINA&&MAQUINA.llenar();window.MATCH&&MATCH.renovar();$('aviso').textContent='Precios y disponibilidad en línea con la tienda.';
+    todo();window.MAQUINA&&MAQUINA.llenar();window.MATCH&&MATCH.renovar();window.STAND&&STAND.renovar();$('aviso').textContent='Precios y disponibilidad en línea con la tienda.';
   }).catch(function(){});
 }
-function pasillo(){if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('40px "Croissant One"'),document.fonts.load('700 40px "Josefin Sans"')]).then(poner,poner);else poner()}
-var puesto=false;function poner(){if(puesto)return;puesto=true;if(window.PASILLO_JS)return window.PASILLO_JS();var s=document.createElement('script');s.src='pasillo.js';document.body.appendChild(s)}
-if(/(^|\.)patitolector\.cl$/.test(location.hostname))enVivo().then(pasillo);else pasillo();
+if(/(^|\.)patitolector\.cl$/.test(location.hostname))enVivo();
 })();
 
 /* así llega tu cita: fotos reales para deslizar */

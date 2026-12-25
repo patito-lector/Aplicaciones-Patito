@@ -1,4 +1,4 @@
-/* Accesorios de patitolector.cl (copia del 23-12-2026). k: recortes en img/acc/ que se ven en la librería 3D */
+/* Accesorios de patitolector.cl (copia del 23-12-2026). k: recortes en img/acc/ que se ven en el stand */
 window.LIBROS=LIBROS.concat([
 {"i":3828,"t":"a","n":"Funda para Libro Cielo Azul","g":"fundas","k":["f_3828"],"p":19990,"r":0,"d":0,"v":0,"s":1,"q":1,"c":["Accesorios de lectura"],"u":"funda-para-libro-cielo-azul","h":["Tejida a mano, suave y acolchadita","Mide 20 × 23 cm aprox.","Protege tu libro de rayones en el camino"],"f":"","o":""},
 {"i":3829,"t":"a","n":"Funda para Libro Huellita","g":"fundas","k":["f_3829"],"p":19990,"r":0,"d":0,"v":0,"s":1,"q":1,"c":["Accesorios de lectura"],"u":"funda-para-libro-huellita","h":["Tejida a mano, suave y acolchadita","Mide 20 × 23 cm aprox.","Protege tu libro de rayones en el camino"],"f":"","o":""},

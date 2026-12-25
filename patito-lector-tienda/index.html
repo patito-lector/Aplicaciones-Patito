@@ -18,7 +18,7 @@
     <a href="#match">Match</a>
     <a href="#maquina">Máquina</a>
     <a href="#preguntas">Preguntas</a>
-    <a href="#libreria">Librería</a>
+    <a href="#stand">Stand</a>
   </nav>
   <a class="boton chico" href="https://patitolector.cl/cart/" target="_blank" rel="noopener">Mi carrito</a>
 </header>
@@ -182,24 +182,22 @@
   </div>
 </section>
 
-<section class="libreria" id="libreria" aria-labelledby="titulo-lib">
-  <div class="lib-cabeza">
-    <h2 id="titulo-lib">Pasa a vitrinear</h2>
-    <p>Camina por el pasillo, acércate a un estante y toma lo que más te guste.</p>
+<section class="feria" id="stand" aria-labelledby="titulo-stand">
+  <div class="feria-cabeza">
+    <h2 id="titulo-stand">Pasa a vitrinear</h2>
+    <p>Accesorios y cajitas para tu lectura. Toca un producto para verlo de cerca.</p>
   </div>
-  <div class="sala" id="sala">
-    <canvas id="pasillo" tabindex="0" role="application" aria-label="Pasillo de la librería en 3D. Usa las flechas para caminar y mirar, y Enter para tomar un producto. Todo está también en la lista de más arriba, en Accesorios y Cajitas."></canvas>
-    <p class="cargando">Abriendo la librería…</p>
-    <div class="sala-generos" id="sala-generos" role="group" aria-label="Ir a un estante"></div>
-    <div class="sala-libro" id="sala-libro" hidden></div>
-    <div class="sala-tarjeta" id="sala-tarjeta" hidden></div>
-    <div class="sala-pie">
-      <div class="sala-mirar" id="sala-mirar" role="group" aria-label="Hacia dónde mirar">
-        <button type="button" data-g="-1" aria-pressed="false">Izquierda</button><button type="button" data-g="0" aria-pressed="true">Pasillo</button><button type="button" data-g="1" aria-pressed="false">Derecha</button>
-      </div>
-      <div class="sala-andar"><button type="button" data-andar="-1">Atrás</button><button type="button" data-andar="1">Avanzar</button></div>
-      <button type="button" class="sala-grande" id="sala-grande">Pantalla completa</button>
+  <div class="feria-tabs" id="stand-tabs" role="group" aria-label="Categorías del stand"></div>
+  <div class="stand">
+    <div class="st-panel" aria-hidden="true"></div>
+    <div class="st-alto">
+      <img class="st-patito" src="img/patito.webp" width="493" height="760" loading="lazy" alt="Patito Lector atendiendo el stand">
+      <h3 class="st-cartel" id="stand-nombre" aria-live="polite"></h3>
     </div>
+    <button type="button" class="st-flecha antes" id="stand-antes" aria-label="Categoría anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button type="button" class="st-flecha sigue" id="stand-sigue" aria-label="Categoría siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <div class="st-gradas" id="stand-gradas"></div>
+    <div class="st-mantel" aria-hidden="true"><div class="st-pendon"><img src="img/logo.webp" width="256" height="256" alt=""><span>Patito Lector</span></div></div>
   </div>
 </section>
 </main>
@@ -225,5 +223,6 @@
 <script src="app.js"></script>
 <script src="maquina.js"></script>
 <script src="match.js"></script>
+<script src="stand.js"></script>
 </body>
 </html>

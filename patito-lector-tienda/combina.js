@@ -3,7 +3,7 @@
 'use strict';
 var P=window.PATITO,$=function(id){return document.getElementById(id)},d=$('combina'),libro=null,trio=[];
 /* cada tema: pistas del libro, frase de Patito, accesorios [producto, opción, por qué] y cajita. Va de lo más específico a lo general */
-var LINTERNA=[3553,3554,'Trae linterna para seguir leyendo de noche'],AMOR=[3532,3534,'Regalitos rosados para una lectura romántica'],SPA=[3560,3561,'Regalitos para una tarde tranquila'],FELIZ=[3553,3556,'Regalitos para una lectura contenta'],REGALON=[3538,3540,'Muchos mimos para acompañar la historia'],SORPRESA=[2021,2023,'Más sorpresas para tu sorpresa, y envío gratis'],KINDLE=[2123,2125,'Hecha para quienes leen en Kindle, y con envío gratis'];
+var LINTERNA=[3553,3554,'Trae linterna para seguir leyendo de noche'],AMOR=[3553,3556,'Regalitos rosados para una lectura romántica'],SPA=[3560,0,'Regalitos para una tarde tranquila'],FELIZ=[3553,3556,'Regalitos para una lectura contenta'],REGALON=[3538,0,'Muchos mimos para acompañar la historia'],SORPRESA=[2021,2022,'Más sorpresas para tu sorpresa, y envío gratis'],KINDLE=[2123,2125,'Hecha para quienes leen en Kindle, y con envío gratis'];
 var TEMAS=[
 [/perr[ou]|canin/,'¡Guau! Digo… ¡cuac! Esta historia deja huellitas.',[[3829,0,'Tiene una huellita, como su protagonista'],[3844,0,'Un osito para una historia tierna']],FELIZ],
 [/\bgat[ou]/,'Un gato ayudante y un misterio. ¡Cuac! Digo, ¡miau!',[[3829,0,'Con huellita, por el gato ayudante'],[3800,0,'Trae un gato negro entre sus dibujos']],SPA],

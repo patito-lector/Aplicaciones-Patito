@@ -42,7 +42,7 @@ function patito_citas_guardado() {
 	return is_array($g) && isset($g['t'], $g['j']) ? $g : null;
 }
 function patito_citas_al_dia($g) {
-	return $g && microtime(true) - $g['t'] < 600 && $g['t'] > (float) get_option('patito_citas_cambio', 0);
+	return $g && isset($g['v']) && $g['v'] === '@VERSION@' && microtime(true) - $g['t'] < 600 && $g['t'] > (float) get_option('patito_citas_cambio', 0);
 }
 function patito_citas_productos($consulta) {
 	$todos = array();
@@ -63,7 +63,10 @@ function patito_citas_resumen($p) {
 	$n = array('id' => $p['id'], 'is_in_stock' => $p['is_in_stock'], 'is_purchasable' => $p['is_purchasable'], 'low_stock_remaining' => $p['low_stock_remaining'],
 		'add_to_cart' => array('maximum' => $p['add_to_cart']['maximum']),
 		'prices' => array('price' => $p['prices']['price'], 'regular_price' => $p['prices']['regular_price']), 'categories' => array());
-	if (!empty($p['parent'])) $n['parent'] = $p['parent'];
+	if (!empty($p['parent'])) {
+		$n['parent'] = $p['parent'];
+		$n['variation'] = $p['variation'];
+	}
 	$c = array();
 	foreach ($p['categories'] as $x) $c[] = array('name' => $x['name']);
 	if (in_array('Libro', wp_list_pluck($c, 'name'), true)) {
@@ -82,7 +85,7 @@ function patito_citas_renovar() {
 	if (!$ps) throw new Exception('sin productos');
 	$j = wp_json_encode(array('t' => (int) $inicio, 'ps' => array_map('patito_citas_resumen', $ps), 'vs' => array_map('patito_citas_resumen', $vs)), JSON_HEX_TAG);
 	if (!$j) throw new Exception('json');
-	$g = array('t' => $inicio, 'j' => $j);
+	$g = array('t' => $inicio, 'j' => $j, 'v' => '@VERSION@');
 	update_option('patito_citas_datos', $g, false);
 	return $g;
 }

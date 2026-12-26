@@ -10,7 +10,7 @@ function ops(i){return (window.OPCIONES||{})[i]||[]}
 function op(i,o){return ops(i).filter(function(x){return x.i===o})[0]}
 function linea(i,o){return ls.filter(function(x){return x.i===i&&x.o===(o||0)})[0]}
 /* unidades que se pueden pedir; de los e-books basta uno */
-function tope(i,o){var l=libro(i);if(!l||!l.s)return 0;if(ops(i).length){var v=op(i,o);return v?v.m:0}if(l.t==='e')return 1;var m=(window.STOCK||{})[i];return m===undefined?1:m}
+function tope(i,o){var l=libro(i);if(!l||!l.s)return 0;if(ops(i).length){var v=op(i,o);return v?v.m:0}if(o)return 0;if(l.t==='e')return 1;var m=(window.STOCK||{})[i];return m===undefined?1:m}
 function precio(x){var v=x.o&&op(x.i,x.o);return v?v.p:libro(x.i).p}
 /* saca lo que ya no se vende y ajusta al stock */
 function revisar(){var n=ls.length;ls=ls.filter(function(x){var m=tope(x.i,x.o);x.c=Math.min(x.c,m);return m>0});return n-ls.length}
@@ -45,7 +45,7 @@ function pintar(){
 }
 function todo(){guardar();marcar();COMBINA.pie();if(d.open)pintar()}
 function sumar(i,o){if(!linea(i,o)&&tope(i,o)){ls.push({i:i,o:o||0,c:1});todo()}}
-function abrir(){COMBINA.cerrar();var f=revisar();enviado=false;todo();pintar();$('car-nota').textContent=f?'Saqué lo que se agotó mientras no estabas.':'';if(!d.open)d.showModal()}
+function abrir(){COMBINA.cerrar();var f=revisar();enviado=false;todo();pintar();$('car-nota').textContent=f?'Saqué lo que ya no está disponible.':'';if(!d.open)d.showModal()}
 document.addEventListener('click',function(e){
   if(e.target.closest('#abrir-carrito'))return abrir();
   var b=e.target.closest('[data-sumar]');if(!b)return;

@@ -213,11 +213,17 @@ todo();CARRUSEL.iniciar({datos:datosPortada(),centrar:centrar,tocar:verPortada})
 /* Dentro de patitolector.cl: precios, stock y libros nuevos en vivo */
 function limpio(s){var d=new DOMParser().parseFromString(s,'text/html');return d.body.textContent.trim()}
 function tapaDe(n,c){n=llano(n);var t=[['romantasy','romantasy'],['thriller','misterio'],['gotico','gotico'],['cozy','cozy'],['dark','dark'],['comedia','romcom'],['historica','historica'],['vintage','vintage'],['ingles','ingles'],['fantasia','fantasia'],['romance','romance']].filter(function(x){return n.indexOf(x[0])>-1})[0];return t?t[1]:c.indexOf('Fantasía')>-1?'fantasia':c.indexOf('Misterio')>-1?'misterio':'romance'}
+/* «Tamaño: Mediana, Color: Rosa» → «Mediana · Rosa» */
+function opcionDe(s){return limpio(s).split(/, (?=[^,:]+: )/).map(function(x){return x.slice(x.indexOf(':')+1).replace(/[^\p{L}\p{N}_\s+,&()\/.-]/gu,'').replace(/\s+/g,' ').trim()}).join(' · ')}
 function alDia(ps,vs){
     var cabe=function(p){return p.is_in_stock&&p.is_purchasable?Math.min(p.add_to_cart.maximum,10):0};
-    ps.forEach(function(p){STOCK[p.id]=cabe(p)});vs.forEach(function(v){(OPCIONES[v.parent]||[]).forEach(function(o){if(o.i===v.id){o.m=cabe(v);o.p=+v.prices.price}})});
+    ps.forEach(function(p){STOCK[p.id]=cabe(p)});
+    /* opciones tal como están hoy en la tienda: nuevas, cambiadas o borradas */
+    if(vs.length){var nom={},ops={};Object.keys(OPCIONES).forEach(function(i){OPCIONES[i].forEach(function(o){nom[o.i]=o.n});delete OPCIONES[i]});
+      vs.forEach(function(v){(ops[v.parent]=ops[v.parent]||[]).push({i:v.id,n:v.variation?opcionDe(v.variation):nom[v.id]||'Otra opción',p:+v.prices.price,m:cabe(v)})});
+      Object.keys(ops).forEach(function(i){OPCIONES[i]=ops[i].sort(function(a,b){return a.p-b.p})})}
     var por={},ya={};ps.forEach(function(p){por[p.id]=p});
-    LIBROS=LIBROS.filter(function(l){ya[l.i]=1;var p=por[l.i];if(!p)return false;var a=+p.prices.price,b=+p.prices.regular_price;l.p=a;l.r=b>a?b:0;l.s=p.is_in_stock?1:0;l.q=p.low_stock_remaining||0;return true});
+    LIBROS=LIBROS.filter(function(l){ya[l.i]=1;var p=por[l.i];if(!p)return false;var a=+p.prices.price,b=+p.prices.regular_price;l.p=a;l.r=b>a?b:0;l.s=p.is_in_stock?1:0;l.q=p.low_stock_remaining||0;var v=OPCIONES[l.i]||[];l.d=v.some(function(o){return o.p!==v[0].p})?1:0;return true});
     ps.forEach(function(p){if(ya[p.id])return;var c=p.categories.map(function(x){return limpio(x.name)});if(c.indexOf('Libro')<0)return;var n=limpio(p.name).replace(/\s*\(\d+\)$/,''),a=+p.prices.price,b=+p.prices.regular_price;
       LIBROS.push({i:p.id,t:'l',n:n,k:tapaDe(n,c),p:a,r:b>a?b:0,d:0,s:p.is_in_stock?1:0,q:p.low_stock_remaining||0,c:c,u:p.permalink.replace(/\/$/,'').split('/').pop(),h:[],f:'',o:'',nuevo:p.images[0]&&p.images[0].src||'img/logo.webp'})});
     $('aviso').textContent='Precios y disponibilidad en línea con la tienda.';

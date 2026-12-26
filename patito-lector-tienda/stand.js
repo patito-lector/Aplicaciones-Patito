@@ -7,7 +7,7 @@ var CAT=[
 ['patitos','Patitos'],['tazas','Tazas y Térmicos'],['kindle','Fundas para Kindle',/^Funda (Premium )?para Kindle (Premium )?/],
 ['cojines','Cojines y Mantas'],['marcapaginas','Marcapáginas',/^Marcapáginas (?!Exc)/],['detalles','Detalles Lectores'],['cajitas','Cajitas Literarias',/^Cajita Literaria /]];
 /* tamaño de cada recorte sobre la grada, para que guarden proporción */
-var ESCALA={z_anillos:.5,m_2148:.86,d_4060:.72,f_4054:.86,d_3947:.86,d_4072:.6,m_4057:.8,m_2028:.9,m_snitch:.8,h_2296:.8,z_taza:.72,t_crema:.8,t_rosa:.8,t_roja:.8,t_flor:.8,z_positivo:.82,z_positivo2:.82,c_naranja:.8,c_roja:.8,c_azul:.8};
+var ESCALA={z_anillos:.5,m_2148:.86,d_4060:.72,f_4054:.86,d_3947:.86,d_4072:.6,m_4057:.8,m_2028:.9,m_snitch:.8,h_2296:.8,z_taza:.72,t_crema:.8,t_rosa:.8,t_roja:.8,t_flor:.8,z_positivo:.82,z_positivo2:.82};
 var mesa=$('stand-gradas'),tabs=$('stand-tabs'),cual=0,x0=null,y0=0;
 function img(f){return (window.IMG||{})[f]||f}
 function de(c){return P.libros().filter(function(l){return c==='cajitas'?l.t==='c':l.t==='a'&&l.g===c})}

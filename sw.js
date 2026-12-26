@@ -1,5 +1,5 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
-const CACHE = 'patito-lector-v3';
+const CACHE = 'patito-lector-v4';
 const ASSETS = [
   './', 'index.html', 'manifest.json',
   'inicio/patito.webp', 'inicio/patito.mp4',
@@ -7,7 +7,9 @@ const ASSETS = [
   'fonts/croissant-one.woff2', 'fonts/josefin-sans.woff2',
   'lecturas/', 'lecturas/index.html',
   'tienda/', 'tienda/index.html', 'tienda/img/logo.webp', 'tienda/img/saluda.webp', 'tienda/img/lee.webp',
-  'pomodoro/', 'pomodoro/index.html'
+  'pomodoro/', 'pomodoro/index.html',
+  'pomodoro/patito.webp', 'pomodoro/sit.webp', 'pomodoro/hold.webp', 'pomodoro/bolita.webp', 'pomodoro/libro.webp', 'pomodoro/taburete.webp', 'pomodoro/read_closed.webp', 'pomodoro/read_happy.webp', 'pomodoro/stand_closed.webp', 'pomodoro/stand_happy.webp',
+  'sitio/', 'sitio/index.html'
 ];
 
 self.addEventListener('install', e => {

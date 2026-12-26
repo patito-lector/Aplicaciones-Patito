@@ -3,35 +3,683 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FCFBF7">
 <title>Patito Lector · Pomodoro</title>
-<meta name="claude:search" content="Página de espera de la sección Pomodoro de la app Patito Lector, con un patito amarillo de lentes y un botón para volver al inicio. Fondo crema y tipografía con serifas redondeadas.">
-<link rel="manifest" href="../manifest.json">
-<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<meta name="claude:search" content="Temporizador pomodoro para medir el tiempo de lectura, acompañado por un patito amarillo con lentes que se anima mientras lees y se hace bolita con corazones al tocarlo, y pestañea cada cierto tiempo. Al empezar a leer aparecen un libro y un taburete y Patito se sienta a leer. Cada pomodoro de 25 minutos te da una manzana para alimentar a Patito. Escribes qué libro lees, inicias bloques de lectura y descanso, y ves tus minutos de hoy, de la semana y por libro. Estilo tierno en tonos crema, amarillo, rosa y celeste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-  @font-face { font-family: 'Croissant One'; src: url(../fonts/croissant-one.woff2) format('woff2'); font-display: swap; }
-  @font-face { font-family: 'Josefin Sans'; src: url(../fonts/josefin-sans.woff2) format('woff2'); font-weight: 100 700; font-display: swap; }
-  :root { --bg: #FCFBF7; --paper: #fff; --ink: #303030; --muted: #6f6b64; --line: #D9D7CC; --duck-soft: #fbf0c9; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #221d20; --paper: #2c2529; --ink: #f6eef0; --muted: #b3a6ac; --line: #463b41; --duck-soft: #3d3522; } }
-  * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
-    font: 17px/1.5 'Josefin Sans', -apple-system, "Segoe UI", Roboto, sans-serif;
-    display: flex; flex-direction: column; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 24px; }
-  .home { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px 8px 10px;
-    border-radius: 99px; background: var(--paper); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; }
-  .home span { font-size: 24px; line-height: 1; margin-top: -3px; }
-  main { flex: 1; display: grid; place-content: center; text-align: center; gap: 6px; max-width: 360px; margin: 0 auto; }
-  img { width: 150px; margin: 0 auto; background: var(--duck-soft); border-radius: 50%; padding: 14px; }
-  h1 { font-family: 'Croissant One', Georgia, serif; font-weight: 400; margin: 10px 0 0; font-size: 32px; }
-  p { margin: 0; color: var(--muted); }
+:root{color-scheme:light dark;
+--bg:light-dark(#FBF3E2,#2A2119);--glass:light-dark(rgba(251,243,226,.94),rgba(52,41,31,.94));--card:light-dark(#FFFAF0,#3A2E23);--line:light-dark(#EADCC2,#4E3F31);
+--ink:light-dark(#3B2A1E,#F6ECDB);--soft:light-dark(#8C7A66,#BFAE98);--rosa:#E5608A;--rosaD:#B8436A;--azul:#5FAFD0;--azulD:#3F8DAE;--naranjo:#F28C28;--amarillo:#FFD23F;--crema:#FBF3E2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.t{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-  <a class="home" href="../index.html"><span aria-hidden="true">‹</span> Inicio</a>
-  <main>
-    <img src="../inicio/patito.webp" alt="">
-    <h1>Pomodoro</h1>
-    <p>Patito está preparando el reloj para tus sesiones de lectura. ¡Muy pronto aquí! ✦</p>
-  </main>
+
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));overflow:hidden}
+.bg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.bg i{position:absolute;border-radius:50%}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;z-index:2;padding:0 4px}
+.pill{background:var(--glass);border-radius:22px;box-shadow:0 6px 14px rgba(90,58,34,.16)}
+.brand{padding:4px 14px 2px;font-size:clamp(18px,5.6vw,24px);line-height:1.3;white-space:nowrap}
+.icons{display:flex;gap:8px;flex:none}
+.icon{width:46px;height:46px;font-size:20px;display:grid;place-items:center}
+.icon:disabled{opacity:.4}
+.lead{display:flex;align-items:center;gap:8px;min-width:0}
+.lead .brand{overflow:hidden;text-overflow:ellipsis;font-size:19px;padding:4px 12px 2px}
+@media (max-width:369px){.lead .brand{display:none}}
+.home{flex:none;text-decoration:none;color:var(--ink);font-size:30px;line-height:1;padding-bottom:4px}
+</style>
+<div class="bg" aria-hidden="true">
+  <i style="width:110vmin;height:110vmin;top:14%;left:50%;margin-left:-55vmin;background:rgba(255,210,63,.24)"></i>
+  <i style="width:55vmin;height:55vmin;top:-14vmin;right:-12vmin;background:rgba(95,175,208,.17)"></i>
+  <i style="width:40vmin;height:40vmin;top:52%;left:-18vmin;background:rgba(229,96,138,.12)"></i>
+  <i style="width:18vmin;height:18vmin;top:22%;right:4%;background:rgba(229,96,138,.15)"></i>
+  <i style="width:10vmin;height:10vmin;top:12%;left:10%;background:rgba(95,175,208,.22)"></i>
+</div>
+
+<div id="app">
+<header>
+  <div class="lead"><a class="pill icon home t" href="../index.html" aria-label="Volver al inicio">‹</a><div class="pill brand t">Pomodoro</div></div>
+  <div class="icons">
+    <button class="pill icon apples" id="btnApple" aria-label="Darle una manzana a Patito"><span>🍎</span><b class="t" id="apCount">0</b></button>
+    <button class="pill icon" id="btnHist" aria-label="Historial de lectura">📚</button>
+    <button class="pill icon" id="btnCfg" aria-label="Ajustes">⚙️</button>
+  </div>
+</header>
+
+<style>
+#stage{flex:1;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px}
+.duck{position:relative;height:var(--dh,300px);width:calc(var(--dh,300px)*.648)}
+.shadow{position:absolute;left:15%;right:15%;bottom:-2%;height:5%;border-radius:50%;background:#8A5A3B;opacity:.22}
+.lift,.party,.tilt,.squash{position:absolute;inset:0;transform-origin:50% 100%}
+.duck img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.br{position:absolute;inset:0;transform-origin:50% 100%;animation:breath 3.4s ease-in-out infinite}
+@keyframes breath{50%{transform:scale(.99,1.025)}}
+.idle .tilt{animation:wave 4s ease-in-out infinite}
+@keyframes wave{0%,79%,100%{transform:none}83%{transform:rotate(-4deg)}89%{transform:rotate(4deg)}95%{transform:rotate(-2.5deg)}}
+.lectura .tilt{animation:sway 8.8s ease-in-out infinite}
+@keyframes sway{25%{transform:rotate(5deg)}75%{transform:rotate(-5deg)}}
+.descanso .lift{animation:hop 1.85s infinite}
+.descanso .squash{animation:squash 1.85s infinite}
+.descanso .shadow{animation:shadow 1.85s infinite}
+@keyframes hop{0%,8%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}25%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}41%,100%{transform:none}}
+@keyframes squash{0%{transform:none}8%{transform:scale(1.05,.94)}16%{transform:scale(.96,1.06)}25%{transform:none}41%{transform:scale(1.08,.9)}50%{transform:scale(.98,1.03)}58%,100%{transform:none}}
+@keyframes shadow{0%,8%,41%,100%{transform:none;opacity:.22}25%{transform:scale(.75);opacity:.12}}
+.party.go{animation:party .9s ease-out}
+@keyframes party{40%{transform:translateY(-20%) scale(1.05)}70%{transform:none}82%{transform:scale(1.08,.9)}100%{transform:none}}
+.duck{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.duck:focus-visible{outline:none}
+.tap{position:absolute;inset:0;transform-origin:50% 100%}
+.tap img{position:absolute;inset:0;transition:opacity .24s ease}
+.tap img.ball{opacity:0}
+.duck.bolita .tap img.normal{opacity:0}
+.duck.bolita .tap img.ball{opacity:1}
+.duck.bolita .tap{animation:ballin .55s cubic-bezier(.3,1.5,.5,1) forwards,ballidle 1.3s .55s ease-in-out infinite}
+.duck.unball .tap{animation:ballout .5s cubic-bezier(.3,1.6,.5,1)}
+.duck.bolita .shadow{transform:scaleX(1.12);opacity:.28}
+@keyframes ballin{0%{transform:none}35%{transform:translateY(8%) scale(1.14,.82)}100%{transform:translateY(15.5%) scale(1.08,.92)}}
+@keyframes ballidle{0%,100%{transform:translateY(15.5%) scale(1.08,.92)}30%{transform:translateY(15.5%) scale(1.12,.88) rotate(-3deg)}65%{transform:translateY(15.5%) scale(1.05,.95) rotate(3deg)}}
+@keyframes ballout{0%{transform:translateY(15.5%) scale(1.08,.92)}45%{transform:translateY(-4%) scale(.95,1.07)}100%{transform:none}}
+/* poses: de pie, con el libro y sentado en el taburete */
+.rbox,.pbox{position:absolute;top:0;bottom:0;left:5.55%;width:88.9%}
+.rbox img{position:absolute;inset:0;opacity:0;transition:opacity .24s ease}
+.duck:not(.stand) .tap{opacity:0}
+.tap{transition:opacity .24s ease}
+/* ojos: parches con los ojos cerrados (pestañeo) y felices (^ ^) hechos de la misma imagen */
+.duck .eye{inset:auto;height:auto!important;opacity:0;transition:opacity 55ms linear;pointer-events:none}
+.tap .eye{left:29.58%;top:12.06%;width:36.25%}
+.rbox .eye{left:29.89%;top:12.19%;width:40.11%}
+.tap .eye.h{left:29.58%;width:36.11%}
+.rbox .eye.h{left:29.89%;width:40.11%}
+.duck .eye.h{transform:scale(.9);transition:opacity 120ms linear,transform .35s cubic-bezier(.3,1.9,.5,1)}
+.duck.stand.blink .tap .eye.c,.duck:not(.stand).blink .rbox .eye.c{opacity:1}
+.duck.stand.bolita .tap .eye.h,.duck.stand.happy .tap .eye.h,.duck:not(.stand).happy .rbox .eye.h{opacity:1;transform:none}
+.duck.bolita .tap .eye.c,.duck.happy .eye.c{opacity:0!important}
+.duck.hold .rbox img.hold,.duck.sit .rbox img.sit{opacity:1}
+.prop{position:absolute;opacity:0;height:auto!important;animation:none!important;pointer-events:none;will-change:transform}
+.prop.book{left:7.6%;top:33.4%;width:65.6%}
+.prop.stool{left:17.1%;top:75.4%;width:80%}
+.duck.sit .shadow{transform:scaleX(1.25)}
+.duck.sit.lectura .tilt{animation:swaysit 8s ease-in-out infinite}
+@keyframes swaysit{25%{transform:rotate(2deg)}75%{transform:rotate(-2deg)}}
+.fx{position:absolute;inset:-20% -40% 0;pointer-events:none}
+.fx span.h{bottom:30%}
+.fx span{position:absolute;bottom:45%;animation:rise 2.6s ease-out forwards}
+@keyframes rise{0%{opacity:0;transform:translateY(0) scale(.4)}15%{opacity:1;transform:translateY(calc(var(--r)*-.15)) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-6px,calc(var(--r)*-1)) scale(.9)}}
+</style>
+<main id="stage" aria-label="Patito Lector">
+  <div class="duck idle stand" id="duck" role="button" tabindex="0" aria-label="Tocar a Patito">
+    <div class="shadow"></div>
+    <div class="lift"><div class="party" id="party"><div class="tilt"><div class="squash" id="squash"><div class="br">
+      <div class="tap" id="tap">
+        <img class="normal" src="patito.webp" alt="Patito Lector, un patito amarillo con lentes celestes">
+        <img class="ball" src="bolita.webp" alt="" aria-hidden="true">
+        <img class="eye c" src="stand_closed.webp" alt="" aria-hidden="true">
+        <img class="eye h" src="stand_happy.webp" alt="" aria-hidden="true">
+      </div>
+      <div class="rbox" aria-hidden="true">
+        <img class="hold" src="hold.webp" alt="">
+        <img class="sit" src="sit.webp" alt="">
+        <img class="eye c" src="read_closed.webp" alt="">
+        <img class="eye h" src="read_happy.webp" alt="">
+      </div>
+    </div></div></div></div></div>
+    <div class="pbox" aria-hidden="true">
+      <img class="prop stool" id="pStool" src="taburete.webp" alt="">
+      <img class="prop book" id="pBook" src="libro.webp" alt="">
+    </div>
+    <div class="fx" id="fx"></div>
+  </div>
+</main>
+
+<style>
+.panel{position:relative;z-index:2;background:var(--glass);border:1px solid var(--line);border-radius:28px;padding:16px;box-shadow:0 6px 16px rgba(90,58,34,.18);transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .25s}
+.panel.out{transform:translateY(60px) scale(.7);opacity:0;pointer-events:none;transition:transform .22s ease-in,opacity .22s}
+.row{display:flex;gap:10px;align-items:center}
+input{flex:1;font:700 16px Nunito,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;min-height:46px}
+input::placeholder{color:var(--soft)}
+.round{width:46px;height:46px;border-radius:50%;background:var(--card);border:2px solid var(--line);font-size:20px;display:grid;place-items:center;flex:none}
+.clockrow{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.chip{border-radius:14px;padding:3px 12px 1px;color:var(--crema);font-size:16px}
+.clock{font-size:clamp(52px,17vw,70px);line-height:1.15;color:var(--rosa);font-variant-numeric:tabular-nums}
+.track{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.track div{height:100%;width:0;border-radius:4px;transition:width .3s linear}
+.ctrls{display:flex;gap:10px;margin-top:14px}
+.btn{flex:2;min-height:54px;border-radius:18px;background:var(--rosa);border-bottom:4px solid var(--rosaD);color:#fff;font-size:21px;line-height:1}
+.btn:active,.btn2:active{transform:translateY(2px);border-bottom-width:2px}
+.btn2{flex:1;min-height:54px;border-radius:18px;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;color:var(--azul);font-size:18px}
+.btn2:disabled{opacity:.45}
+.foot{text-align:center;margin-top:10px;color:var(--soft);font-size:14px;min-height:22px}
+.foot button{color:var(--naranjo);font-weight:800;font-size:15px;padding:4px 8px}
+.mini{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));z-index:2;display:flex;align-items:center;gap:12px;padding:2px 16px 0 18px;border-radius:30px;transform:translate(-50%,30px) scale(.6);opacity:0;pointer-events:none;transition:transform .2s ease-in,opacity .2s}
+.mini.in{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto;transition:transform .4s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.mini .dot{width:12px;height:12px;border-radius:50%}
+.mini .clock{font-size:40px;line-height:1.3}
+.mini .e{font-size:22px}
+</style>
+<section class="panel" id="panel" aria-label="Temporizador">
+  <div class="row">
+    <input id="book" placeholder="¿Qué estás leyendo?" autocomplete="off" aria-label="Libro que estás leyendo">
+    <button class="round" id="btnMin" aria-label="Minimizar para ver a Patito">👀</button>
+  </div>
+  <div class="clockrow">
+    <span class="chip t" id="chip">Lectura</span>
+    <span class="clock t" id="clock">25:00</span>
+  </div>
+  <div class="track"><div id="bar"></div></div>
+  <div class="ctrls">
+    <button class="btn t" id="btnMain">Iniciar</button>
+    <button class="btn2 t" id="btnReset">Reiniciar</button>
+  </div>
+  <div class="foot" id="foot"></div>
+</section>
+<button class="pill mini" id="mini" aria-label="Mostrar el temporizador completo">
+  <span class="dot" id="miniDot"></span><span class="clock t" id="miniClock">25:00</span><span class="e">📖</span>
+</button>
+</div>
+
+<style>
+.veil{position:fixed;inset:0;z-index:10;background:rgba(59,42,30,.28);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:520px;max-height:90%;overflow:hidden;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 20px max(16px,env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.veil.on .sheet{transform:none}
+.handle{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sh{display:flex;justify-content:space-between;align-items:center}
+h2{font-size:26px;margin:0 0 10px;line-height:1.2}
+h3{font-size:18px;margin:12px 0 6px;line-height:1.2}
+.close{color:var(--naranjo);font-weight:800;padding:8px}
+.seg{display:flex;background:var(--line);border-radius:14px;padding:4px}
+.seg button{flex:1;min-height:44px;border-radius:11px;color:var(--soft);font-size:17px}
+.seg button.on{color:var(--crema)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.step small{display:block;color:var(--soft);font-weight:800;font-size:13px}
+.step .row{justify-content:center;gap:10px;margin:4px 0}
+.step b{font-size:28px;min-width:42px}
+.pm{width:40px;height:40px;border-radius:50%;background:var(--amarillo);border-bottom:3px solid #E0B21F;color:#3B2A1E;font-size:22px;line-height:1}
+.pm:disabled{opacity:.4}
+.full{width:100%;margin-top:18px;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
+.stat b{display:block;color:var(--naranjo);font-size:18px;line-height:1.2}
+.stat small{color:var(--soft);font-size:13px}
+.applesline{grid-column:1/-1;margin:2px 0 0;text-align:center;color:var(--soft);font-size:14px}
+.applesline b{color:var(--ink)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0}
+.li+.li{border-top:1px solid var(--line)}
+.li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li em{font-style:normal;color:var(--soft);font-size:13px;display:block}
+.li b{color:var(--naranjo);flex:none}
+.del{width:44px;height:44px;flex:none;color:var(--soft);font-size:16px;margin-right:-10px}
+.empty{color:var(--soft);text-align:center;padding:10px 0}
+.ask{text-align:center}
+.ask p{color:var(--soft);margin:0 0 6px}
+.ask .ctrls{margin-top:16px}
+.apples{width:auto;min-width:46px;padding:0 11px 0 8px;display:flex;gap:3px;font-size:19px}
+.apples b{font-size:18px;line-height:1;color:var(--ink)}
+.apples.bump{animation:bump .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes bump{40%{transform:scale(1.25)}}
+.prize .bigapple{font-size:84px;line-height:1.1;margin:4px 0 2px;animation:popin .7s cubic-bezier(.3,1.7,.5,1),wob 2.4s .7s ease-in-out infinite}
+@keyframes popin{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}
+@keyframes wob{50%{transform:rotate(8deg) translateY(-4px)}}
+.flyapple{position:fixed;z-index:30;font-size:44px;line-height:1;pointer-events:none;will-change:transform}
+.toast{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 60px));z-index:20;transform:translate(-50%,-20px);opacity:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 18px;box-shadow:0 8px 20px rgba(90,58,34,.2);text-align:center;width:min(92vw,400px);transition:.3s;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.toast b{display:block;font-size:20px}
+.toast span{color:var(--soft);font-size:14px}
+</style>
+<div class="veil" id="vCfg"><div class="sheet" role="dialog" aria-label="Ajustes">
+  <div class="handle"></div>
+  <h2 class="t">Ajustes</h2>
+  <h3 class="t">Empezar con</h3>
+  <div class="seg"><button class="t" data-m="lectura">Lectura</button><button class="t" data-m="descanso">Descanso</button></div>
+  <div class="steps">
+    <div class="step"><small>Lectura</small><div class="row"><button class="pm t" data-k="focus" data-d="-5" aria-label="Menos minutos de lectura">−</button><b class="t" id="vFocus" style="color:var(--azulD)">25</b><button class="pm t" data-k="focus" data-d="5" aria-label="Más minutos de lectura">+</button></div><small>minutos</small></div>
+    <div class="step"><small>Descanso</small><div class="row"><button class="pm t" data-k="break" data-d="-5" aria-label="Menos minutos de descanso">−</button><b class="t" id="vBreak" style="color:var(--azul)">5</b><button class="pm t" data-k="break" data-d="5" aria-label="Más minutos de descanso">+</button></div><small>minutos</small></div>
+  </div>
+  <button class="btn t full" data-close="vCfg">Listo</button>
+</div></div>
+
+<div class="veil" id="vHist"><div class="sheet" role="dialog" aria-label="Tu lectura">
+  <div class="handle"></div>
+  <div class="sh"><h2 class="t">Tu lectura</h2><button class="close" data-close="vHist">Cerrar</button></div>
+  <div class="stats" id="stats"></div>
+  <div id="books"></div>
+  <h3 class="t">Últimas sesiones</h3>
+  <div id="sess"></div>
+</div></div>
+
+<div class="veil" id="vAsk"><div class="sheet ask" role="dialog" aria-label="Terminar ahora">
+  <div class="handle"></div>
+  <h2 class="t">Terminar ahora</h2>
+  <p id="askText"></p>
+  <div class="ctrls"><button class="btn2 t" data-close="vAsk">Cancelar</button><button class="btn t" id="askOk">Guardar</button></div>
+</div></div>
+
+<div class="veil" id="vPrize"><div class="sheet ask prize" role="dialog" aria-label="Ganaste una manzana">
+  <div class="handle"></div>
+  <div class="bigapple" aria-hidden="true">🍎</div>
+  <h2 class="t">¡Ganaste una manzana!</h2>
+  <p>Completaste 25 minutos de lectura. ¿Se la das a Patito ahora o la guardas para después?</p>
+  <div class="ctrls"><button class="btn2 t" id="prizeKeep">Guardarla</button><button class="btn t" id="prizeGive">Dársela a Patito</button></div>
+</div></div>
+
+<div class="toast" id="toast" role="status"><b class="t" id="toastT"></b><span id="toastB"></span></div>
+
+<script>
+{
+const $ = (i) => document.getElementById(i);
+const KEYS = { s: '@lectura_sesiones_v1', c: '@lectura_ajustes_v1', t: '@lectura_reloj_v1', a: '@patito_manzanas_v1' };
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+const cfg = load(KEYS.c, {});
+const clk = load(KEYS.t, {});
+const S = {
+  focus: cfg.focusMin || 25, brk: cfg.breakMin || 5, book: cfg.book || '',
+  mode: clk.mode || 'lectura', running: !!(clk.running && clk.endAt), endAt: clk.endAt || null,
+  remaining: 0, sessions: load(KEYS.s, []), min: false,
+  apples: load(KEYS.a, {}).apples || 0, fed: load(KEYS.a, {}).fed || 0,
+};
+S.remaining = typeof clk.remaining === 'number' && !S.running ? clk.remaining : (S.mode === 'lectura' ? S.focus : S.brk) * 60;
+const hot = window.claude?.hot?.data;
+if (hot && hot.S) Object.assign(S, hot.S);
+window.claude?.hot?.snapshot?.(() => ({ S }));
+
+const persist = () => {
+  save(KEYS.c, { focusMin: S.focus, breakMin: S.brk, book: S.book });
+  save(KEYS.t, { mode: S.mode, running: S.running, endAt: S.endAt, remaining: S.remaining });
+  save(KEYS.s, S.sessions);
+  save(KEYS.a, { apples: S.apples, fed: S.fed });
+};
+
+const total = () => (S.mode === 'lectura' ? S.focus : S.brk) * 60;
+const left = () => (S.running && S.endAt ? (S.endAt - Date.now()) / 1000 : S.remaining);
+const fmt = (sec) => { const s = Math.max(0, Math.ceil(sec)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const fmtMin = (m) => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+const bookName = () => S.book.trim() || 'Sin título';
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---- sonido y vibración al terminar ----
+let ac = null;
+const unlockAudio = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} };
+const chime = () => {
+  try { navigator.vibrate && navigator.vibrate([0, 400, 200, 400]); } catch (e) {}
+  if (!ac) return;
+  [659, 784, 1047].forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.18;
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.55);
+  });
+};
+
+let toastTimer;
+const toast = (t, b) => {
+  $('toastT').textContent = t; $('toastB').textContent = b;
+  $('toast').classList.add('on'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('on'), 4200);
+};
+
+// ---- Patito ----
+const duck = $('duck'), fx = $('fx');
+const sizeDuck = () => {
+  const r = $('stage').getBoundingClientRect();
+  duck.style.setProperty('--dh', Math.max(120, Math.min(r.height * 0.8, (r.width * 0.75) / 0.648)) + 'px');
+};
+const stageObs = new ResizeObserver(sizeDuck); stageObs.observe($('stage'));
+const burst = (list, n = 1) => {
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span');
+    s.textContent = list[Math.floor(Math.random() * list.length)];
+    s.style.left = (15 + Math.random() * 70) + '%';
+    s.style.fontSize = (18 + Math.random() * 12) + 'px';
+    s.style.setProperty('--r', (duck.clientHeight * (0.35 + Math.random() * 0.25)) + 'px');
+    s.style.animationDelay = (i * 0.12) + 's';
+    s.addEventListener('animationend', () => s.remove());
+    fx.appendChild(s);
+  }
+};
+const celebrate = () => {
+  if (duck.classList.contains('bolita')) { clearTimeout(ballTimer); clearInterval(heartTimer); duck.classList.remove('bolita'); }
+  const p = $('party'); p.classList.remove('go'); void p.offsetWidth; p.classList.add('go');
+  burst(['🎉', '⭐', '💛', '✨', '🎈'], 8);
+};
+// ---- libro y taburete: entran por los lados al empezar a leer ----
+const pBook = $('pBook'), pStool = $('pStool');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pose = 'stand', flights = [], wanted = false, poseTimers = [];
+const setPose = (p) => { ['stand', 'hold', 'sit'].forEach((c) => duck.classList.remove(c)); duck.classList.add(p); pose = p; };
+const stopFlights = () => { flights.forEach((a) => a.cancel()); flights = []; poseTimers.forEach(clearTimeout); poseTimers = []; };
+const sideMove = (el, side) => {
+  // dónde está el objeto en su lugar final y dónde queda "a un lado de la pantalla"
+  const r = el.getBoundingClientRect(), W = window.innerWidth, cx = r.left + r.width / 2;
+  const sideX = (side < 0 ? 0.15 : 0.85) * W - cx;
+  const offX = side < 0 ? -r.right - 40 : W - r.left + 40;
+  return { sideX, offX };
+};
+const lift = duck.querySelector('.lift'), squashEl = $('squash');
+const pulse = (sx, sy, ms = 420) => flights.push(squashEl.animate([
+  { transform: `scale(${sx},${sy})` }, { transform: `scale(${2 - sx},${2 - sy})`, offset: 0.45 }, { transform: 'none' },
+], { duration: ms, easing: 'ease-out' }));
+const fadeOut = (el, ms) => { const f = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, fill: 'forwards', easing: 'ease' }); flights.push(f); return f; };
+const enterProps = () => {
+  stopFlights();
+  if (duck.classList.contains('bolita')) { clearTimeout(ballTimer); clearInterval(heartTimer); duck.classList.remove('bolita'); }
+  if (reduce) { setPose('sit'); return; }
+  const b = sideMove(pBook, -1), st = sideMove(pStool, 1), H = duck.clientHeight, up = -H * 0.26;
+  // libro: entra por la izquierda, flota a un lado y vuela en arco hasta las alas
+  const fb = pBook.animate([
+    { opacity: 0, transform: `translate(${b.offX}px,${up + 30}px) rotate(-35deg) scale(.5)`, easing: 'cubic-bezier(.2,.8,.3,1)' },
+    { opacity: 1, transform: `translate(${b.sideX}px,${up}px) rotate(-10deg) scale(.6)`, offset: 0.3, easing: 'ease-in-out' },
+    { opacity: 1, transform: `translate(${b.sideX}px,${up - 12}px) rotate(-3deg) scale(.6)`, offset: 0.52, easing: 'cubic-bezier(.45,0,.4,1)' },
+    { opacity: 1, transform: `translate(${b.sideX * 0.35}px,${up * 0.9}px) rotate(8deg) scale(.82)`, offset: 0.8, easing: 'cubic-bezier(.3,0,.3,1)' },
+    { opacity: 1, transform: 'none' },
+  ], { duration: 2000, fill: 'forwards' });
+  // taburete: entra por la derecha, se asienta a un lado y se desliza bajo Patito
+  const fs = pStool.animate([
+    { opacity: 0, transform: `translate(${st.offX}px,-40px) rotate(25deg) scale(.55)`, easing: 'cubic-bezier(.2,.8,.3,1)' },
+    { opacity: 1, transform: `translate(${st.sideX}px,0) rotate(-4deg) scale(.6)`, offset: 0.3, easing: 'ease-out' },
+    { opacity: 1, transform: `translate(${st.sideX}px,0) rotate(0) scale(.6)`, offset: 0.52, easing: 'cubic-bezier(.45,0,.3,1)' },
+    { opacity: 1, transform: `translate(${st.sideX * 0.2}px,-10px) rotate(-3deg) scale(.95)`, offset: 0.88, easing: 'ease-out' },
+    { opacity: 1, transform: 'none' },
+  ], { duration: 2000, delay: 250, fill: 'forwards' });
+  flights.push(fb, fs);
+  // 1) toma el libro: el libro se funde con sus alas mientras cambia de pose
+  poseTimers.push(setTimeout(() => {
+    setPose('hold'); fadeOut(pBook, 320); pulse(1.04, 0.96);
+  }, 1950));
+  // 2) se sienta: saltito, en el aire cambia de pose y aterriza sobre el taburete
+  poseTimers.push(setTimeout(() => {
+    flights.push(lift.animate([
+      { transform: 'none', easing: 'cubic-bezier(.2,.7,.4,1)' },
+      { transform: `translateY(${-H * 0.06}px)`, offset: 0.42, easing: 'cubic-bezier(.6,0,.8,.5)' },
+      { transform: 'none' },
+    ], { duration: 520 }));
+    poseTimers.push(setTimeout(() => { setPose('sit'); fadeOut(pStool, 300); }, 180));
+    poseTimers.push(setTimeout(() => pulse(1.07, 0.93, 480), 520));
+  }, 2300));
+};
+const exitProps = () => {
+  stopFlights();
+  const was = pose;
+  if (reduce || was === 'stand') { setPose('stand'); return; }
+  const b = sideMove(pBook, -1), st = sideMove(pStool, 1), H = duck.clientHeight;
+  // se levanta con un saltito y el libro y el taburete se van cada uno por su lado
+  flights.push(lift.animate([
+    { transform: 'none', easing: 'cubic-bezier(.2,.7,.4,1)' },
+    { transform: `translateY(${-H * 0.05}px)`, offset: 0.4, easing: 'cubic-bezier(.6,0,.8,.5)' },
+    { transform: 'none' },
+  ], { duration: 480 }));
+  poseTimers.push(setTimeout(() => setPose('stand'), 120));
+  const out = (el, x, rot, show, delay) => {
+    if (!show) return;
+    flights.push(el.animate([
+      { opacity: 1, transform: 'none', easing: 'cubic-bezier(.3,0,.7,.4)' },
+      { opacity: 1, transform: `translate(${x * 0.3}px,-30px) rotate(${rot * 0.4}deg) scale(.8)`, offset: 0.35, easing: 'cubic-bezier(.4,0,.9,.5)' },
+      { opacity: 0, transform: `translate(${x}px,-10px) rotate(${rot}deg) scale(.55)` },
+    ], { duration: 800, delay }));
+  };
+  out(pBook, b.offX, -30, true, 60);
+  out(pStool, st.offX, 25, was === 'sit', 140);
+  poseTimers.push(setTimeout(() => pulse(1.05, 0.95), 480));
+};
+
+// ---- pestañeo natural: ritmo variable y a veces doble ----
+const blinkOnce = () => {
+  if (duck.classList.contains('bolita') || duck.classList.contains('happy')) return;
+  duck.classList.add('blink');
+  setTimeout(() => duck.classList.remove('blink'), 115);
+};
+const blinkLoop = () => {
+  blinkOnce();
+  if (Math.random() < 0.25) setTimeout(blinkOnce, 260);
+  setTimeout(blinkLoop, 2300 + Math.random() * 3800);
+};
+setTimeout(blinkLoop, 1800);
+
+let lastDuckMode = '';
+const setDuckMode = () => {
+  const m = S.running ? S.mode : 'idle';
+  const want = S.running && S.mode === 'lectura';
+  if (want !== wanted) { wanted = want; want ? enterProps() : exitProps(); }
+  if (m === lastDuckMode) return;
+  ['idle', 'lectura', 'descanso'].forEach((c) => duck.classList.remove(c));
+  duck.classList.add(m); lastDuckMode = m;
+};
+
+// ---- modo bolita: al tocar a Patito esconde las patitas y salen corazones ----
+const HEARTS = ['💖', '💛', '🩷', '💕', '💗'];
+let ballTimer = null, heartTimer = null;
+const hearts = (n) => {
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span');
+    s.className = 'h';
+    s.textContent = HEARTS[Math.floor(Math.random() * HEARTS.length)];
+    s.style.left = (20 + Math.random() * 60) + '%';
+    s.style.fontSize = (20 + Math.random() * 14) + 'px';
+    s.style.setProperty('--r', (duck.clientHeight * (0.4 + Math.random() * 0.35)) + 'px');
+    s.style.animationDelay = (i * 0.09) + 's';
+    s.addEventListener('animationend', () => s.remove());
+    fx.appendChild(s);
+  }
+};
+let happyTimer = null;
+const bolita = () => {
+  try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+  // leyendo: no se hace bolita; cierra los ojitos felices y salen libritos y brillos
+  if (pose !== 'stand') {
+    burst(['📖', '📚', '✨', '✨', '📖'], 6);
+    duck.classList.add('happy'); clearTimeout(happyTimer);
+    happyTimer = setTimeout(() => duck.classList.remove('happy'), 2200);
+    return;
+  }
+  hearts(6);
+  if (!duck.classList.contains('bolita')) {
+    duck.classList.remove('unball');
+    duck.classList.add('bolita');
+    heartTimer = setInterval(() => hearts(1), 450);
+  }
+  clearTimeout(ballTimer);
+  ballTimer = setTimeout(() => {
+    clearInterval(heartTimer);
+    duck.classList.remove('bolita');
+    duck.classList.add('unball');
+    setTimeout(() => duck.classList.remove('unball'), 520);
+  }, 2600);
+};
+duck.addEventListener('click', bolita);
+duck.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bolita(); } });
+
+// ---- temporizador ----
+const addSession = (minutes, date = Date.now()) => {
+  if (minutes < 1) return;
+  S.sessions.unshift({ id: String(Date.now()), book: bookName(), minutes, date });
+};
+const finish = () => {
+  const ended = S.endAt || Date.now();
+  S.running = false; S.endAt = null; chime();
+  if (S.mode === 'lectura') {
+    addSession(S.focus, ended);
+    S.mode = 'descanso'; S.remaining = S.brk * 60;
+    celebrate();
+    if (S.focus >= 25) {
+      // premio: una manzana por cada pomodoro de 25 minutos (o más)
+      S.apples++;
+      setTimeout(() => { renderApples(true); open('vPrize'); }, 1100);
+    } else {
+      toast('¡Bloque de lectura listo!', 'Sumaste ' + S.focus + ' min a "' + bookName() + '". Toma un descanso.');
+    }
+  } else {
+    S.mode = 'lectura'; S.remaining = S.focus * 60;
+    toast('Fin del descanso', 'Cuando quieras, sigue leyendo.');
+  }
+  persist(); render();
+};
+const start = () => { unlockAudio(); $('book').blur(); S.endAt = Date.now() + S.remaining * 1000; S.running = true; persist(); render(); };
+const pause = () => { S.remaining = Math.max(0, left()); S.running = false; S.endAt = null; persist(); render(); };
+const reset = () => { S.running = false; S.endAt = null; S.remaining = total(); persist(); render(); };
+
+const render = () => {
+  const sec = left(), tot = total(), lect = S.mode === 'lectura';
+  const fresh = !S.running && Math.abs(S.remaining - tot) < 0.01;
+  const elapsed = lect ? tot - sec : 0;
+  $('clock').textContent = $('miniClock').textContent = fmt(sec);
+  $('chip').textContent = lect ? 'Lectura' : 'Descanso';
+  $('chip').style.background = $('miniDot').style.background = lect ? 'var(--azulD)' : 'var(--azul)';
+  const bar = $('bar'); bar.style.width = Math.min(100, Math.max(0, (1 - sec / tot) * 100)) + '%';
+  bar.style.background = lect ? 'var(--naranjo)' : 'var(--azul)';
+  $('btnMain').textContent = S.running ? 'Pausar' : fresh ? 'Iniciar' : 'Seguir';
+  $('btnReset').disabled = fresh;
+  $('book').disabled = S.running;
+  $('btnCfg').disabled = S.running;
+  const foot = $('foot');
+  if (lect && elapsed >= 60) {
+    const m = Math.floor(elapsed / 60);
+    if (foot.dataset.m !== String(m)) { foot.dataset.m = m; foot.innerHTML = '<button id="btnEarly">Terminar y guardar ' + m + ' min</button>'; }
+  } else {
+    const txt = 'Hoy llevas ' + fmtMin(todayMin()) + ' de lectura';
+    if (foot.textContent !== txt) { foot.dataset.m = ''; foot.textContent = txt; }
+  }
+  setDuckMode();
+};
+
+const isToday = (ts) => new Date(ts).toDateString() === new Date().toDateString();
+const weekStart = () => { const n = new Date(), d = new Date(n); d.setDate(n.getDate() - ((n.getDay() + 6) % 7)); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const sum = (a) => a.reduce((x, s) => x + s.minutes, 0);
+const todayMin = () => sum(S.sessions.filter((s) => isToday(s.date)));
+
+const renderHist = () => {
+  const ws = weekStart();
+  $('stats').innerHTML = [['Hoy', todayMin()], ['Esta semana', sum(S.sessions.filter((s) => s.date >= ws))], ['Total', sum(S.sessions)]]
+    .map(([l, v]) => '<div class="stat"><b class="t">' + fmtMin(v) + '</b><small>' + l + '</small></div>').join('')
+    + '<p class="applesline">🍎 Patito ha comido <b>' + S.fed + '</b> ' + (S.fed === 1 ? 'manzana' : 'manzanas') + (S.apples ? ' · tienes <b>' + S.apples + '</b> guardada' + (S.apples === 1 ? '' : 's') : '') + '</p>';
+  const by = Object.entries(S.sessions.reduce((a, s) => (a[s.book] = (a[s.book] || 0) + s.minutes, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  $('books').innerHTML = by.length ? '<h3 class="t">Tus libros</h3><div class="list">' + by.map(([n, m]) => '<div class="li"><span>' + esc(n) + '</span><b class="t">' + fmtMin(m) + '</b></div>').join('') + '</div>' : '';
+  const two = (n) => String(n).padStart(2, '0');
+  $('sess').innerHTML = S.sessions.length
+    ? '<div class="list">' + S.sessions.slice(0, 4).map((s) => { const d = new Date(s.date);
+        return '<div class="li"><span>' + esc(s.book) + '<em>' + two(d.getDate()) + '/' + two(d.getMonth() + 1) + ' · ' + two(d.getHours()) + ':' + two(d.getMinutes()) + '</em></span><b class="t">' + s.minutes + ' min</b><button class="del" data-del="' + esc(s.id) + '" aria-label="Borrar sesión">✕</button></div>'; }).join('') + '</div>'
+    : '<p class="empty">Aún no hay sesiones. Completa un bloque de lectura y aparecerá aquí.</p>';
+};
+
+const renderCfg = () => {
+  $('vFocus').textContent = S.focus; $('vBreak').textContent = S.brk;
+  document.querySelectorAll('.seg button').forEach((b) => {
+    const on = b.dataset.m === S.mode; b.classList.toggle('on', on);
+    b.style.background = on ? (b.dataset.m === 'lectura' ? 'var(--azulD)' : 'var(--azul)') : '';
+  });
+  document.querySelectorAll('.pm').forEach((b) => {
+    const v = b.dataset.k === 'focus' ? S.focus : S.brk, max = b.dataset.k === 'focus' ? 120 : 60, d = +b.dataset.d;
+    b.disabled = d < 0 ? v <= 5 : v >= max;
+  });
+};
+
+const open = (id) => $(id).classList.add('on');
+const close = (id) => $(id).classList.remove('on');
+
+// ---- manzanas: premio y darle de comer a Patito ----
+const renderApples = (bump) => {
+  $('apCount').textContent = S.apples;
+  if (bump) { const b = $('btnApple'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+};
+let eating = false;
+const feed = (fromEl) => {
+  if (eating) return;
+  if (S.apples < 1) {
+    toast('Aún no tienes manzanas', 'Completa un pomodoro de lectura de 25 minutos para ganar una 🍎');
+    return;
+  }
+  eating = true;
+  S.apples--; S.fed++; persist(); renderApples(true);
+  if (duck.classList.contains('bolita')) { clearTimeout(ballTimer); clearInterval(heartTimer); duck.classList.remove('bolita'); }
+  // la manzana vuela en arco hasta el pico de Patito
+  const from = fromEl.getBoundingClientRect(), d = duck.getBoundingClientRect();
+  const mx = d.left + d.width * (pose === 'stand' ? 0.45 : 0.44), my = d.top + d.height * 0.31;
+  const ap = document.createElement('span');
+  ap.className = 'flyapple'; ap.textContent = '🍎';
+  ap.style.left = (from.left + from.width / 2 - 22) + 'px'; ap.style.top = (from.top + from.height / 2 - 22) + 'px';
+  document.body.appendChild(ap);
+  const dx = mx - (from.left + from.width / 2), dy = my - (from.top + from.height / 2);
+  const fly = ap.animate([
+    { transform: 'translate(0,0) scale(.7) rotate(0)', easing: 'cubic-bezier(.3,0,.5,1)' },
+    { transform: `translate(${dx * 0.5}px,${dy * 0.5 - 90}px) scale(1.1) rotate(-200deg)`, offset: 0.5, easing: 'cubic-bezier(.5,0,.7,1)' },
+    { transform: `translate(${dx}px,${dy}px) scale(.85) rotate(-360deg)` },
+  ], { duration: 900, fill: 'forwards' });
+  fly.onfinish = null;
+  setTimeout(() => {
+    // ñam ñam ñam: tres mordiscos, la manzana se achica y Patito mastica
+    duck.classList.add('happy'); clearTimeout(happyTimer);
+    const sizes = [0.62, 0.4, 0.18, 0];
+    sizes.forEach((sc, i) => setTimeout(() => {
+      ap.animate([{ transform: `translate(${dx}px,${dy}px) scale(${i ? sizes[i - 1] : 0.85})` }, { transform: `translate(${dx}px,${dy}px) scale(${sc})` }], { duration: 160, fill: 'forwards', easing: 'ease-out' });
+      if (sc > 0) {
+        squashEl.animate([{ transform: 'none' }, { transform: 'scale(1.04,.95)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+        burst(['✨'], 1);
+      }
+    }, i * 330));
+    setTimeout(() => {
+      ap.remove(); hearts(7);
+      happyTimer = setTimeout(() => duck.classList.remove('happy'), 1600);
+      toast('¡Ñam, ñam!', 'Patito se comió la manzana. Ya van ' + S.fed + (S.fed === 1 ? ' manzana' : ' manzanas') + ' 💛');
+      eating = false;
+    }, sizes.length * 330 + 80);
+  }, 900);
+};
+$('btnApple').addEventListener('click', (e) => feed(e.currentTarget));
+$('prizeGive').addEventListener('click', () => { close('vPrize'); setTimeout(() => feed($('btnApple')), 250); });
+$('prizeKeep').addEventListener('click', () => { close('vPrize'); toast('Manzana guardada', 'Toca 🍎 arriba cuando quieras dársela a Patito.'); });
+
+// ---- eventos ----
+$('book').value = S.book;
+$('book').addEventListener('input', (e) => { S.book = e.target.value; persist(); });
+$('btnMain').addEventListener('click', () => (S.running ? pause() : start()));
+$('btnReset').addEventListener('click', reset);
+$('btnMin').addEventListener('click', () => { $('panel').classList.add('out'); setTimeout(() => $('mini').classList.add('in'), 200); S.min = true; });
+$('mini').addEventListener('click', () => { $('mini').classList.remove('in'); setTimeout(() => $('panel').classList.remove('out'), 150); S.min = false; });
+$('btnHist').addEventListener('click', () => { renderHist(); open('vHist'); });
+$('btnCfg').addEventListener('click', () => { renderCfg(); open('vCfg'); });
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('[data-close]'); if (c) close(c.dataset.close);
+  if (e.target.classList.contains('veil')) close(e.target.id);
+  const d = e.target.closest('[data-del]');
+  if (d) { S.sessions = S.sessions.filter((s) => s.id !== d.dataset.del); persist(); renderHist(); render(); }
+  const m = e.target.closest('.seg button');
+  if (m && !S.running) { S.mode = m.dataset.m; S.remaining = total(); persist(); renderCfg(); render(); }
+  const p = e.target.closest('.pm');
+  if (p) {
+    const d2 = +p.dataset.d;
+    if (p.dataset.k === 'focus') { S.focus = Math.min(120, Math.max(5, S.focus + d2)); if (S.mode === 'lectura') S.remaining = S.focus * 60; }
+    else { S.brk = Math.min(60, Math.max(5, S.brk + d2)); if (S.mode === 'descanso') S.remaining = S.brk * 60; }
+    persist(); renderCfg(); render();
+  }
+  if (e.target.id === 'btnEarly') {
+    $('askText').textContent = '¿Guardar ' + Math.floor((total() - left()) / 60) + ' min de lectura de "' + bookName() + '"?';
+    open('vAsk');
+  }
+});
+$('askOk').addEventListener('click', () => {
+  addSession(Math.floor((total() - left()) / 60));
+  S.running = false; S.endAt = null; S.mode = 'descanso'; S.remaining = S.brk * 60;
+  close('vAsk'); persist(); render(); toast('¡Guardado!', 'Buen trabajo leyendo 💛');
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ['vCfg', 'vHist', 'vAsk', 'vPrize'].forEach(close); });
+
+if (S.min) { $('panel').classList.add('out'); $('mini').classList.add('in'); }
+setInterval(() => { if (S.running && S.endAt && Date.now() >= S.endAt) finish(); else if (S.running) render(); }, 250);
+sizeDuck(); render(); renderApples();
+}
+</script>
 </body>
 </html>

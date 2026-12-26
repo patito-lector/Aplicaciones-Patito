@@ -122,6 +122,9 @@ add_action('wp_loaded', function () {
 	if ($html === false) return; /* si faltara el archivo, WordPress sigue como siempre */
 	$url = home_url(get_option('patito_citas_portada') ? '/' : '/citas/');
 	$html = str_replace(array('%%SITIO%%', '%%URL%%'), array(esc_url(plugins_url('sitio', __FILE__)), esc_url($url)), $html);
+	/* La app de Patito se anuncia solo mientras su plugin está activo */
+	if (!in_array('patito-lector-app/patito-lector-app.php', (array) get_option('active_plugins', array()), true)) $html = preg_replace('/<!--APP-->.*?<!--\/APP-->/s', '', $html);
+	else $html = str_replace('https://patitolector.cl/app/', esc_url(home_url('/app/')), $html);
 	$g = patito_citas_guardado();
 	$vivo = $g ? '<script>window.VIVO=' . $g['j'] . ';VIVO.fresco=' . (patito_citas_al_dia($g) ? 1 : 0) . "</script>\n" : '';
 	$html = str_replace('</head>', $vivo . patito_citas_medicion(), $html);

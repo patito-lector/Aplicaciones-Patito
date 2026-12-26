@@ -17,6 +17,7 @@
     <a href="#libros">Libros</a>
     <a href="#match">Match</a>
     <a href="#maquina">Máquina</a>
+    <a href="#ebooks">E-books</a>
     <a href="#preguntas">Preguntas</a>
     <a href="#stand">Stand</a>
   </nav>
@@ -178,6 +179,19 @@
   </div>
 </section>
 
+<section class="ebooks" id="ebooks" aria-labelledby="eb-titulo">
+  <div class="eb-cabeza"><h2 id="eb-titulo">La biblioteca digital de Patito</h2>
+  <p class="eb-lema">Un capítulo antes de dormir</p>
+  <p><span id="eb-n">17</span> e-books sorpresa en epub y pdf, para tu Kindle, tablet o celular. Desliza las pantallas y elige.</p></div>
+  <div class="eb-escena">
+    <div id="eb-pista"></div>
+    <button type="button" class="st-flecha antes" id="eb-antes" aria-label="E-book anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button type="button" class="st-flecha sigue" id="eb-sigue" aria-label="E-book siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <div id="eb-tira" role="group" aria-label="Todos los e-books"></div>
+  <div class="eb-velador"><img src="img/patito.webp" width="493" height="760" alt=""><div id="eb-mesa" aria-live="polite"></div></div>
+</section>
+
 <section class="preguntas" id="preguntas" aria-labelledby="titulo-preg">
   <h2 id="titulo-preg">Preguntas de patitos</h2>
   <div class="lista-preg">
@@ -258,5 +272,6 @@
 <script src="test.js"></script>
 <script src="combina.js"></script>
 <script src="carrito.js"></script>
+<script src="ebooks.js"></script>
 </body>
 </html>

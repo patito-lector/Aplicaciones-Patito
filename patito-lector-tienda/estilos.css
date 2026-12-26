@@ -221,6 +221,30 @@ h1{font-size:clamp(42px,5.6vw,80px);flex:none}
 .ops span{display:flex;flex-direction:column;height:100%;padding:9px 13px 6px;border:2px solid var(--celeste);border-radius:14px;background:#fff;line-height:1.2;font-size:17px}.ops b{color:var(--rosa-titulo)}
 .ops :checked+span{background:var(--celeste-claro);box-shadow:0 0 0 2px var(--celeste)}.ops :focus-visible+span{outline:3px solid var(--rosa);outline-offset:2px}.ops :disabled+span{opacity:.5;text-decoration:line-through}
 
+/* La biblioteca digital de Patito: de noche, con pantallas encendidas */
+.ebooks{position:relative;overflow:hidden;padding-top:clamp(48px,6vw,84px);background:radial-gradient(circle,#fff8ea 0 1.2px,#0000 2px) 0 0/143px 117px,radial-gradient(circle,#ffe9a8 0 1px,#0000 2px) 61px 43px/197px 163px,radial-gradient(circle,#fff8ea99 0 .8px,#0000 1.6px) 23px 81px/89px 131px,radial-gradient(ellipse 60% 55% at 50% 46%,#8b5580,#4a2a47)}
+.eb-cabeza{text-align:center;width:fit-content;max-width:100%;margin:auto;padding:0 var(--lado);background:radial-gradient(closest-side,#563250 70%,#56325000)}.eb-cabeza h2{color:#eab3cd}.eb-cabeza p{color:var(--celeste);font-weight:600;max-width:640px;margin:8px auto 0;line-height:1.35}.eb-cabeza .eb-lema{font:400 clamp(21px,2.400vw,28px)/1.2 var(--t);color:var(--crema)}
+.eb-escena{position:relative;max-width:1440px;margin:auto}
+#eb-pista{position:relative;height:540px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}#eb-pista.arrastra{cursor:grabbing}
+.eb-lector{position:absolute;left:50%;top:34px;width:368px;padding:17px 17px 46px;border:0;border-radius:28px;background:linear-gradient(135deg,#fffdfb,#efe2e8);box-shadow:0 22px 34px #1d0c1c73,inset 0 0 0 2px #fff;transition:transform .45s cubic-bezier(.2,.9,.3,1),opacity .3s;cursor:inherit}
+.arrastra .eb-lector{transition:none}
+.eb-lector::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#2f1730;opacity:.5;transition:opacity .35s}.eb-lector.luz::after{opacity:0}
+.eb-lector::before{content:"Patito Lector";position:absolute;left:0;right:0;bottom:11px;font:400 18px/1 var(--t);color:var(--rosa);text-align:center}
+.eb-lector img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:9px;box-shadow:0 0 0 2px #43203a2e}
+.eb-lector.luz{box-shadow:0 22px 34px #1d0c1c73,0 0 70px #ffe3b066,inset 0 0 0 2px #fff}
+.eb-escena .st-flecha{top:230px;z-index:30}
+#eb-tira{position:relative;display:flex;gap:10px;overflow-x:auto;padding:6px var(--lado) 22px;justify-content:safe center;scrollbar-width:none}
+#eb-tira button{flex:none;width:48px;height:60px;padding:0;border:0;border-radius:8px;overflow:hidden;opacity:.62;transition:opacity .2s,transform .2s}#eb-tira img{width:100%;height:100%;object-fit:cover}
+#eb-tira button:hover{opacity:1}#eb-tira [aria-pressed=true]{opacity:1;transform:translateY(-4px);box-shadow:0 0 0 3px var(--celeste)}
+.eb-velador{position:relative;background:var(--crema);border-top:12px solid var(--rosa);padding:26px var(--lado) 34px}
+.eb-velador>img{position:absolute;left:max(24px,calc(50% - 650px));bottom:calc(100% + 8px);width:auto;height:168px;z-index:25;pointer-events:none}
+#eb-mesa{max-width:980px;margin:auto;display:grid;grid-template-columns:1fr auto;gap:16px 48px;align-items:center;min-height:234px}
+#eb-mesa h3{font-size:34px}#eb-mesa blockquote{font:400 22px/1.3 var(--t);color:var(--tinta);margin:8px 0 0}#eb-mesa .pistas{margin-top:10px}
+.eb-compra{display:grid;justify-items:center;gap:10px}.eb-compra .precio{font-size:32px}
+@media(max-width:1180px){.eb-velador>img{display:none}}
+@media(max-width:760px){#eb-pista{height:446px}.eb-lector{width:290px;top:26px;padding:13px 13px 38px;border-radius:24px}.eb-escena .st-flecha{top:170px}#eb-tira{justify-content:flex-start}#eb-mesa{grid-template-columns:1fr;align-content:space-between;min-height:392px}#eb-mesa h3{font-size:29px}#eb-mesa blockquote{font-size:20px}.eb-compra{justify-items:stretch;text-align:center}}
+@media(prefers-reduced-motion:reduce){.eb-lector,.eb-lector::after,#eb-tira button{transition:none}}
+
 /* Patito recomienda */
 #combina{width:min(620px,calc(100vw - 24px))}
 .com-cabeza{display:flex;align-items:flex-end;gap:16px;padding:20px 70px 0 24px;background:var(--rosa-claro)}

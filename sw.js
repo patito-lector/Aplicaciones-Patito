@@ -1,12 +1,11 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
-const CACHE = 'patito-lector-v5';
+const CACHE = 'patito-lector-v6';
 const ASSETS = [
   './', 'index.html', 'manifest.json',
   'inicio/patito.webp', 'inicio/patito.mp4',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'fonts/croissant-one.woff2', 'fonts/josefin-sans.woff2',
   'lecturas/', 'lecturas/index.html', 'lecturas/bookmory.js',
-  'tienda/', 'tienda/index.html', 'tienda/img/logo.webp', 'tienda/img/saluda.webp', 'tienda/img/lee.webp',
   'pomodoro/', 'pomodoro/index.html',
   'pomodoro/patito.webp', 'pomodoro/sit.webp', 'pomodoro/hold.webp', 'pomodoro/bolita.webp', 'pomodoro/libro.webp', 'pomodoro/taburete.webp', 'pomodoro/read_closed.webp', 'pomodoro/read_happy.webp', 'pomodoro/stand_closed.webp', 'pomodoro/stand_happy.webp',
   'sitio/', 'sitio/index.html'
@@ -25,7 +24,7 @@ self.addEventListener('activate', e => {
 });
 
 // Red primero (así recibes actualizaciones); caché si no hay conexión.
-// Las fotos de la tienda se guardan a medida que las ves.
+// Lo que no está en la lista (como las fotos del sitio) se guarda a medida que lo ves.
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;

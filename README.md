@@ -4,7 +4,6 @@ Una sola app móvil (PWA) con todo Patito Lector. Al abrirla aparece **Patito an
 opciones:
 
 - **Lecturas** (`lecturas/`): tus reseñas, TBR y reto lector del año.
-- **Tienda** (`tienda/`): catálogo de citas a ciegas con un libro, ebooks, cajitas y accesorios.
 - **Pomodoro** (`pomodoro/`): temporizador de lectura con Patito. Cada pomodoro de 25 minutos gana una manzana para alimentarlo; guarda los minutos leídos por día, semana y libro.
 - **Sitio web** (`sitio/`): sitio de Patito Lector con los libros sorpresa por categoría, e-books, accesorios, juego y preguntas frecuentes. Las fotos van en `sitio/fotos.js`.
 
@@ -46,7 +45,6 @@ python3 -m http.server 8000
   las junta para que Patito quede recortado sobre el fondo. `inicio/patito.webp` es la imagen fija que se ve
   mientras carga (y si el teléfono tiene activado *reducir movimiento*).
 - `lecturas/index.html`: app de lecturas.
-- `tienda/index.html`, `tienda/fotos/`, `tienda/img/`: tienda con las fotos de los productos.
 - `pomodoro/index.html` y sus imágenes `.webp`: sección Pomodoro.
 - `sitio/index.html`, `sitio/fotos.js`: sitio web (no se guarda por adelantado en caché por su tamaño; se guarda al visitarlo).
 - `manifest.json`: nombre, colores e iconos para instalarla.

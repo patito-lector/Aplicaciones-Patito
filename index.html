@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Patito Lector">
 <title>Patito Lector</title>
-<meta name="claude:search" content="Portada de una app móvil de lectura con un patito amarillo de lentes animado que saluda, sobre fondo crema con destellos rosados y celestes. Cuatro botones llevan a las secciones Lecturas (reseñas y reto lector), Tienda (libros sorpresa y accesorios), Pomodoro (temporizador para leer) y Sitio web (libros sorpresa por categoría). Parecida a un menú de inicio o lanzador de apps.">
+<meta name="claude:search" content="Portada de una app móvil de lectura con un patito amarillo de lentes animado que saluda, sobre fondo crema con destellos rosados y celestes. Tres botones llevan a las secciones Lecturas (reseñas y reto lector), Pomodoro (temporizador para leer) y Sitio web (libros sorpresa por categoría). Parecida a un menú de inicio o lanzador de apps.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -55,7 +55,7 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 
   /* Patito usa el alto que sobra para que las 3 opciones siempre se vean sin bajar */
-  .stage { position: relative; height: clamp(150px, calc(100vh - 520px), 400px); height: clamp(150px, calc(100dvh - 520px), 400px);
+  .stage { position: relative; height: clamp(150px, calc(100vh - 440px), 400px); height: clamp(150px, calc(100dvh - 440px), 400px);
     max-width: 78vw; aspect-ratio: 360 / 522;
     animation: hop .9s cubic-bezier(.2,.9,.3,1.25) both; }
   .stage img, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -84,9 +84,8 @@
     transition: transform .15s, border-color .2s, box-shadow .2s;
   }
   .opt:nth-child(1) { animation-delay: .8s; }
-  .opt:nth-child(2) { --c: var(--sky-deep); --soft: var(--sky-soft); animation-delay: .92s; }
-  .opt:nth-child(3) { --c: var(--duck-deep); --soft: var(--duck-soft); animation-delay: 1.04s; }
-  .opt:nth-child(4) { animation-delay: 1.16s; }
+  .opt:nth-child(2) { --c: var(--duck-deep); --soft: var(--duck-soft); animation-delay: .92s; }
+  .opt:nth-child(3) { --c: var(--sky-deep); --soft: var(--sky-soft); animation-delay: 1.04s; }
   .opt:hover { border-color: var(--c); }
   .opt:active, .opt.go { transform: scale(.97); }
   .opt:focus-visible { outline: 3px solid var(--c); outline-offset: 3px; }
@@ -104,7 +103,7 @@
     .ico { width: 44px; height: 44px; border-radius: 14px; }
     .txt b { font-size: 20px; }
     .txt small { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .stage { height: clamp(110px, calc(100dvh - 470px), 400px); }
+    .stage { height: clamp(110px, calc(100dvh - 400px), 400px); }
   }
 
   footer { position: relative; z-index: 1; margin-top: 12px; font-size: 13px; color: var(--muted); opacity: 0;
@@ -133,8 +132,8 @@
 
 <main>
   <div class="stage" id="stage">
-    <img src="inicio/patito.webp" alt="Patito Lector, un patito amarillo con lentes, saludando con las alas" width="360" height="522">
-    <canvas id="duck" width="360" height="522" aria-hidden="true"></canvas>
+    <img src="inicio/patito.webp" alt="Patito Lector, un patito amarillo con lentes, saludando con las alas" width="720" height="1044">
+    <canvas id="duck" width="720" height="1044" aria-hidden="true"></canvas>
   </div>
 
   <h1>Patito Lector<span>✦</span></h1>
@@ -144,11 +143,6 @@
     <a class="opt" href="lecturas/index.html">
       <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.3 5 7.8 4.4 4 4.5v13c3.8-.1 6.3.5 8 2 1.7-1.5 4.2-2.1 8-2v-13c-3.8-.1-6.3.5-8 2Z"/><path d="M12 6.5v13"/></svg></span>
       <span class="txt"><b>Lecturas</b><small>Tus reseñas, TBR y reto del año</small></span>
-      <span class="arrow" aria-hidden="true">›</span>
-    </a>
-    <a class="opt" href="tienda/index.html">
-      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg></span>
-      <span class="txt"><b>Tienda</b><small>Citas a ciegas con un libro y más</small></span>
       <span class="arrow" aria-hidden="true">›</span>
     </a>
     <a class="opt" href="pomodoro/index.html">
@@ -173,7 +167,7 @@
   const stage = document.getElementById('stage');
   const canvas = document.getElementById('duck');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const W = 360, H = 522;
+  const W = 720, H = 1044;
 
   if (!reduce) {
     const video = document.createElement('video');

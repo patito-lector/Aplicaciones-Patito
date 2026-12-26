@@ -1,7 +1,7 @@
 {
   "name": "Patito Lector",
   "short_name": "Patito Lector",
-  "description": "Tus lecturas, la tienda de Patito Lector y un pomodoro para leer, en una sola app.",
+  "description": "Tus lecturas, un pomodoro para leer y el sitio de libros sorpresa de Patito Lector, en una sola app.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

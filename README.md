@@ -52,3 +52,8 @@ python3 -m http.server 8000
 - `sw.js`: caché para usarla sin conexión (cubre todas las secciones).
 - `icons/`: logo de Patito Lector.
 - `fonts/`: tipografías Croissant One y Josefin Sans (SIL Open Font License).
+
+## Publicar en GitHub Pages
+
+En GitHub: Settings → Pages → Build and deployment → Source: *Deploy from a branch* → rama `claude/upbeat-mendel-0978e7`, carpeta `/ (root)` → Save.
+La app queda en https://patito-lector.github.io/aplicaciones-patito/ y se puede instalar en el teléfono desde el navegador («Agregar a pantalla de inicio»).

@@ -223,12 +223,20 @@
 
 <dialog id="ficha" aria-labelledby="ficha-nombre"><div id="ficha-cuerpo"></div></dialog>
 
+<dialog id="combina" aria-labelledby="com-titulo"><button class="cerrar" type="button" data-salir aria-label="Cerrar">×</button>
+  <div class="com-cabeza"><img src="img/patito.webp" width="493" height="760" alt=""><div><h2 id="com-titulo" tabindex="-1">¡Buena elección!</h2><p id="com-frase"></p></div></div>
+  <div class="com-mesa" id="com-mesa" aria-hidden="true"></div>
+  <div class="junto"><p id="com-dice"></p><h3>Combina muy bien con</h3><div id="com-lista"></div></div>
+  <div class="com-pie"><button type="button" class="boton comprar" id="com-todo"></button><button type="button" class="boton" id="com-ver">Ver mi carrito</button><button type="button" class="enlace" data-salir>Seguir mirando</button></div>
+</dialog>
+
 <dialog id="carrito" aria-labelledby="car-titulo"><button class="cerrar" type="button" data-salir aria-label="Cerrar">×</button>
   <h2 id="car-titulo" tabindex="-1">Mi carrito</h2>
   <p id="car-nota" role="status"></p>
   <div id="car-vacio"><img src="img/patito.webp" width="493" height="760" alt=""><p>Todavía no hay nada por aquí. Patito te ayuda a encontrar tu primera cita.</p><button type="button" class="boton" data-salir>Seguir mirando</button></div>
   <ul id="car-lista"></ul>
   <div id="car-pie">
+    <p id="car-gratis">Llevas una Cajita Sorpresa: al pagar, elige «Envío gratuito».</p>
     <div class="car-fin"><p class="car-total"><span>Subtotal</span><b id="car-total"></b></p>
     <a class="boton comprar" id="car-ir" target="_blank" rel="noopener">Finalizar en la tienda</a></div>
     <p>Se abre patitolector.cl con estos productos listos para pagar. Ahí eliges el envío. Si ya tenías otro carrito en la tienda, este lo reemplaza.</p>
@@ -248,6 +256,7 @@
 <script src="match.js"></script>
 <script src="stand.js"></script>
 <script src="test.js"></script>
+<script src="combina.js"></script>
 <script src="carrito.js"></script>
 </body>
 </html>

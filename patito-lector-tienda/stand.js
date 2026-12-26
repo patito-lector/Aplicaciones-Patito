@@ -3,17 +3,17 @@
 'use strict';
 var P=window.PATITO,$=function(id){return document.getElementById(id)};
 var CAT=[
-['fundas','Fundas para Libros',/^Funda (para )?Libro /],['vasos','Vasos Literarios',/^Vaso Literario /],['totes','Tote Bags',/^Tote Bag /],
+['fundas','Fundas para Libros',/^Funda (para )?Libro (de )?/],['vasos','Vasos Literarios',/^Vaso Literario /],['totes','Tote Bags',/^Tote Bag /],
 ['patitos','Patitos'],['tazas','Tazas y Térmicos'],['kindle','Fundas para Kindle',/^Funda (Premium )?para Kindle (Premium )?/],
 ['cojines','Cojines y Mantas'],['marcapaginas','Marcapáginas',/^Marcapáginas (?!Exc)/],['detalles','Detalles Lectores'],['cajitas','Cajitas Literarias',/^Cajita Literaria /]];
 /* tamaño de cada recorte sobre la grada, para que guarden proporción */
 var ESCALA={z_anillos:.5,m_2148:.86,d_4060:.72,f_4054:.86,d_3947:.86,d_4072:.6,m_4057:.8,m_2028:.9,m_snitch:.8,h_2296:.8,z_taza:.72,t_crema:.8,t_rosa:.8,t_roja:.8,t_flor:.8,z_positivo:.82,z_positivo2:.82};
 var mesa=$('stand-gradas'),tabs=$('stand-tabs'),cual=0,x0=null,y0=0;
 function img(f){return (window.IMG||{})[f]||f}
-function de(c){return P.libros().filter(function(l){return c==='cajitas'?l.t==='c':l.t==='a'&&l.g===c})}
+function de(c){return P.libros().filter(function(l){return c==='cajitas'?l.t==='c':l.t==='a'&&(l.g===c||l.g2===c)})}
 function recortes(l){return l.t==='c'?['j_'+l.i]:l.k}
 function producto(l,re){
-  var ks=recortes(l),n=re?l.n.replace(re,''):l.n;
+  var ks=recortes(l),n=re?l.n.replace(re,'').replace(/^Funda para Libro de /,''):l.n;
   return '<li class="st-prod'+(l.s?'':' agotado')+(ks.length>2?' varios':'')+'" style="--n:'+Math.max(1,ks.length*.72).toFixed(2)+'"><button type="button" data-ver="'+l.i+'" aria-label="'+P.esc(l.n)+', '+P.pesos(l.p)+(l.s?'':', agotado')+'"><span class="st-fotos">'
     +ks.map(function(k){return '<img src="'+img('img/acc/'+k+'.webp')+'" alt="" draggable="false" style="--e:'+(ESCALA[k]||1)+'">'}).join('')
     +'</span><span class="st-letrero"><b>'+P.esc(n)+'</b><span>'+(l.s?(l.d?'Desde ':'')+P.pesos(l.p):'Agotado')+'</span></span></button></li>';

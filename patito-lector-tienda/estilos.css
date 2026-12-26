@@ -609,3 +609,17 @@ body[data-vista=jugar] .jugar{background:none;min-height:min(640px,calc(100svh -
 @media(max-width:900px){.felices ul{grid-template-columns:minmax(0,560px);justify-content:center}.felices li:nth-child(n){--f:var(--rosa-claro)}.felices li:nth-child(even){--f:var(--celeste-claro)}}
 @media(max-width:560px){.felices ul{gap:20px}.felices li{grid-template-columns:112px 1fr;gap:18px}.felices img{border-radius:18px}.felices figure{padding:16px 16px 12px;border-radius:18px}.felices blockquote,.felices figure p{font-size:18px;line-height:1.32}}
 .felices li:first-child img{object-position:50% 0}
+
+/* Inicio con más respiro: aire entre secciones y franjas suaves */
+body[data-vista=inicio]{--aire:clamp(92px,12.5vw,184px)}
+body[data-vista=inicio] .hero{padding-top:clamp(40px,4.4vw,64px);padding-bottom:calc(var(--aire)*.6)}
+body[data-vista=inicio] .puertas,body[data-vista=inicio] .jugar,body[data-vista=inicio] .cita,body[data-vista=inicio] .felices,body[data-vista=inicio] .preguntas{padding-top:var(--aire);padding-bottom:var(--aire)}
+body[data-vista=inicio] .puertas ul{margin-top:clamp(36px,4.6vw,68px)}
+body[data-vista=inicio] .felices ul{row-gap:clamp(34px,4.4vw,64px);margin-top:clamp(44px,5.4vw,76px);margin-bottom:clamp(44px,5vw,72px)}
+@media(min-width:861px){body[data-vista=inicio] .cita{padding-top:calc(var(--aire)*.7);padding-bottom:0}}
+body[data-vista=inicio] .jugar{background:#f8e3ed}
+body[data-vista=inicio] .felices{background:#e9f5f9}
+body[data-vista=inicio] .cita{padding-bottom:var(--aire)}
+body[data-vista=inicio] .jugar li,body[data-vista=inicio] .jugar li:nth-child(2){background:#fcfbf7}
+body[data-vista=inicio] .jugar i{background:#e1f2f8}
+body[data-vista=inicio] .felices li{--f:#fcfbf7}

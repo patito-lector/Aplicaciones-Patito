@@ -22,6 +22,19 @@ function patito_citas_es_portada() {
 	return true;
 }
 
+/* La misma medición de Google Ads que ya usa la tienda (Google for WooCommerce) */
+function patito_citas_medicion() {
+	return <<<'HTML'
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH'],wait_for_update:500});
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18599907274"></script>
+<script>gtag('js',new Date());gtag('set','developer_id.dOGY3NW',true);gtag('config','AW-18599907274',{groups:'GLA',send_page_view:false});gtag('event','page_view',{send_to:'GLA','developer_id.dOGY3NW':true});</script>
+</head>
+HTML;
+}
+
 add_action('wp_loaded', function () {
 	if (is_admin() || wp_doing_ajax() || wp_doing_cron() || (defined('WP_CLI') && WP_CLI)) return;
 	$metodo = isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET';
@@ -32,6 +45,7 @@ add_action('wp_loaded', function () {
 	if ($html === false) return; /* si faltara el archivo, WordPress sigue como siempre */
 	$url = home_url(get_option('patito_citas_portada') ? '/' : '/citas/');
 	$html = str_replace(array('%%SITIO%%', '%%URL%%'), array(esc_url(plugins_url('sitio', __FILE__)), esc_url($url)), $html);
+	$html = str_replace('</head>', patito_citas_medicion(), $html);
 	status_header(200);
 	header('Content-Type: text/html; charset=utf-8');
 	header('Cache-Control: no-cache');

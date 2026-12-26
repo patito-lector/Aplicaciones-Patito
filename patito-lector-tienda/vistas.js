@@ -47,6 +47,11 @@ document.addEventListener('click',function(e){
 });
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 addEventListener('popstate',function(){document.querySelectorAll('dialog[open]').forEach(function(d){d.close()});leer(true)});
+/* patitos felices: seis mensajes a la vista y el resto de a ocho */
+$('fel-mas').addEventListener('click',function(){
+  var r=document.querySelectorAll('#fel-lista [hidden]'),n=[].slice.call(r,0,8);
+  n.forEach(function(l){l.hidden=false});this.hidden=r.length<=8;n[0].tabIndex=-1;n[0].focus({preventScroll:true});
+});
 window.VISTAS={ver:ver,anotar:anotar};
 leer();
 /* al cargar, el navegador salta solo al ancla: se vuelve al comienzo de la vista */

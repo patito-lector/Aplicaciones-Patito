@@ -594,3 +594,18 @@ body[data-vista=jugar] .jugar{background:none;min-height:min(640px,calc(100svh -
   .mazo{height:clamp(484px,calc(100svh - 356px),590px);min-height:0}
 }
 @media(max-width:640px){.cl-datos{margin-top:26px}.cl-datos>div{min-height:80px}.regalos{gap:44px!important}}
+
+/* ---- patitos felices ---- */
+.felices{padding:clamp(48px,7vw,100px) var(--lado);text-align:center}
+.felices>p{color:var(--subtitulo);font-weight:600;margin-top:8px}
+.felices ul{list-style:none;padding:0;max-width:1180px;margin:clamp(28px,4vw,52px) auto;display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,3vw,40px) clamp(24px,4vw,56px);text-align:left}
+.felices li{--f:var(--rosa-claro);display:grid;grid-template-columns:clamp(150px,16vw,206px) 1fr;gap:24px;align-items:center;outline:0}
+.felices li:nth-child(4n+2),.felices li:nth-child(4n+3){--f:var(--celeste-claro)}
+.felices img{width:100%;aspect-ratio:5/6;height:auto;object-fit:cover;border-radius:22px}
+.felices figure{position:relative;background:var(--f);border-radius:22px;padding:22px 24px 18px}
+.felices figure::before{content:"";position:absolute;left:-13px;top:50%;margin-top:-12px;border:solid transparent;border-width:12px 14px 12px 0;border-right-color:var(--f)}
+.felices blockquote,.felices figure p{font-size:clamp(19px,1.6vw,21px);line-height:1.38;text-wrap:pretty}
+.felices figcaption{margin-top:10px;font-weight:700;font-size:16px;color:var(--subtitulo)}
+@media(max-width:900px){.felices ul{grid-template-columns:minmax(0,560px);justify-content:center}.felices li:nth-child(n){--f:var(--rosa-claro)}.felices li:nth-child(even){--f:var(--celeste-claro)}}
+@media(max-width:560px){.felices ul{gap:20px}.felices li{grid-template-columns:112px 1fr;gap:18px}.felices img{border-radius:18px}.felices figure{padding:16px 16px 12px;border-radius:18px}.felices blockquote,.felices figure p{font-size:18px;line-height:1.32}}
+.felices li:first-child img{object-position:50% 0}

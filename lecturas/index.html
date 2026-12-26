@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Patito Lector">
 <title>Patito Lector · Lecturas</title>
-<meta name="claude:search" content="App móvil para registrar libros leídos con estrellas y reseñas, una pila TBR, un librero de madera con los lomos del año y estadísticas del reto lector anual. Estilo crema y rosado con un patito amarillo de lentes. Parecida a Goodreads o StoryGraph.">
+<meta name="claude:search" content="App móvil para registrar libros leídos con estrellas y reseñas, un buscador que completa título, autor y portada al agregar un libro, una pila TBR, un librero de madera con los lomos del año y estadísticas del reto lector anual. Estilo crema y rosado con un patito amarillo de lentes. Parecida a Goodreads o StoryGraph.">
 <link rel="manifest" href="../manifest.json">
 <link rel="icon" href="../icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
@@ -201,6 +201,30 @@
   .spine::before { top: 6px; } .spine::after { bottom: 6px; }
   .spine.band::before { height: 5px; top: 10px; background: rgba(255,255,255,.3); }
   .spine.fav::after { height: 7px; bottom: 9px; background: var(--duck); left: 0; right: 0; }
+  .finder { background: var(--pink-soft, rgba(232,140,170,.12)); border-radius: 16px; padding: 4px 12px 12px; margin: 6px 0 4px; }
+  .find-row { display: flex; gap: 8px; }
+  .find-row .in { flex: 1; min-width: 0; }
+  .find-row .btn { flex: none; min-width: 48px; padding: 0 12px; }
+  .found { display: grid; gap: 6px; margin-top: 8px; max-height: 300px; overflow-y: auto; }
+  .found-msg { font-size: 13px; opacity: .75; padding: 4px 2px; }
+  .hit { display: flex; gap: 10px; align-items: center; text-align: left; border: 0; border-radius: 12px; padding: 6px; background: var(--paper); color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+  .hit:hover, .hit:focus-visible { outline: 2px solid var(--pink, #d77a9c); }
+  .hit-c { position: relative; flex: none; width: 38px; height: 56px; border-radius: 4px; overflow: hidden; background: #e9cfd9; display: grid; place-items: center; }
+  .hit-c i { font-style: normal; font-weight: 700; opacity: .5; }
+  .hit-c img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hit-t { display: grid; min-width: 0; }
+  .hit-t b { font-size: 15px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .hit-t small { font-size: 13px; opacity: .7; }
+  .cover-pick { display: flex; gap: 12px; align-items: flex-start; }
+  .cover-prev { flex: none; width: 72px; height: 106px; border-radius: 6px; overflow: hidden; background: #f0dde5; display: grid; place-items: center; font-size: 28px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .cover-prev img { width: 100%; height: 100%; object-fit: cover; }
+  .cover-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; flex: 1; }
+  .file-btn { position: relative; overflow: hidden; cursor: pointer; }
+  .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .cover-btns .btn { flex: none; padding: 10px 16px 9px; font-size: 15px; }
+  .find-row .btn { padding: 0 12px; }
+  .cover-url { width: 100%; font-size: 14px; }
+  .cover-url summary { cursor: pointer; opacity: .75; padding: 4px 0; }
   .spine.light { color: #3a2a30; }
   .spine.light .t { text-shadow: 0 1px 0 rgba(255,255,255,.35); }
   .spine.light::before, .spine.light::after { background: rgba(0,0,0,.18); }
@@ -758,6 +782,15 @@
         <button data-s="paused" class="${s==='paused'?'on':''}">En pausa</button>
         <button data-s="dnf" class="${s==='dnf'?'on':''}">Abandonado</button>
       </div>
+      ${e.id ? '' : `
+      <div class="finder">
+        <label class="f" for="fFind">Buscar libro</label>
+        <div class="find-row">
+          <input class="in" id="fFind" type="search" placeholder="Título, autor o ISBN" autocomplete="off" enterkeyhint="search">
+          <button class="btn primary" data-act="find" aria-label="Buscar">🔎</button>
+        </div>
+        <div id="fFound" class="found" aria-live="polite"></div>
+      </div>`}
       <label class="f" for="fTitle">Título *</label>
       <input class="in" id="fTitle" value="${esc(e.title)}" placeholder="Ej. Cien años de soledad" autocomplete="off">
       <label class="f" for="fAuthor">Autor/a</label>
@@ -790,14 +823,126 @@
         <label class="f" for="fReview">Notas</label>
         <textarea class="in" id="fReview" style="min-height:70px" placeholder="¿Quién te lo recomendó? ¿Por qué quieres leerlo?">${esc(e.review)}</textarea>
       ` : ''}
-      <label class="f" for="fCover">Portada (URL de imagen, opcional)</label>
-      <input class="in" id="fCover" type="url" value="${esc(e.cover)}" placeholder="https://…">
+      <label class="f">Portada</label>
+      <div class="cover-pick">
+        <div class="cover-prev" id="fCoverPrev">${coverThumb(e)}</div>
+        <div class="cover-btns">
+          <label class="btn ghost file-btn">📷 Subir foto<input type="file" id="fCoverFile" accept="image/*"></label>
+          ${e.cover ? '<button class="btn ghost" data-act="nocover">Quitar</button>' : ''}
+          <details class="cover-url"><summary>Pegar URL</summary>
+            <input class="in" id="fCover" type="url" value="${esc(/^data:/.test(e.cover) ? '' : e.cover)}" placeholder="https://…">
+          </details>
+        </div>
+      </div>
       <div class="actions">
         ${e.id ? '<button class="btn danger" data-act="delete" aria-label="Eliminar">🗑</button>' : ''}
         <button class="btn ghost" data-act="cancel">Cancelar</button>
         <button class="btn primary" data-act="save">Guardar</button>
       </div>`;
     if (s === 'read' || s === 'dnf') drawRate();
+  }
+
+  function coverThumb(e) {
+    return e.cover ? `<img src="${esc(e.cover)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'📕'}))">` : '<span>📕</span>';
+  }
+
+  // ---------- Buscar libro (como Bookmory) ----------
+  const cleanImg = u => u ? u.replace(/^http:/, 'https:').replace('&edge=curl', '') : '';
+  async function getJSON(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  }
+  const CAT_ES = { 'fiction': '', 'juvenile fiction': 'juvenil', 'young adult fiction': 'juvenil', 'fantasy': 'fantasía', 'romance': 'romance', 'thrillers': 'thriller', 'mystery': 'misterio', 'horror': 'terror', 'science fiction': 'ciencia ficción', 'poetry': 'poesía', 'biography & autobiography': 'biografía', 'history': 'historia', 'self-help': 'autoayuda', 'psychology': 'psicología', 'comics & graphic novels': 'cómic', 'literary collections': 'clásicos', 'philosophy': 'filosofía' };
+  const catTags = cats => [...new Set((cats || []).flatMap(c => c.toLowerCase().split(' / ')).map(c => c in CAT_ES ? CAT_ES[c] : c).filter(Boolean))].slice(0, 3);
+  async function fromGoogle(q) {
+    const isbn = q.replace(/[-\s]/g, '');
+    const query = /^\d{10}(\d{3})?$/.test(isbn) ? 'isbn:' + isbn : q;
+    const d = await getJSON('https://www.googleapis.com/books/v1/volumes?maxResults=12&printType=books&q=' + encodeURIComponent(query));
+    return (d.items || []).map(it => {
+      const v = it.volumeInfo || {};
+      return {
+        title: [v.title, v.subtitle].filter(Boolean).join(': '), author: (v.authors || []).join(', '),
+        pages: v.pageCount || '', year: (v.publishedDate || '').slice(0, 4), lang: v.language || '',
+        tags: catTags(v.categories),
+        cover: v.imageLinks ? cleanImg(v.imageLinks.thumbnail || v.imageLinks.smallThumbnail) : ''
+      };
+    }).filter(x => x.title);
+  }
+  async function fromOpenLibrary(q) {
+    const d = await getJSON('https://openlibrary.org/search.json?limit=12&fields=title,author_name,number_of_pages_median,cover_i,first_publish_year,language&q=' + encodeURIComponent(q));
+    return (d.docs || []).map(x => ({
+      title: x.title, author: (x.author_name || []).slice(0, 2).join(', '), pages: x.number_of_pages_median || '',
+      year: x.first_publish_year || '', lang: (x.language || []).includes('spa') ? 'es' : '', tags: [],
+      cover: x.cover_i ? `https://covers.openlibrary.org/b/id/${x.cover_i}-L.jpg` : ''
+    }));
+  }
+  let samplePromise = null;
+  async function fromClaude(q) {
+    if (!samplePromise) samplePromise = window.claude?.use ? window.claude.use('sample') : Promise.resolve(null);
+    const sample = await samplePromise;
+    if (!sample) return null;
+    const res = await sample.json(`Eres un catálogo de libros. La lectora busca: "${q}".
+Devuelve hasta 6 libros reales que coincidan (prioriza ediciones en español si existen), como JSON:
+{"books":[{"title":"título en español si hay edición en español","author":"autor/a","pages":número o null,"year":"año de publicación","tags":["1 a 3 géneros en minúscula y en español"]}]}
+Si no conoces ninguno con seguridad, devuelve {"books":[]}. No inventes libros.`);
+    return ((res && res.books) || []).map(b => ({ ...b, pages: b.pages || '', year: b.year || '', tags: b.tags || [], cover: '' })).filter(b => b.title);
+  }
+  let findSeq = 0;
+  async function findBooks() {
+    const inp = $('#fFind'), out = $('#fFound');
+    if (!inp || !out) return;
+    const q = inp.value.trim();
+    if (q.length < 2) { out.innerHTML = ''; return; }
+    const seq = ++findSeq;
+    out.innerHTML = '<div class="found-msg">Buscando…</div>';
+    let list = null, blocked = 0;
+    for (const src of [fromGoogle, fromOpenLibrary]) {
+      try { const r = await src(q); if (r.length) { list = r; break; } }
+      catch (err) { if (!/^http /.test(err.message)) blocked++; }
+    }
+    if (!list) {
+      try { list = await fromClaude(q); } catch (err) { list = null; }
+    }
+    if (seq !== findSeq) return;
+    if (!list || !list.length) {
+      out.innerHTML = `<div class="found-msg">${blocked === 2 ? 'Aquí no puedo buscar en internet. Escribe los datos a mano.' : 'No encontré ese libro. Prueba con el autor o escríbelo a mano.'}</div>`;
+      return;
+    }
+    list.sort((a, b) => (b.lang === 'es') - (a.lang === 'es'));
+    found = list;
+    out.innerHTML = list.map((b, i) => `
+      <button class="hit" data-hit="${i}">
+        <span class="hit-c">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i>${esc((b.title || '?').slice(0, 1))}</i></span>
+        <span class="hit-t"><b>${esc(b.title)}</b><small>${esc([b.author, b.year, b.pages ? b.pages + ' pág.' : ''].filter(Boolean).join(' · '))}</small></span>
+      </button>`).join('') + (list[0].cover ? '' : '<div class="found-msg">Datos sugeridos por Claude. Sube una foto para la portada.</div>');
+  }
+  let found = [];
+  // Guarda la portada dentro de la app (así se ve sin internet y da color al lomo)
+  async function toDataURL(src, maxW = 300) {
+    let blob;
+    if (src instanceof Blob) blob = src;
+    else { const r = await fetch(src); if (!r.ok) throw new Error('img'); blob = await r.blob(); }
+    const bmp = await createImageBitmap(blob);
+    const w = Math.min(maxW, bmp.width), h = Math.round(bmp.height * w / bmp.width);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    const url = c.toDataURL('image/webp', 0.82);
+    return url.startsWith('data:image/webp') ? url : c.toDataURL('image/jpeg', 0.82);
+  }
+  async function pickHit(i) {
+    const b = found[i]; if (!b) return;
+    collectForm();
+    const e = editing;
+    e.title = b.title; e.author = b.author || e.author; e.pages = b.pages || e.pages;
+    if (b.tags && b.tags.length) e.tags = [...new Set([...(e.tags || []), ...b.tags])];
+    e.cover = b.cover || e.cover;
+    drawForm();
+    toast('Datos completados ✨');
+    if (b.cover) {
+      try { const d = await toDataURL(b.cover); if (editing === e) { e.cover = d; const p = $('#fCoverPrev'); if (p) p.innerHTML = coverThumb(e); const u = $('#fCover'); if (u) u.value = ''; } }
+      catch (err) { /* queda el enlace de la portada */ }
+    }
   }
 
   function drawRate() {
@@ -816,7 +961,7 @@
     if ($('#fAuthor')) e.author = v('#fAuthor');
     if ($('#fPages')) e.pages = v('#fPages') ? Math.max(0, parseInt(v('#fPages'), 10) || 0) : '';
     if ($('#fTags')) e.tags = v('#fTags').split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
-    if ($('#fCover')) e.cover = v('#fCover');
+    if ($('#fCover') && v('#fCover')) e.cover = v('#fCover');
     if ($('#fReview')) e.review = $('#fReview').value.trim();
     if ($('#fStarted')) e.started = v('#fStarted');
     if ($('#fFinished')) e.finished = v('#fFinished');
@@ -846,7 +991,29 @@
   }
 
   // ---------- Eventos ----------
+  let findTimer = 0;
+  $('#sheet').addEventListener('input', ev => {
+    if (ev.target.id === 'fFind') { clearTimeout(findTimer); findTimer = setTimeout(findBooks, 600); }
+  });
+  $('#sheet').addEventListener('keydown', ev => {
+    if (ev.target.id === 'fFind' && ev.key === 'Enter') { ev.preventDefault(); clearTimeout(findTimer); findBooks(); }
+  });
+  $('#sheet').addEventListener('change', async ev => {
+    if (ev.target.id !== 'fCoverFile' || !ev.target.files[0]) return;
+    try {
+      const d = await toDataURL(ev.target.files[0]);
+      collectForm(); editing.cover = d; drawForm(); toast('Portada lista 📷');
+    } catch (err) { toast('No pude leer esa imagen'); }
+  });
   $('#sheet').addEventListener('click', ev => {
+    const hit = ev.target.closest('[data-hit]');
+    if (hit) { pickHit(+hit.dataset.hit); return; }
+    const act0 = ev.target.closest('[data-act="find"], [data-act="nocover"]');
+    if (act0) {
+      if (act0.dataset.act === 'find') { clearTimeout(findTimer); findBooks(); }
+      else { collectForm(); editing.cover = ''; drawForm(); }
+      return;
+    }
     const seg = ev.target.closest('#fStatus button');
     if (seg) {
       collectForm();

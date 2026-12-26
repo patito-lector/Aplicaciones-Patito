@@ -395,6 +395,7 @@
       if (t.includes('En pausa') && b.status === 'reading') { b.status = 'paused'; b.tags = t.filter(x => x !== 'En pausa'); changed = true; }
       if (t.includes('Abandonado') && b.status === 'read') { b.status = 'dnf'; b.tags = (b.tags || t).filter(x => x !== 'Abandonado'); changed = true; }
       const src = bm.get(b.id);
+      if (/^data:/.test(b.spineOf || '')) { b.spineOf = coverKey(b.spineOf); changed = true; }
       if (src && src.spine && b.cover === src.cover && b.spineOf !== src.cover) { b.spine = src.spine; b.spineOf = src.cover; changed = true; }
       if (src && b.source === 'bookmory' && (!b.cover || /^https:\/\/(books\.google|covers\.openlibrary)/.test(b.cover)) && b.cover !== (src.cover || '')) { b.cover = src.cover || ''; changed = true; }
     });
@@ -563,7 +564,7 @@
     const pages = +b.pages || 0;
     const w = pages ? Math.max(24, Math.min(56, Math.round(18 + pages / 16))) : 28 + (h % 10);
     const height = 92 + (h % 34);
-    const color = (b.cover && b.spine && b.spineOf === b.cover) ? b.spine : SPINE_COLORS[h % SPINE_COLORS.length];
+    const color = spineOk(b) ? b.spine : SPINE_COLORS[h % SPINE_COLORS.length];
     const fav = b.rating >= 4.5;
     const cls = ['spine', h % 3 === 0 ? 'band' : '', fav ? 'fav' : '', (i > 0 && h % 11 === 0) ? 'lean' : '', isLight(color) ? 'light' : ''].join(' ');
     const label = `${b.title}${b.author ? ' · ' + b.author : ''}${b.rating ? ' · ' + fmtRating(b.rating) + '★' : ''}`;
@@ -571,6 +572,9 @@
       style="width:${w}px;height:${height}px;background:${color};animation-delay:${Math.min(i * 25, 600)}ms">
       <span class="t">${esc(b.title)}</span>${b.rating === 5 ? '<span class="star">★</span>' : ''}</button></div>`;
   }
+  // Clave corta de una portada, para no guardar la imagen dos veces
+  function coverKey(c) { return /^data:/.test(c || '') ? 'k' + c.length + ':' + c.slice(-32) : (c || ''); }
+  function spineOk(b) { return !!(b.cover && b.spine && (b.spineOf === b.cover || b.spineOf === coverKey(b.cover))); }
   function isLight(hex) {
     const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, bl = n & 255;
     return (0.299 * r + 0.587 * g + 0.114 * bl) / 255 > 0.62;
@@ -578,8 +582,8 @@
   // Color dominante de una portada (para libros nuevos con portada propia)
   const spineTried = new Set();
   function learnSpines(list) {
-    list.filter(b => b.cover && !(b.spine && b.spineOf === b.cover) && !spineTried.has(b.id + b.cover)).forEach(b => {
-      spineTried.add(b.id + b.cover);
+    list.filter(b => b.cover && !spineOk(b) && !spineTried.has(b.id + coverKey(b.cover))).forEach(b => {
+      spineTried.add(b.id + coverKey(b.cover));
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
@@ -598,7 +602,7 @@
           const best = Object.values(bins).sort((a, b) => b.w - a.w)[0];
           const hex = '#' + [best.r, best.g, best.b].map(v => Math.round(v / best.n).toString(16).padStart(2, '0')).join('');
           const book = db.books.find(x => x.id === b.id);
-          if (book) { book.spine = hex; book.spineOf = book.cover; save(); if (tab === 'read' && readView === 'shelf') render(); }
+          if (book) { book.spine = hex; book.spineOf = coverKey(book.cover); save(); if (tab === 'read' && readView === 'shelf') render(); }
         } catch (e) { /* portada de otro sitio sin permiso: queda el color de siempre */ }
       };
       img.src = b.cover;
@@ -712,6 +716,15 @@
           <button class="btn primary" data-act="export">Exportar</button>
           <button class="btn ghost" data-act="import">Importar</button>
         </div>
+        <details class="fold paste">
+          <summary>Pasar datos con copiar y pegar</summary>
+          <p style="font-size:14px;margin:8px 0">Si Exportar no descarga nada, usa esto: copia tus datos aquí y pégalos en Ajustes de la otra app.</p>
+          <textarea class="in" id="pasteBox" style="min-height:90px;font-size:13px" placeholder="Pega aquí los datos copiados…"></textarea>
+          <div class="actions">
+            <button class="btn ghost" data-act="copydata">Copiar mis datos</button>
+            <button class="btn primary" data-act="pastedata">Importar lo pegado</button>
+          </div>
+        </details>
       </div>
       <div class="card"><h3>🗑️ Borrar todo</h3>
         <button class="btn danger" style="width:100%" data-act="wipe">Eliminar todos los libros</button>
@@ -1068,6 +1081,11 @@ Si no conoces ninguno con seguridad, devuelve {"books":[]}. No inventes libros.`
     }
     if (act === 'export') exportData();
     if (act === 'import') $('#importFile').click();
+    if (act === 'copydata') {
+      const txt = JSON.stringify(db); const box = $('#pasteBox'); box.value = txt; box.select();
+      navigator.clipboard?.writeText(txt).then(() => toast('Datos copiados 📋'), () => toast('Selecciona el texto y cópialo'));
+    }
+    if (act === 'pastedata') importText($('#pasteBox').value);
     if (act === 'wipe') {
       if (confirm('¿Seguro? Se borrarán TODOS tus libros y reseñas de este dispositivo.') && confirm('Última confirmación: esta acción no se puede deshacer.')) {
         db = { books: [], goals: {} }; save(); render(); toast('Datos borrados');
@@ -1099,17 +1117,21 @@ Si no conoces ninguno con seguridad, devuelve {"books":[]}. No inventes libros.`
   $('#importFile').addEventListener('change', async ev => {
     const f = ev.target.files[0]; ev.target.value = '';
     if (!f) return;
+    importText(await f.text());
+  });
+  function importText(text) {
     try {
-      const d = JSON.parse(await f.text());
+      const d = JSON.parse(text);
       if (!d || !Array.isArray(d.books)) throw new Error();
       const existing = new Set(db.books.map(b => b.id));
       const fresh = d.books.filter(b => b && b.id && b.title && !existing.has(b.id));
+      fresh.forEach(b => { if (/^data:/.test(b.spineOf || '')) b.spineOf = coverKey(b.spineOf); });
       db.books.push(...fresh);
       db.goals = Object.assign({}, d.goals || {}, db.goals);
       save(); render();
       toast(`${fresh.length} libro${fresh.length === 1 ? '' : 's'} importado${fresh.length === 1 ? '' : 's'}`);
     } catch (e) { toast('Archivo no válido'); }
-  });
+  }
 
   let tt;
   function toast(msg) {

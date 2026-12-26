@@ -57,3 +57,8 @@ python3 -m http.server 8000
 
 En GitHub: Settings → Pages → Build and deployment → Source: *Deploy from a branch* → rama `claude/upbeat-mendel-0978e7`, carpeta `/ (root)` → Save.
 La app queda en https://patito-lector.github.io/aplicaciones-patito/ y se puede instalar en el teléfono desde el navegador («Agregar a pantalla de inicio»).
+
+## Plugin para WordPress (patitolector.cl/app)
+
+`python3 tools/wordpress-plugin.py` arma `patito-lector-app.zip` **sin la biblioteca personal** (cada visitante empieza con su librero vacío) y aparte una copia `mi-biblioteca-patito.json` con los libros y portadas para importar en Ajustes → Importar.
+Se sube en wp-admin → Plugins → Añadir nuevo → Subir plugin, se activa y la app queda en patitolector.cl/app.

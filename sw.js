@@ -1,5 +1,5 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
-const CACHE = 'patito-lector-v9';
+const CACHE = 'patito-lector-v10';
 const ASSETS = [
   './', 'index.html', 'manifest.json',
   'inicio/patito.webp', 'inicio/patito.mp4',

@@ -253,6 +253,42 @@
   .seg { display: flex; background: var(--bg2); border-radius: 99px; padding: 4px; }
   .seg button { flex: 1; border: 0; background: none; padding: 10px 4px 8px; border-radius: 99px; font-size: 15px; color: var(--ink); cursor: pointer; font-family: inherit; }
   .seg button.on { background: var(--pink-deep); color: #fff; font-weight: 700; }
+  .seg.five { flex-wrap: wrap; border-radius: 22px; gap: 2px; }
+  .seg.five button { flex: 1 0 30%; font-size: 14px; }
+
+  /* Portadas */
+  .month-t { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 2px 8px; font-family: 'Croissant One', serif; font-size: 18px; color: var(--pink-deep); }
+  .month-t small { font-family: 'Josefin Sans', sans-serif; font-size: 14px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; }
+  @media (min-width: 560px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 820px) { .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .tile { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; color: inherit; font: inherit; min-width: 0; }
+  .tile .cover { width: 100%; height: auto; aspect-ratio: 2 / 3; font-size: 12px; border-radius: 6px 12px 12px 6px; box-shadow: inset 4px 0 0 rgba(0,0,0,.12), 0 6px 14px -6px rgba(60,30,40,.4); transition: transform .15s; }
+  .tile:active .cover { transform: scale(.97); }
+  .tile .stars { display: block; margin-top: 6px; font-size: 14px; letter-spacing: 0; }
+  .tile .tt { font-size: 14px; line-height: 1.2; margin-top: 2px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .tile .wrap { position: relative; }
+  .tile .heart { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.9); display: grid; place-items: center; font-size: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+
+  /* Ficha del libro */
+  .detail .top { display: flex; gap: 16px; align-items: flex-start; }
+  .detail .top .cover { width: 112px; height: 168px; font-size: 13px; }
+  .detail h2 { margin: 2px 0 4px; font-size: 22px; line-height: 1.15; }
+  .detail h2::after { content: none; }
+  .detail .au { color: var(--muted); margin: 0 0 8px; }
+  .detail .stars { font-size: 22px; }
+  .detail .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .detail .facts span { background: var(--bg2); border-radius: 99px; padding: 4px 10px 2px; font-size: 13px; color: var(--muted); }
+  .detail .rev { margin-top: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; font-size: 16.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .detail .rev h4 { margin: 0 0 6px; font-size: 14px; color: var(--pink-deep); text-transform: uppercase; letter-spacing: .5px; }
+  .badge-paused { background: var(--sky-soft); color: var(--sky-deep); border-radius: 99px; padding: 2px 9px 0; font-size: 13px; font-weight: 700; }
+  .badge-dnf { background: var(--bg2); color: var(--muted); border-radius: 99px; padding: 2px 9px 0; font-size: 13px; font-weight: 700; }
+  details.fold { margin-top: 18px; }
+  details.fold summary { cursor: pointer; list-style: none; font-family: 'Croissant One', serif; font-size: 17px; color: var(--pink-deep); padding: 6px 2px; }
+  details.fold summary::-webkit-details-marker { display: none; }
+  details.fold summary::after { content: ' ›'; display: inline-block; transition: transform .2s; }
+  details.fold[open] summary::after { transform: rotate(90deg); }
+  details.fold .list { margin-top: 8px; }
   .rate { display: flex; align-items: center; gap: 4px; user-select: none; }
   .rate .st { position: relative; font-size: 38px; line-height: 1; color: var(--line); cursor: pointer; width: 40px; text-align: center; }
   .rate .st .fill { position: absolute; left: 0; top: 0; overflow: hidden; color: var(--duck); white-space: nowrap; }
@@ -322,6 +358,19 @@
     save();
     localStorage.setItem(KEY + ':bookmory', '1');
   }
+  // Estados propios para "En pausa" y "Abandonado", y portadas oficiales de Bookmory
+  {
+    const bm = new Map(((window.BOOKMORY || {}).books || []).map(b => [b.id, b]));
+    let changed = false;
+    db.books.forEach(b => {
+      const t = b.tags || [];
+      if (t.includes('En pausa') && b.status === 'reading') { b.status = 'paused'; b.tags = t.filter(x => x !== 'En pausa'); changed = true; }
+      if (t.includes('Abandonado') && b.status === 'read') { b.status = 'dnf'; b.tags = (b.tags || t).filter(x => x !== 'Abandonado'); changed = true; }
+      const src = bm.get(b.id);
+      if (src && b.source === 'bookmory' && (!b.cover || /^https:\/\/(books\.google|covers\.openlibrary)/.test(b.cover)) && b.cover !== (src.cover || '')) { b.cover = src.cover || ''; changed = true; }
+    });
+    if (changed) save();
+  }
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(KEY));
@@ -339,7 +388,8 @@
   let query = '';
   let tbrFilter = 'all';
   let readSort = 'date';
-  let readView = localStorage.getItem(KEY + ':view') || 'shelf';
+  let readView = localStorage.getItem(KEY + ':view2') || 'covers';
+  let allYears = false;
 
   const $ = s => document.querySelector(s);
   const main = $('#main');
@@ -371,13 +421,15 @@
     return [b.title, b.author, ...(b.tags || [])].some(x => (x || '').toLowerCase().includes(q));
   }
   const readIn = y => db.books.filter(b => b.status === 'read' && b.finished && b.finished.startsWith(String(y)));
+  const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const STATUS_LABEL = { tbr: 'Por leer', reading: 'Leyendo', read: 'Leído', paused: 'En pausa', dnf: 'Abandonado' };
 
   // ---------- Vistas ----------
   function render() {
     document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
     $('#hTitle').textContent = { read: 'Leídos', tbr: 'Por leer', stats: 'Mi año', more: 'Ajustes' }[tab];
     $('#yearPick').style.visibility = (tab === 'read' || tab === 'stats') ? 'visible' : 'hidden';
-    $('#yearLbl').textContent = year;
+    $('#yearLbl').textContent = (allYears && tab === 'read') ? 'Todos' : year;
     $('#search').style.display = (tab === 'read' || tab === 'tbr') ? '' : 'none';
     $('#fab').style.display = tab === 'more' ? 'none' : '';
     ({ read: viewRead, tbr: viewTbr, stats: viewStats, more: viewMore })[tab]();
@@ -407,6 +459,8 @@
   function bookCard(b, opts = {}) {
     const meta = [];
     if (b.status === 'reading') meta.push('<span class="badge-reading">Leyendo</span>');
+    if (b.status === 'paused') meta.push('<span class="badge-paused">En pausa</span>');
+    if (b.status === 'dnf') meta.push('<span class="badge-dnf">Abandonado</span>');
     if (b.status === 'read' && b.rating) meta.push(starsHtml(b.rating));
     if (opts.showDate && b.finished) meta.push(`<span>${esc(fmtDate(b.finished))}</span>`);
     if (b.pages) meta.push(`<span>${b.pages} pág.</span>`);
@@ -423,27 +477,51 @@
 
   function empty(icon, text) { return `<div class="empty"><img src="../icons/icon-192.png" alt=""><p>${text}</p></div>`; }
 
+  function tileHtml(b) {
+    return `<button class="tile" data-id="${b.id}"><div class="wrap">${coverHtml(b)}${b.rating >= 4.5 ? '<span class="heart" aria-label="Favorito">💖</span>' : ''}</div>
+      ${b.rating ? starsHtml(b.rating) : ''}<div class="tt serif">${esc(b.title)}</div></button>`;
+  }
+  // Agrupa por mes cuando se ordena por fecha
+  function grouped(list, render, wrapCls) {
+    if (readSort !== 'date') return `<div class="${wrapCls}">${list.map(render).join('')}</div>`;
+    const groups = [];
+    list.forEach(b => {
+      const k = b.finished.slice(0, 7);
+      if (!groups.length || groups[groups.length - 1].k !== k) groups.push({ k, items: [] });
+      groups[groups.length - 1].items.push(b);
+    });
+    return groups.map(g => `<div class="month-t">${MONTH_NAMES[+g.k.slice(5, 7) - 1]}${allYears ? ' ' + g.k.slice(0, 4) : ''}<small>${g.items.length} libro${g.items.length === 1 ? '' : 's'}</small></div>
+      <div class="${wrapCls}">${g.items.map(render).join('')}</div>`).join('');
+  }
+
   function viewRead() {
-    let list = readIn(year).filter(matches);
+    let list = (allYears ? db.books.filter(b => b.status === 'read' && b.finished) : readIn(year)).filter(matches);
     const reading = db.books.filter(b => b.status === 'reading').filter(matches);
     if (readSort === 'date') list.sort((a, b) => b.finished.localeCompare(a.finished));
     else if (readSort === 'rating') list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
     else list.sort((a, b) => a.title.localeCompare(b.title, 'es'));
 
-    let html = query ? '' : goalBlock();
-    if (reading.length && year === thisYear) {
+    let html = (query || allYears) ? '' : goalBlock();
+    if (reading.length && year === thisYear && !allYears) {
       html += `<h3 class="section-t">Leyendo ahora 🐥</h3><div class="list" style="margin-bottom:16px">${reading.map(b => bookCard(b)).join('')}</div>`;
     }
     html += `<div class="viewtoggle">
-      <button data-view="shelf" class="${readView==='shelf'?'on':''}">📚 Librero</button>
+      <button data-view="covers" class="${readView==='covers'?'on':''}">🖼 Portadas</button>
       <button data-view="list" class="${readView==='list'?'on':''}">☰ Lista</button>
+      <button data-view="shelf" class="${readView==='shelf'?'on':''}">📚 Librero</button>
     </div>`;
     html += `<div class="chips">
       ${[['date','Recientes'],['rating','Mejor puntuados'],['title','A–Z']].map(([k,l]) => `<button class="chip ${readSort===k?'on':''}" data-sort="${k}">${l}</button>`).join('')}
+      <button class="chip ${allYears?'on':''}" data-all="1">Todos los años</button>
     </div>`;
     if (readView === 'shelf') { main.innerHTML = html + shelfHtml(list); return; }
+    const empt = empty('🦆', query ? 'Ningún libro coincide con la búsqueda.' : `Aún no has registrado libros leídos en ${year}.<br>Toca <b>+</b> para añadir uno.`);
+    if (readView === 'covers') {
+      main.innerHTML = html + (list.length ? grouped(list, tileHtml, 'grid') + `<p class="shelf-caption">${list.length} libro${list.length === 1 ? '' : 's'} · toca una portada para ver tu reseña</p>` : empt);
+      return;
+    }
     html += list.length
-      ? `<div class="list">${list.map(b => bookCard(b, { showDate: true })).join('')}</div>`
+      ? grouped(list, b => bookCard(b, { showDate: true }), 'list')
       : empty('🦆', query ? 'Ningún libro coincide con la búsqueda.' : `Aún no has registrado libros leídos en ${year}.<br>Toca <b>+</b> para añadir uno.`);
     main.innerHTML = html;
   }
@@ -486,7 +564,7 @@
   }
 
   function viewTbr() {
-    const all = db.books.filter(b => b.status === 'tbr');
+    const all = db.books.filter(b => b.status === 'tbr').filter(matches);
     const tags = [...new Set(all.flatMap(b => b.tags || []))].sort((a, b) => a.localeCompare(b, 'es'));
     let list = all.filter(matches);
     if (tbrFilter === 'priority') list = list.filter(b => b.priority);
@@ -502,6 +580,10 @@
     html += list.length
       ? `<div class="list">${list.map(b => bookCard(b).replace('<p class="title serif">', `<p class="title serif">${b.priority ? '⭐ ' : ''}`)).join('')}</div>`
       : empty('🔖', all.length ? 'Nada coincide con el filtro.' : 'Tu TBR está vacía.<br>Toca <b>+</b> para añadir libros pendientes.');
+    const paused = db.books.filter(b => b.status === 'paused').filter(matches);
+    const dnf = db.books.filter(b => b.status === 'dnf').filter(matches);
+    if (paused.length) html += `<details class="fold"><summary>⏸ En pausa (${paused.length})</summary><div class="list">${paused.map(b => bookCard(b)).join('')}</div></details>`;
+    if (dnf.length) html += `<details class="fold"><summary>Abandonados (${dnf.length})</summary><div class="list">${dnf.map(b => bookCard(b)).join('')}</div></details>`;
     main.innerHTML = html;
   }
 
@@ -574,9 +656,39 @@
       <div class="about"><img src="../icons/icon-192.png" alt="">Patito Lector · Tienda Literaria ✦</div>`;
   }
 
+  // ---------- Ficha (solo lectura) ----------
+  let viewing = null;
+  function openDetail(b) {
+    if (!b) return;
+    viewing = b; editing = null;
+    const facts = [];
+    facts.push(STATUS_LABEL[b.status] || '');
+    if (b.started && b.finished && b.status === 'read') {
+      const days = Math.round((new Date(b.finished) - new Date(b.started)) / 864e5) + 1;
+      facts.push(`${fmtDate(b.started)} → ${fmtDate(b.finished)}`);
+      if (days > 0) facts.push(`${days} día${days === 1 ? '' : 's'}`);
+    } else if (b.finished) facts.push(fmtDate(b.finished));
+    else if (b.started) facts.push('Desde ' + fmtDate(b.started));
+    if (b.pages) facts.push(`${b.pages} páginas`);
+    (b.tags || []).slice(0, 6).forEach(t => facts.push('#' + t));
+    $('#sheet').innerHTML = `<div class="grip"></div>
+      <div class="detail">
+        <div class="top">${coverHtml(b)}
+          <div style="min-width:0"><h2 class="serif">${esc(b.title)}</h2><p class="au">${esc(b.author || 'Autor desconocido')}</p>
+          ${b.rating ? starsHtml(b.rating) : ''}</div></div>
+        <div class="facts">${facts.filter(Boolean).map(f => `<span>${esc(f)}</span>`).join('')}</div>
+        ${b.review ? `<div class="rev"><h4>${b.status === 'tbr' ? 'Notas' : 'Mi reseña'}</h4>${esc(b.review)}</div>` : ''}
+        <div class="actions"><button class="btn ghost" data-act="cancel">Cerrar</button><button class="btn primary" data-act="edit">Editar</button></div>
+      </div>`;
+    $('#sheet').scrollTop = 0;
+    $('#sheetBg').classList.add('open');
+    $('#sheet').classList.add('open');
+  }
+
   // ---------- Formulario ----------
   let editing = null;
   function openForm(book, presetStatus) {
+    viewing = null;
     editing = book ? { ...book, tags: [...(book.tags || [])] } : {
       id: null, title: '', author: '', pages: '', cover: '', tags: [],
       status: presetStatus || (tab === 'tbr' ? 'tbr' : 'read'),
@@ -590,7 +702,7 @@
   function closeForm() {
     $('#sheetBg').classList.remove('open');
     $('#sheet').classList.remove('open');
-    editing = null;
+    editing = null; viewing = null;
   }
 
   function drawForm() {
@@ -600,10 +712,12 @@
       <div class="grip"></div>
       <h2 class="serif">${e.id ? 'Editar libro' : 'Nuevo libro'}</h2>
       <label class="f">Estado</label>
-      <div class="seg" id="fStatus">
+      <div class="seg five" id="fStatus">
         <button data-s="tbr" class="${s==='tbr'?'on':''}">Por leer</button>
         <button data-s="reading" class="${s==='reading'?'on':''}">Leyendo</button>
         <button data-s="read" class="${s==='read'?'on':''}">Leído</button>
+        <button data-s="paused" class="${s==='paused'?'on':''}">En pausa</button>
+        <button data-s="dnf" class="${s==='dnf'?'on':''}">Abandonado</button>
       </div>
       <label class="f" for="fTitle">Título *</label>
       <input class="in" id="fTitle" value="${esc(e.title)}" placeholder="Ej. Cien años de soledad" autocomplete="off">
@@ -614,19 +728,21 @@
         <div><label class="f" for="fPages">Páginas</label><input class="in" id="fPages" type="number" inputmode="numeric" min="0" value="${esc(e.pages)}"></div>
         <div><label class="f" for="fTags">Etiquetas</label><input class="in" id="fTags" value="${esc(e.tags.join(', '))}" placeholder="fantasía, club"></div>
       </div>
-      ${s === 'read' ? `
+      ${(s === 'read' || s === 'dnf') ? `
         <label class="f">Puntuación</label>
         <div class="rate" id="fRate"></div>
         <div class="hint">Toca la mitad izquierda de una estrella para media estrella. Toca de nuevo para quitarla.</div>
         <div class="two">
           <div><label class="f" for="fStarted">Empezado</label><input class="in" id="fStarted" type="date" value="${esc(e.started)}"></div>
-          <div><label class="f" for="fFinished">Terminado</label><input class="in" id="fFinished" type="date" value="${esc(e.finished)}"></div>
+          <div><label class="f" for="fFinished">${s === 'dnf' ? 'Lo dejé' : 'Terminado'}</label><input class="in" id="fFinished" type="date" value="${esc(e.finished)}"></div>
         </div>
         <label class="f" for="fReview">Reseña</label>
         <textarea class="in serif" id="fReview" placeholder="¿Qué te pareció? Personajes, frases favoritas, sensaciones…">${esc(e.review)}</textarea>
       ` : ''}
-      ${s === 'reading' ? `
+      ${(s === 'reading' || s === 'paused') ? `
         <label class="f" for="fStarted">Empezado</label><input class="in" id="fStarted" type="date" value="${esc(e.started || today())}">
+        <label class="f" for="fReview">Notas</label>
+        <textarea class="in" id="fReview" style="min-height:70px" placeholder="¿Dónde vas? ¿Qué te está pareciendo?">${esc(e.review)}</textarea>
       ` : ''}
       ${s === 'tbr' ? `
         <label class="f" style="display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)">
@@ -642,7 +758,7 @@
         <button class="btn ghost" data-act="cancel">Cancelar</button>
         <button class="btn primary" data-act="save">Guardar</button>
       </div>`;
-    if (s === 'read') drawRate();
+    if (s === 'read' || s === 'dnf') drawRate();
   }
 
   function drawRate() {
@@ -682,10 +798,10 @@
       db.books.push(e);
     }
     save();
-    const msg = e.status === 'read' ? '¡Libro guardado! 📚' : e.status === 'tbr' ? 'Añadido a tu TBR 🔖' : '¡A leer! 📖';
+    const msg = { read: '¡Libro guardado! 📚', tbr: 'Añadido a tu TBR 🔖', reading: '¡A leer! 📖', paused: 'En pausa ⏸', dnf: 'Marcado como abandonado' }[e.status];
     if (e.status === 'read' && e.finished) year = +e.finished.slice(0, 4);
     closeForm();
-    tab = e.status === 'tbr' ? 'tbr' : 'read';
+    tab = ['tbr', 'paused', 'dnf'].includes(e.status) ? 'tbr' : 'read';
     render();
     toast(msg);
   }
@@ -714,6 +830,7 @@
     }
     const act = ev.target.closest('[data-act]')?.dataset.act;
     if (act === 'cancel') closeForm();
+    if (act === 'edit' && viewing) { const b = viewing; openForm(b); return; }
     if (act === 'save') saveForm();
     if (act === 'delete') {
       if (confirm(`¿Eliminar “${editing.title}”?`)) {
@@ -726,9 +843,10 @@
 
   main.addEventListener('click', ev => {
     const view = ev.target.closest('[data-view]');
-    if (view) { readView = view.dataset.view; localStorage.setItem(KEY + ':view', readView); render(); return; }
-    const card = ev.target.closest('.book, .spine');
-    if (card) { openForm(db.books.find(b => b.id === card.dataset.id)); return; }
+    if (view) { readView = view.dataset.view; localStorage.setItem(KEY + ':view2', readView); render(); return; }
+    const card = ev.target.closest('.book, .spine, .tile');
+    if (card) { openDetail(db.books.find(b => b.id === card.dataset.id)); return; }
+    if (ev.target.closest('[data-all]')) { allYears = !allYears; render(); return; }
     const sort = ev.target.closest('[data-sort]');
     if (sort) { readSort = sort.dataset.sort; render(); return; }
     const tf = ev.target.closest('[data-tf]');
@@ -756,7 +874,7 @@
   }));
   $('#yearPick').addEventListener('click', ev => {
     const d = ev.target.closest('button')?.dataset.y;
-    if (d) { year += +d; render(); }
+    if (d) { if (allYears && tab === 'read') allYears = false; else year += +d; render(); }
   });
   $('#search').addEventListener('input', ev => { query = ev.target.value.trim(); render(); });
   $('#fab').addEventListener('click', () => openForm(null));

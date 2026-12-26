@@ -46,6 +46,7 @@ python3 -m http.server 8000
   mientras carga (y si el teléfono tiene activado *reducir movimiento*).
 - `lecturas/index.html`: app de lecturas.
 - `pomodoro/index.html` y sus imágenes `.webp`: sección Pomodoro.
+- `lecturas/bookmory.js`, `lecturas/portadas/`: biblioteca importada de Bookmory con sus portadas oficiales (Google Books).
 - `sitio/index.html`, `sitio/fotos.js`: sitio web (no se guarda por adelantado en caché por su tamaño; se guarda al visitarlo).
 - `manifest.json`: nombre, colores e iconos para instalarla.
 - `sw.js`: caché para usarla sin conexión (cubre todas las secciones).

@@ -305,6 +305,7 @@
 <div class="toast" id="toast"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
+<script src="bookmory.js"></script>
 <script>
 (() => {
   const KEY = 'patito-lector:v1';
@@ -314,6 +315,13 @@
 
   // ---------- Datos ----------
   let db = load();
+  // Biblioteca de Bookmory: se agrega una sola vez (si luego borras un libro, no vuelve)
+  if (window.BOOKMORY && !localStorage.getItem(KEY + ':bookmory')) {
+    const have = new Set(db.books.map(b => b.id));
+    db.books.push(...window.BOOKMORY.books.filter(b => !have.has(b.id)));
+    save();
+    localStorage.setItem(KEY + ':bookmory', '1');
+  }
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(KEY));

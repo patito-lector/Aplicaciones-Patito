@@ -1,11 +1,11 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
-const CACHE = 'patito-lector-v4';
+const CACHE = 'patito-lector-v5';
 const ASSETS = [
   './', 'index.html', 'manifest.json',
   'inicio/patito.webp', 'inicio/patito.mp4',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'fonts/croissant-one.woff2', 'fonts/josefin-sans.woff2',
-  'lecturas/', 'lecturas/index.html',
+  'lecturas/', 'lecturas/index.html', 'lecturas/bookmory.js',
   'tienda/', 'tienda/index.html', 'tienda/img/logo.webp', 'tienda/img/saluda.webp', 'tienda/img/lee.webp',
   'pomodoro/', 'pomodoro/index.html',
   'pomodoro/patito.webp', 'pomodoro/sit.webp', 'pomodoro/hold.webp', 'pomodoro/bolita.webp', 'pomodoro/libro.webp', 'pomodoro/taburete.webp', 'pomodoro/read_closed.webp', 'pomodoro/read_happy.webp', 'pomodoro/stand_closed.webp', 'pomodoro/stand_happy.webp',

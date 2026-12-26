@@ -106,7 +106,7 @@ function dato(id){
 }
 function datosPortada(){return CATS.map(function(c){return c.id}).concat('e','c').filter(CARRUSEL.tiene).map(dato).filter(function(d){return d.v})}
 function pintarPortada(){
-  $('cl-temas').innerHTML='<span>También por tema</span>'+CATS.filter(function(c){return !CARRUSEL.tiene(c.id)&&total(c.id)}).map(function(c){return '<button type="button" data-cat="'+c.id+'">'+c.n+'</button>'}).join('');
+  $('n-libros').textContent=LIBROS.filter(function(l){return l.t==='l'&&l.s}).length;
   if(portada)CARRUSEL.poner(datosPortada());
 }
 var portada=null;
@@ -123,15 +123,14 @@ function sonar(q){
 }
 $('sonido').addEventListener('click',function(){suena=!suena;if(suena){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}this.setAttribute('aria-pressed',suena);this.textContent=suena?'Sonido encendido':'Encender sonido';sonar('cuac')});
 
+/* de entrada, seis categorías; el resto se despliega */
+var abiertas=false;
 function pintarFiltros(){
-  $('formato').innerHTML=FORM.map(function(f){return '<button type="button" data-formato="'+f.id+'" aria-pressed="'+(est.f===f.id)+'">'+f.n+' '+totalF(f.id)+'</button>'}).join('');
-  $('pildoras').innerHTML='<button type="button" data-cat="" aria-pressed="'+!est.c+'" class="todas">Todas</button>'+CATS.map(function(c){var n=total(c.id);return n?'<button type="button" data-cat="'+c.id+'" aria-pressed="'+(est.c===c.id)+'" style="--c:'+(REGALO[c.id]||c.c)+'"><i>'+(ICONO_DE[c.id]?'<svg viewBox="0 0 24 24" style="fill:'+c.x+'" aria-hidden="true"><path fill-rule="evenodd" d="'+ICONO[ICONO_DE[c.id]]+'"/></svg>':patito(c.id))+'</i>'+c.n+' <small>'+n+'</small></button>':''}).join('');
-  $('pildoras').hidden=est.f!=='l';
+  $('pildoras').classList.toggle('abiertas',abiertas);
+  $('pildoras').innerHTML='<button type="button" data-cat="" aria-pressed="'+!est.c+'" class="todas">Todas</button>'+CATS.map(function(c,i){var n=total(c.id);return n?'<button type="button"'+(i<6?'':' class="extra"')+' data-cat="'+c.id+'" aria-pressed="'+(est.c===c.id)+'" style="--c:'+(REGALO[c.id]||c.c)+'"><i>'+(ICONO_DE[c.id]?'<svg viewBox="0 0 24 24" style="fill:'+c.x+'" aria-hidden="true"><path fill-rule="evenodd" d="'+ICONO[ICONO_DE[c.id]]+'"/></svg>':patito(c.id))+'</i>'+c.n+' <small>'+n+'</small></button>':''}).join('')+'<button type="button" class="todas" id="mas-cats" aria-expanded="'+abiertas+'">'+(abiertas?'Menos categorías':'Más categorías')+'</button>';
 }
 function marcar(){
-  document.querySelectorAll('#pildoras button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.cat===est.c)});
-  document.querySelectorAll('#formato button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.formato===est.f)});
-  $('pildoras').hidden=est.f!=='l';
+  document.querySelectorAll('#pildoras [data-cat]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.cat===est.c)});
 }
 
 /* grilla con reacomodo animado */
@@ -154,18 +153,20 @@ function pintar(mas){
     else t.animate([{transform:'translateY(26px)',opacity:0},{transform:'none',opacity:1}],{duration:360,delay:Math.min(n++*22,260),easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'});
   })}
 }
-function guardar(){
-  try{history.replaceState(null,'',est.f!=='l'?'#ver='+est.f:est.c?'#ver='+est.c:location.pathname+location.search)}catch(e){}
-}
+/* f: l libros, e e-books, a accesorios, c cajitas. ir: viene desde otra vista */
 function elegir(f,c,ir){
-  est.f=f;est.c=f==='l'?c:'';est.q='';$('buscar').value='';
-  pintar();guardar();
-  CARRUSEL.ir(f==='l'?c:f);
-  var p=document.querySelector('#pildoras [aria-pressed=true]');
-  if(p&&!p.closest('[hidden]')){var caja=$('pildoras');caja.scrollTo({left:p.offsetLeft-caja.clientWidth/2+p.offsetWidth/2,behavior:quieto?'auto':'smooth'})}
-  if(ir){var y=$('libros').getBoundingClientRect().top+scrollY-(innerWidth<641?30:40);scrollTo({top:y,behavior:quieto?'auto':'smooth'});$('titulo-cat').focus({preventScroll:true})}
-  else{var t=$('grilla').getBoundingClientRect().top;if(t<0)scrollTo({top:$('libros').getBoundingClientRect().top+scrollY-30,behavior:'auto'})}
+  if(f!=='l')return VISTAS.ver({e:'ebooks',a:'accesorios',c:'cajitas'}[f]);
+  est.c=c;est.q='';$('buscar').value='';pintar();
+  var hash=c?'#ver='+c:'#libros';
+  if(ir)VISTAS.ver('libros',hash);else{VISTAS.anotar(hash,true);if($('grilla').getBoundingClientRect().top<0)scrollTo({top:0,behavior:'instant'})}
+  centrarPildora();
 }
+function centrarPildora(){
+  var p=document.querySelector('#pildoras [aria-pressed=true]'),caja=$('pildoras');
+  if(p&&caja.clientWidth)caja.scrollTo({left:p.offsetLeft-caja.clientWidth/2+p.offsetWidth/2,behavior:quieto?'auto':'smooth'});
+}
+/* para las vistas: deja puesta una categoría sin moverse; falso si no existe */
+function filtrarPor(c){if(c&&!cat(c))return false;if(c===est.c)return true;est.c=c;est.q='';$('buscar').value='';pintar();requestAnimationFrame(centrarPildora);return true}
 
 /* ficha */
 var ficha=$('ficha');
@@ -200,14 +201,13 @@ var esp;$('buscar').addEventListener('input',function(){clearTimeout(esp);esp=se
 $('disponibles').addEventListener('change',function(){est.d=this.checked;pintarPortada();pintarFiltros();pintar()});
 $('orden').addEventListener('change',function(){est.o=this.value;pintar()});
 $('mas').addEventListener('click',function(){var n=tope;tope+=PAGINA;pintar(true);var b=$('grilla').children[n];if(b)b.querySelector('button').focus({preventScroll:true})});
+$('pildoras').addEventListener('click',function(e){if(!e.target.closest('#mas-cats'))return;abiertas=!abiertas;pintarFiltros();$('mas-cats').focus({preventScroll:true})});
+$('ver-filtros').addEventListener('click',function(){var v=$('mas-filtros').hidden;$('mas-filtros').hidden=!v;this.setAttribute('aria-expanded',v)});
 $('limpiar').addEventListener('click',function(){elegir('l','',false)});
 
 function todo(){pintarPortada();pintarFiltros();pintar();pintarMaquina()}
-function desdeEnlace(){var m=/^#ver=(\w+)$/.exec(location.hash);if(!m)return false;if(form(m[1])&&m[1]!=='l'){est.f=m[1];est.c=''}else if(cat(m[1])){est.f='l';est.c=m[1]}else return false;return true}
-window.PATITO={libros:function(){return LIBROS},esDe:function(id,l){return !id||cat(id).r(l)},corto:corto,esc:esc,pesos:pesos,precio:precio,comprar:comprar,mini:mini,foto:foto,recorte:function(l){var f=l.t==='c'?'img/acc/j_'+l.i+'.webp':'img/acc/'+l.k[0]+'.webp';return window.IMG&&IMG[f]||f},renovar:function(){pintar(true);window.MATCH&&MATCH.renovar()},libro:libro,sonar:sonar,paquete:imagen,variar:variar};
-var directo=desdeEnlace();todo();CARRUSEL.iniciar({datos:datosPortada(),centrar:centrar,tocar:verPortada});
-if(directo){CARRUSEL.ir(est.f==='l'?est.c:est.f);requestAnimationFrame(function(){scrollTo(0,$('libros').getBoundingClientRect().top+scrollY-30)})}
-addEventListener('hashchange',function(){if(desdeEnlace())elegir(est.f,est.c,true)});
+window.PATITO={filtrar:filtrarPor,libros:function(){return LIBROS},esDe:function(id,l){return !id||cat(id).r(l)},corto:corto,esc:esc,pesos:pesos,precio:precio,comprar:comprar,mini:mini,foto:foto,recorte:function(l){var f=l.t==='c'?'img/acc/j_'+l.i+'.webp':'img/acc/'+l.k[0]+'.webp';return window.IMG&&IMG[f]||f},renovar:function(){pintar(true);window.MATCH&&MATCH.renovar()},libro:libro,sonar:sonar,paquete:imagen,variar:variar};
+todo();CARRUSEL.iniciar({datos:datosPortada(),centrar:centrar,tocar:verPortada});
 
 /* Dentro de patitolector.cl: precios, stock y libros nuevos en vivo */
 function limpio(s){var d=new DOMParser().parseFromString(s,'text/html');return d.body.textContent.trim()}
@@ -237,5 +237,7 @@ if(/(^|\.)patitolector\.cl$/.test(location.hostname))enVivo();
   p.addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(marcar)},{passive:true});
   p.addEventListener('click',function(e){var l=e.target.closest('li');if(l)ir([].indexOf.call(p.children,l))});
   $('real-antes').addEventListener('click',function(){ir(cual()-1)});$('real-sigue').addEventListener('click',function(){ir(cual()+1)});
-  var e=p.children[2];p.scrollLeft=e.offsetLeft+e.offsetWidth/2-p.clientWidth/2;marcar();
+  /* parte en la tercera, la primera vez que se ve */
+  var lista=false;function partir(){if(lista||!p.clientWidth)return;lista=true;var e=p.children[2];p.scrollLeft=e.offsetLeft+e.offsetWidth/2-p.clientWidth/2;marcar()}
+  partir();addEventListener('resize',partir);
 })();

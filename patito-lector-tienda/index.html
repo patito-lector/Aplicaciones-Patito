@@ -15,17 +15,16 @@
   <a class="marca" href="#inicio"><img src="img/logo.webp" width="52" height="52" alt=""><span>Patito Lector</span></a>
   <nav aria-label="Principal">
     <a href="#libros">Libros</a>
-    <a href="#match">Match</a>
-    <a href="#maquina">Máquina</a>
     <a href="#ebooks">E-books</a>
+    <a href="#accesorios">Accesorios</a>
+    <a href="#jugar">Jugar</a>
     <a href="#preguntas">Preguntas</a>
-    <a href="#stand">Stand</a>
   </nav>
   <button type="button" class="boton chico" id="abrir-carrito" aria-label="Mi carrito">Mi carrito<b id="carrito-n" hidden></b></button><span class="oculto" id="carrito-dice" role="status"></span>
 </header>
 
 <main>
-<section class="hero" id="inicio">
+<section class="hero" id="inicio" data-en="inicio">
   <div class="hero-texto">
     <h1>Elige tu cita a ciegas</h1>
     <p>Conoces el género y las pistas. El título lo descubres al abrirlo.</p>
@@ -39,22 +38,37 @@
     <div aria-live="polite"><h2 id="cl-nombre"></h2><p id="cl-frase"></p></div>
     <button type="button" class="boton" id="cl-ver"></button>
   </div>
-  <div class="cl-temas" id="cl-temas" role="group" aria-label="Más géneros"></div>
 </section>
 
-<section class="banda" aria-labelledby="titulo-test">
-  <img src="img/patito.webp" width="493" height="760" alt="">
-  <div><h2 id="titulo-test">Encuentra tu cita ideal</h2><p>Cuatro preguntas y Patito te presenta tres citas que van contigo.</p></div>
-  <button type="button" class="boton" data-test>Hacer el test</button>
+<section class="puertas" data-en="inicio" aria-labelledby="titulo-puertas">
+  <h2 id="titulo-puertas">¿Qué buscas hoy?</h2>
+  <ul>
+    <li><span><img src="img/paquetes/rosa.webp" alt=""></span><h3><a href="#libros">Libros</a></h3><p><b id="n-libros">83</b> citas a ciegas</p></li>
+    <li><span><img src="img/tapas/ebook.webp" alt=""></span><h3><a href="#ebooks">E-books</a></h3><p>La biblioteca digital</p></li>
+    <li><span><img src="img/acc/v_3816.webp" alt=""></span><h3><a href="#accesorios">Accesorios</a></h3><p>El stand de Patito</p></li>
+    <li><span><img src="img/acc/j_3538.webp" alt=""></span><h3><a href="#cajitas">Cajitas</a></h3><p>Regalos ya armados</p></li>
+  </ul>
 </section>
 
-<section class="catalogo" id="libros" aria-labelledby="titulo-cat">
+<section class="jugar" id="jugar" data-en="inicio jugar" aria-labelledby="titulo-jugar">
+  <img class="jugar-patito" src="img/patito.webp" width="493" height="760" alt="">
+  <div>
+    <h2 id="titulo-jugar">¿No te decides?</h2>
+    <p>Juega un ratito y Patito te ayuda a encontrar tu cita.</p>
+    <ul>
+      <li><i><img src="img/logo.webp" width="256" height="256" alt=""></i><div><h3><button type="button" data-test>El test</button></h3><p>Cuatro preguntas, tres citas</p></div></li>
+      <li><i><img src="img/paquetes/verde.webp" alt=""></i><div><h3><a href="#match">Match o paso</a></h3><p>Conócelas de a una</p></div></li>
+      <li><i><svg viewBox="0 0 60 80" aria-hidden="true"><circle cx="30" cy="26" r="23" fill="#e2f2f8" stroke="#a7d7e5" stroke-width="4"/><path d="M14 48h32l6 28H8z" fill="#d28faf"/><circle cx="30" cy="61" r="6" fill="#fff8ea"/></svg></i><div><h3><a href="#maquina">La máquina</a></h3><p>Gira y que decida la suerte</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="catalogo" id="libros" data-en="libros" aria-labelledby="titulo-cat">
   <div class="cat-cabeza">
     <div>
       <h2 id="titulo-cat" tabindex="-1">Todos los libros sorpresa</h2>
       <p id="nota-cat"></p>
     </div>
-    <div class="formato" id="formato" role="group" aria-label="Formato"></div>
   </div>
   <div class="filtros">
     <div class="pildoras" id="pildoras" role="group" aria-label="Filtrar por categoría"></div>
@@ -62,8 +76,11 @@
       <label class="buscar"><span class="oculto">Buscar por pista</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
         <input id="buscar" type="search" placeholder="Busca una pista: vikingos, mafia, París…" autocomplete="off"></label>
-      <label class="casilla"><input type="checkbox" id="disponibles" checked> Solo disponibles</label>
-      <label class="orden"><span>Orden</span><select id="orden"><option value="v">Variados</option><option value="n">Más nuevos</option><option value="b">Menor precio</option><option value="a">Mayor precio</option></select></label>
+      <button type="button" class="ver-filtros" id="ver-filtros" aria-expanded="false" aria-controls="mas-filtros">Filtros</button>
+      <div class="mas-filtros" id="mas-filtros" hidden>
+        <label class="casilla"><input type="checkbox" id="disponibles" checked> Solo disponibles</label>
+        <label class="orden"><span>Orden</span><select id="orden"><option value="v">Variados</option><option value="n">Más nuevos</option><option value="b">Menor precio</option><option value="a">Mayor precio</option></select></label>
+      </div>
     </div>
   </div>
   <p class="conteo" id="conteo" aria-live="polite"></p>
@@ -76,7 +93,9 @@
   </div>
 </section>
 
-<section class="match" id="match" aria-labelledby="titulo-match">
+<p class="volver" data-en="match maquina"><a href="#jugar">‹ Otros juegos</a></p>
+
+<section class="match" id="match" data-en="match" aria-labelledby="titulo-match">
   <div class="match-texto">
     <h2 id="titulo-match">¿Match o paso?</h2>
     <p>Conoce tus citas de a una. Desliza a la derecha si te tinca y a la izquierda si no es tu tipo.</p>
@@ -100,7 +119,7 @@
   </div>
 </section>
 
-<section class="maquina" id="maquina" aria-labelledby="titulo-maq">
+<section class="maquina" id="maquina" data-en="maquina" aria-labelledby="titulo-maq">
   <div class="maq-columna">
   <label class="maq-elige">Primero, elige la categoría <select id="maq-cat"></select></label>
   <div class="aparato" id="aparato">
@@ -137,7 +156,7 @@
   </div>
   </div>
   <div class="maq-texto">
-    <h2 id="titulo-maq">¿No te decides?</h2>
+    <h2 id="titulo-maq">La máquina de citas</h2>
     <p id="maq-pista" aria-live="polite">Elige una categoría, toma la manivela y dale una vuelta completa hacia la derecha.</p>
     <div class="maq-control">
       <button type="button" class="enlace" id="sonido" aria-pressed="false">Encender sonido</button>
@@ -146,7 +165,7 @@
   </div>
 </section>
 
-<section class="cita" aria-labelledby="titulo-cita">
+<section class="cita" data-en="inicio" aria-labelledby="titulo-cita">
   <div class="cita-texto">
     <h2 id="titulo-cita">Así llega tu cita</h2>
     <p>Cada libro viaja envuelto, con accesorios de lectura de regalo.</p>
@@ -179,7 +198,7 @@
   </div>
 </section>
 
-<section class="ebooks" id="ebooks" aria-labelledby="eb-titulo">
+<section class="ebooks" id="ebooks" data-en="ebooks" aria-labelledby="eb-titulo">
   <div class="eb-cabeza"><h2 id="eb-titulo">La biblioteca digital de Patito</h2>
   <p class="eb-lema">Un capítulo antes de dormir</p>
   <p><span id="eb-n">17</span> e-books sorpresa en epub y pdf, para tu Kindle, tablet o celular. Desliza las pantallas y elige.</p></div>
@@ -192,10 +211,10 @@
   <div class="eb-velador"><img src="img/patito.webp" width="493" height="760" alt=""><div id="eb-mesa" aria-live="polite"></div></div>
 </section>
 
-<section class="preguntas" id="preguntas" aria-labelledby="titulo-preg">
+<section class="preguntas" id="preguntas" data-en="inicio" aria-labelledby="titulo-preg">
   <h2 id="titulo-preg">Preguntas de patitos</h2>
   <div class="lista-preg">
-    <details open><summary>¿Cómo evito que un libro me salga repetido?</summary><p>Envíanos por Instagram, a <a href="https://www.instagram.com/patitolector/" target="_blank" rel="noopener">@Patitolector</a>, una lista de tus libros y una foto de la cita que deseas. Te aseguramos si se encuentra en la lista o no.</p></details>
+    <details><summary>¿Cómo evito que un libro me salga repetido?</summary><p>Envíanos por Instagram, a <a href="https://www.instagram.com/patitolector/" target="_blank" rel="noopener">@Patitolector</a>, una lista de tus libros y una foto de la cita que deseas. Te aseguramos si se encuentra en la lista o no.</p></details>
     <details><summary>¿Tienen envíos gratis a todo Chile?</summary><p>Sí, al incluir cualquier Cajita Literaria Sorpresa en tu pedido.</p></details>
     <details><summary>¿Cuánto demora el envío?</summary><p>Tu pedido sale en alrededor de 2 a 3 días. Desde ahí queda en manos de la empresa de paquetería, que puede demorar 1 día o más si va muy lejos.</p></details>
     <details><summary>¿Qué pasa si no estaré en casa para recibirlo?</summary><p>Puedes pedir, en el comentario de tu pedido, que se entregue en un punto Copec. Coloca esa dirección al momento de comprar.</p></details>
@@ -203,7 +222,7 @@
   </div>
 </section>
 
-<section class="feria" id="stand" aria-labelledby="titulo-stand">
+<section class="feria" id="stand" data-en="accesorios" aria-labelledby="titulo-stand">
   <div class="feria-cabeza">
     <h2 id="titulo-stand">Pasa a vitrinear</h2>
     <p>Accesorios y cajitas para tu lectura. Toca un producto para verlo de cerca.</p>
@@ -234,6 +253,14 @@
   </nav>
   <p class="aviso" id="aviso">Precios y disponibilidad al 23 de diciembre de 2026. El valor final se confirma en patitolector.cl.</p>
 </footer>
+
+<nav class="tabs" aria-label="Secciones">
+  <a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>Inicio</a>
+  <a href="#libros"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v16H4zM13 4h7v16h-7z"/></svg>Libros</a>
+  <a href="#ebooks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20H6zM8.500 5v12h7V5z"/></svg>E-books</a>
+  <a href="#accesorios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1.500 13h-15zM9 8a3 3 0 0 1 6 0"/></svg>Accesorios</a>
+  <a href="#jugar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15 2 11.500 2 7.800 2 4.800 4.300 3 6.800 3 9 3 11 4.200 12 6.200 13 4.200 15 3 17.200 3 19.700 3 22 4.800 22 7.800 22 11.500 19 15 12 21z"/></svg>Jugar</a>
+</nav>
 
 <dialog id="ficha" aria-labelledby="ficha-nombre"><div id="ficha-cuerpo"></div></dialog>
 
@@ -273,5 +300,6 @@
 <script src="combina.js"></script>
 <script src="carrito.js"></script>
 <script src="ebooks.js"></script>
+<script src="vistas.js"></script>
 </body>
 </html>

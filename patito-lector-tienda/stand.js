@@ -39,6 +39,6 @@ tabs.addEventListener('click',function(e){var b=e.target.closest('button');if(b&
 $('stand-antes').addEventListener('click',function(){mostrar(cual-1,-1)});$('stand-sigue').addEventListener('click',function(){mostrar(cual+1,1)});
 mesa.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
 mesa.addEventListener('touchend',function(e){if(x0===null)return;var t=e.changedTouches[0],dx=t.clientX-x0;if(Math.abs(dx)>60&&Math.abs(dx)>1.6*Math.abs(t.clientY-y0))mostrar(cual+(dx<0?1:-1),dx<0?1:-1);x0=null},{passive:true});
-window.STAND={renovar:function(){mostrar(cual)}};
+window.STAND={ir:function(id){mostrar(CAT.map(function(c){return c[0]}).indexOf(id),1)},en:function(){return CAT[cual][0]},renovar:function(){mostrar(cual)}};
 mostrar(0);
 })();

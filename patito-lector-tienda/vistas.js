@@ -1,0 +1,54 @@
+/* Vistas: el sitio se recorre por espacios (inicio, libros, e-books, accesorios, jugar) en vez de una sola página larga */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)},P=window.PATITO;
+/* cada dirección: qué vista muestra y qué botón del menú enciende */
+var RUTA={inicio:['inicio','inicio'],libros:['libros','libros'],ebooks:['ebooks','ebooks'],accesorios:['accesorios','accesorios'],stand:['accesorios','accesorios'],cajitas:['accesorios','accesorios'],jugar:['jugar','jugar'],match:['match','jugar'],maquina:['maquina','jugar'],preguntas:['inicio','inicio']};
+var TITULO={inicio:'inicio',libros:'titulo-cat',ebooks:'eb-titulo',accesorios:'titulo-stand',jugar:'titulo-jugar',match:'titulo-match',maquina:'titulo-maq'};
+var partes=[].slice.call(document.querySelectorAll('main>[data-en]')),vista='',alto={};
+function saltar(y){scrollTo({top:y,behavior:'instant'})}
+function mostrar(ruta,y){
+  var r=RUTA[ruta],nueva=r[0]!==vista;
+  if(nueva){
+    if(vista)alto[vista]=scrollY;
+    vista=r[0];
+    partes.forEach(function(s){s.toggleAttribute('data-escondida',s.dataset.en.split(' ').indexOf(vista)<0)});
+    document.body.dataset.vista=vista;
+    dispatchEvent(new Event('resize')); /* lo que estaba escondido vuelve a medirse */
+  }
+  document.querySelectorAll('.barra nav a,.tabs a').forEach(function(a){
+    var h=a.hash.slice(1);if(ruta==='preguntas'?h==='preguntas'||h==='inicio':h===r[1])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(ruta==='cajitas')STAND.ir('cajitas');else if(ruta==='accesorios'&&STAND.en()==='cajitas')STAND.ir('fundas');
+  if(ruta==='preguntas'&&y===undefined)$('preguntas').scrollIntoView({behavior:nueva?'instant':'smooth'});
+  else{saltar(y||0);if(y)requestAnimationFrame(function(){saltar(y)})}
+}
+function anotar(hash,reemplazar){try{history[reemplazar?'replaceState':'pushState'](null,'',hash)}catch(e){}}
+/* ir a una vista desde un botón o enlace */
+function ver(ruta,hash){
+  hash=hash||(ruta==='inicio'?location.pathname+location.search:'#'+ruta);
+  if(location.hash!==(hash.charAt(0)==='#'?hash:''))anotar(hash);
+  mostrar(ruta);
+  var t=$(ruta==='preguntas'?'titulo-preg':TITULO[vista]);if(t){if(!t.hasAttribute('tabindex'))t.tabIndex=-1;t.focus({preventScroll:true})}
+}
+/* abrir según la dirección: al entrar y con los botones atrás y adelante */
+function leer(volver){
+  var h=location.hash.slice(1),m=/^ver=(\w+)$/.exec(h),y;
+  if(m&&/^[eac]$/.test(m[1]))h={e:'ebooks',a:'accesorios',c:'cajitas'}[m[1]];
+  else if(m)h=P.filtrar(m[1])?'libros':'inicio';
+  else if(h==='libros'&&volver)P.filtrar('');
+  if(!RUTA[h])h='inicio';
+  if(volver)y=alto[RUTA[h][0]];
+  mostrar(h,y);
+}
+document.addEventListener('click',function(e){
+  var a=e.target.closest('a[href^="#"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  var h=a.hash.slice(1);if(!RUTA[h])return;
+  e.preventDefault();if(h==='libros'&&vista!=='libros')P.filtrar('');ver(h);
+});
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+addEventListener('popstate',function(){document.querySelectorAll('dialog[open]').forEach(function(d){d.close()});leer(true)});
+window.VISTAS={ver:ver,anotar:anotar};
+leer();
+/* al cargar, el navegador salta solo al ancla: se vuelve al comienzo de la vista */
+addEventListener('load',function(){if(location.hash)requestAnimationFrame(function(){leer()})});
+})();

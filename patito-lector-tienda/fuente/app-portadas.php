@@ -4,6 +4,9 @@ add_action('rest_api_init', function () {
     register_rest_route('patito-lector/v1', '/portada', array(
         'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => 'patito_app_portada',
     ));
+    register_rest_route('patito-lector/v1', '/buscar', array(
+        'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => 'patito_app_buscar',
+    ));
 });
 function patito_app_llano($s) {
     $s = remove_accents(mb_strtolower(html_entity_decode((string) $s, ENT_QUOTES, 'UTF-8'), 'UTF-8'));
@@ -103,6 +106,73 @@ function patito_app_busca($t, $a, $i, $g) {
     }
     return '';
 }
+function patito_app_tope() {
+    $ip = 'patito_app_n_' . md5(($_SERVER['REMOTE_ADDR'] ?? '') . gmdate('YmdH') . wp_salt()); $n = (int) get_transient($ip);
+    if ($n >= 1500) return true;
+    set_transient($ip, $n + 1, HOUR_IN_SECONDS);
+    return false;
+}
+// Buscador al agregar un libro: título, autor o ISBN. Devuelve los más parecidos, con portada primero
+function patito_app_buscar($r) {
+    $q = $r->get_param('q'); $q = is_string($q) ? mb_substr(trim(sanitize_text_field($q)), 0, 120) : '';
+    if (mb_strlen($q) < 2) return new WP_REST_Response(array('error' => 'texto'), 400);
+    $k = 'patito_app_b1_' . md5(patito_app_llano($q)); $res = get_transient($k);
+    if (is_array($res)) return new WP_REST_Response(array('books' => $res), 200);
+    if (patito_app_tope()) return new WP_REST_Response(array('error' => 'espera'), 429);
+    $GLOBALS['patito_app_falla'] = false;
+    $isbn = strtoupper(preg_replace('/[-\s]/', '', $q)); $es_isbn = (bool) preg_match('/^(\d{9}[\dX]|\d{13})$/', $isbn);
+    $pal = array_filter(explode(' ', patito_app_llano($q))); $ops = array(); $bien = 0; $porAutor = false;
+    $corta = trim(preg_replace('/\s*\S+$/u', '', $q)); // sin la última palabra, por si está a medio escribir
+    foreach ($es_isbn ? array('isbn:' . $isbn) : array_filter(array('intitle:' . $q, count($pal) > 1 && count($pal) < 5 ? 'inauthor:"' . str_replace('"', '', $q) . '"' : '', $q, mb_strlen($corta) > 3 ? $corta : '')) as $n => $c) {
+        if ($n > 1 && $bien >= ($n === 2 ? 8 : 1)) break;
+        $x = patito_app_pide('https://books.google.com/books/feeds/volumes?max-results=20&q=' . rawurlencode($c));
+        $x = $x !== '' && class_exists('SimpleXMLElement') ? @simplexml_load_string($x, 'SimpleXMLElement', LIBXML_NONET) : false;
+        if (!$x) continue;
+        $j = 0;
+        foreach ($x->entry as $e) {
+            $dc = $e->children('http://purl.org/dc/terms'); $j++;
+            if (!preg_match('~/([\w-]+)$~', (string) $e->id, $m)) continue;
+            $th = false; foreach ($e->link as $l) if (strpos((string) $l['rel'], 'thumbnail') !== false) $th = true;
+            $ti = array(); foreach ($dc->title as $z) $ti[] = trim((string) $z);
+            $au = array(); foreach ($dc->creator as $z) $au[] = trim((string) $z);
+            $i = ''; foreach ($dc->identifier as $z) if (preg_match('/^ISBN:(\d{9}[\dXx]|\d{13})$/', (string) $z, $y) && strlen($y[1]) >= strlen($i)) $i = $y[1];
+            $pg = 0; foreach ($dc->format as $z) if (preg_match('/^(\d+) pages/', (string) $z, $y)) $pg = (int) $y[1];
+            $todo = ' ' . patito_app_llano(implode(' ', $ti) . ' ' . implode(' ', $au)); $falta = 0;
+            foreach ($pal as $w) if (strpos($todo, ' ' . $w) === false) $falta++;
+            if (!$falta) $bien++;
+            $enAutor = true; foreach ($pal as $w) if (strpos(' ' . patito_app_llano(implode(' ', $au)), ' ' . $w) === false) $enAutor = false;
+            if ($enAutor && $pal) $porAutor = true;
+            $ops[] = array('title' => implode(': ', $ti), 'author' => implode(', ', array_slice($au, 0, 3)), 'pages' => $pg ?: '', 'year' => substr((string) $dc->date, 0, 4),
+                'lang' => (string) $dc->language, 'isbn' => $i, 'j' => $j, 'c' => $th ? 2 : ($i !== '' ? 1 : 0),
+                'cover' => $th ? 'https://books.google.com/books/content?id=' . $m[1] . '&printsec=frontcover&img=1&zoom=1&fife=w300' : ($i !== '' ? 'https://covers.openlibrary.org/b/isbn/' . $i . '-M.jpg?default=false' : ''));
+        }
+    }
+    if (!$ops) {
+        $d = json_decode(patito_app_pide('https://openlibrary.org/search.json?limit=12&fields=title,author_name,cover_i,first_publish_year,number_of_pages_median,language&q=' . rawurlencode($es_isbn ? 'isbn:' . $isbn : $q)), true);
+        foreach ((array) ($d['docs'] ?? array()) as $j => $o) $ops[] = array('title' => (string) ($o['title'] ?? ''), 'author' => implode(', ', array_slice((array) ($o['author_name'] ?? array()), 0, 2)), 'pages' => $o['number_of_pages_median'] ?? '',
+            'year' => (string) ($o['first_publish_year'] ?? ''), 'lang' => in_array('spa', (array) ($o['language'] ?? array()), true) ? 'es' : '', 'isbn' => '', 'j' => $j, 'c' => empty($o['cover_i']) ? 0 : 2,
+            'cover' => empty($o['cover_i']) ? '' : 'https://covers.openlibrary.org/b/id/' . (int) $o['cover_i'] . '-M.jpg');
+    }
+    foreach ($ops as &$o) {
+        $tt = patito_app_llano($o['title']); $todo = ' ' . $tt . ' ' . patito_app_llano($o['author']); $si = 0;
+        foreach ($pal as $w) if (strpos($todo, ' ' . $w) !== false) $si++;
+        $cub = $pal ? $si / count($pal) : 0; $sa = 0;
+        foreach ($pal as $w) if (strpos(' ' . patito_app_llano($o['author']), ' ' . $w) !== false) $sa++;
+        $extra = ($pal && $sa === count($pal) ? 1.2 : 0) - ($o['author'] === '' ? .6 : 0) - ($porAutor && strpos($tt, patito_app_llano($q)) !== false ? 1.8 : 0); similar_text(patito_app_llano($q), patito_app_llano(patito_app_corto($o['title'])), $p);
+        $o['p'] = $es_isbn ? 5 : ($o['title'] === '' || $cub < .6 ? 0 : $cub * 3 + $extra + $p / 100 + $o['c'] * .35 + ($o['lang'] === 'es' ? .5 : ($o['lang'] === 'en' ? .1 : -.4)) - $o['j'] / 60 - (preg_match('/\b(resumen|summary|guia|study guide|analysis|workbook|sampler|sneak peek|box ?set|boxed|bundle|(book|ebook) (set|collection)|books (collection|set)|complete .*(series|collection)|series collection|estuche|pack)\b/', $tt) ? 1.5 : 0));
+    }
+    unset($o);
+    usort($ops, function ($a, $b) { return $b['p'] <=> $a['p']; });
+    $res = array(); $van = array();
+    foreach ($ops as $o) {
+        $f = patito_app_llano(patito_app_corto($o['title'])) . '|' . $o['c'] . '|' . $o['lang'] . '|' . patito_app_llano(explode(',', $o['author'])[0]);
+        if ($o['p'] <= 0 || ($van[$f] ?? 0) >= ($o['c'] === 2 ? 2 : 1) || isset($van[$g = patito_app_llano($o['title']) . $o['year'] . $o['lang']]) || count($res) >= 12) continue;
+        $van[$f] = ($van[$f] ?? 0) + 1; $van[$g] = 1; unset($o['p'], $o['j'], $o['c']); $res[] = $o;
+    }
+    if (!$res && $GLOBALS['patito_app_falla']) return new WP_REST_Response(array('error' => 'fuente'), 503);
+    set_transient($k, $res, ($res ? 30 : 2) * DAY_IN_SECONDS);
+    return new WP_REST_Response(array('books' => $res), 200);
+}
 function patito_app_portada($r) {
     $f = function ($k, $n) use ($r) { $v = $r->get_param($k); return is_string($v) ? mb_substr(trim(sanitize_text_field($v)), 0, $n) : ''; };
     $t = $f('t', 200); $a = $f('a', 120);
@@ -112,9 +182,7 @@ function patito_app_portada($r) {
     $k = 'patito_app_p1_' . md5("$t|$a|$i|$g"); $u = get_transient($k);
     if ($u === false) {
         // tope por visita para que nadie abuse del buscador
-        $ip = 'patito_app_n_' . md5(($_SERVER['REMOTE_ADDR'] ?? '') . gmdate('YmdH') . wp_salt()); $n = (int) get_transient($ip);
-        if ($n >= 1500) return new WP_REST_Response(array('error' => 'espera'), 429);
-        set_transient($ip, $n + 1, HOUR_IN_SECONDS);
+        if (patito_app_tope()) return new WP_REST_Response(array('error' => 'espera'), 429);
         $GLOBALS['patito_app_falla'] = false; $u = patito_app_busca($t, $a, $i, $g);
         if ($u === '' && $GLOBALS['patito_app_falla']) return new WP_REST_Response(array('error' => 'fuente'), 503);
         set_transient($k, $u, $u === '' ? 7 * DAY_IN_SECONDS : 60 * DAY_IN_SECONDS);

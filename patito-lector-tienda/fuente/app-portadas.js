@@ -50,6 +50,43 @@
   window.addEventListener('online', completarPortadas);
   setTimeout(completarPortadas, 800);
 
+  /* ---------- Buscar al agregar ---------- */
+  async function fromPatito(q) {
+    const d = await getJSON(location.origin + '/?' + new URLSearchParams({ rest_route: '/patito-lector/v1/buscar', q }));
+    return (Array.isArray(d.books) ? d.books : []).filter(b => b && b.title).map(b => ({ title: String(b.title), author: String(b.author || ''), pages: numero(b.pages) || '', year: String(b.year || ''), lang: String(b.lang || ''),
+      tags: [], isbn: String(b.isbn || '').replace(/[^\dXx]/g, ''), cover: /^https:\/\/(books\.google\.com|covers\.openlibrary\.org)\//.test(b.cover) ? b.cover : '' }));
+  }
+  function elegido(e) {
+    const o = $('#fFound'); if (!o || !e.elegido) return;
+    o.innerHTML = `<div class="hit" style="cursor:default"><span class="hit-c" style="width:64px;height:96px">${e.cover ? `<img src="${esc(e.cover)}" alt="Portada" onerror="this.remove()">` : ''}<i>${esc(e.title.slice(0, 1))}</i></span>
+      <span class="hit-t"><small>Elegiste</small><b>${esc(e.title)}</b><small>${esc(e.author)}</small></span></div>`;
+  }
+  /* Muestra la portada en el formulario, y la cambia por una comprobada si la elegida no servía */
+  async function portadaForm(e) {
+    const p = () => { const c = $('#fCoverPrev'), u = $('#fCover'); if (c) c.innerHTML = coverThumb(e); if (u) u.value = /^data:/.test(e.cover) ? '' : e.cover; elegido(e); };
+    if (!e.title || /^data:/.test(e.cover)) return;
+    const antes = e.cover, n = e.busca = (e.busca || 0) + 1, clave = e.title + '|' + e.author;
+    if (!antes && $('#fCoverPrev')) $('#fCoverPrev').innerHTML = '<span class="girar">🔎</span>';
+    let u = '';
+    try { u = await buscarPortada(e); } catch (err) { if (editing === e && e.busca === n) p(); return; }
+    if (editing !== e || e.busca !== n || e.cover !== antes || clave !== e.title + '|' + e.author) return;
+    if (u) { e.cover = u; e.cv = 1; }
+    p();
+  }
+  $('#sheet').addEventListener('change', ev => {
+    if (!editing || (ev.target.id !== 'fTitle' && ev.target.id !== 'fAuthor')) return;
+    const e = editing, auto = !e.cover || e.auto; collectForm();
+    if (!auto || e.id && e.cover) return;
+    e.auto = true; e.cover = ''; delete e.cv; delete e.isbn; const u = $('#fCover'); if (u) u.value = '';
+    portadaForm(e);
+  });
+
+  /* Aviso único al actualizar, para quienes ya tenían libros */
+  if (!localStorage.getItem(KEY + ':aviso13')) {
+    localStorage.setItem(KEY + ':aviso13', '1');
+    if (db.books.length) setTimeout(() => { if (!editing && !viewing) aviso('Tu librero mejoró 🐥', 'En la nueva pestaña <b>Todos</b> ves tu biblioteca completa, y las portadas se agregan solas.<br><br><b>¿Te faltaban libros al importar?</b> Vuelve a importar el mismo archivo en <b>Ajustes → Importar</b>. Entran los que faltaban y no se repite ninguno.'); }, 600);
+  }
+
   /* ---------- Todos mis libros ---------- */
   let filtroTodos = 'all';
   function viewAll() {

@@ -26,13 +26,20 @@ ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","re
 ("tbr: viewTbr, stats","tbr: viewTbr, all: viewAll, stats"),
 ('<div class="sheet-bg" id="sheetBg">','<div id="portadas" role="status" hidden></div>\n<div class="sheet-bg" id="sheetBg">'),
 ("  nav.tabs {","  #portadas { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + var(--safe-bottom)); z-index: 5; background: #1f7790; color: #fff8ea; border-radius: 99px; padding: 8px 16px; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18); }\n  #portadas[hidden] { display: none; }\n  nav.tabs {"),
-("    render();\n    toast(msg);\n","    render();\n    toast(msg);\n    completarPortadas();\n"),("    if (!e.title) { toast(","    if (e.cv !== 1) delete e.cv;\n    if (!e.title) { toast("),(' accept="application/json,.json"',''),
+("    render();\n    toast(msg);\n","    render();\n    toast(msg);\n    completarPortadas();\n"),("[fromGoogle, fromOpenLibrary]","[fromPatito, fromGoogle, fromOpenLibrary]"),("blocked === 2 ?","blocked === 3 ?"),
+("    list.sort((a, b) => (b.lang === 'es') - (a.lang === 'es'));\n","    if (!list[0].isbn) list.sort((a, b) => (b.lang === 'es') - (a.lang === 'es'));\n"),
+("    e.cover = b.cover || e.cover;\n","    e.cover = b.cover || ''; e.isbn = b.isbn || ''; delete e.cv; delete e.auto; e.elegido = true;\n"),("    toast('Datos completados ✨');\n","    elegido(e);\n    toast('Datos completados ✨');\n"),
+("    if (b.cover) {\n      try { const d = await toDataURL","    if (b.isbn || !b.cover) { portadaForm(e); return; }\n    if (b.cover) {\n      try { const d = await toDataURL"),
+("    if (e.id) {\n      const i = db.books.findIndex","    if (e.cv !== 1) delete e.cv;\n    delete e.auto; delete e.busca; delete e.elegido; if (!e.isbn) delete e.isbn;\n    if (e.id) {\n      const i = db.books.findIndex"),
+("(list[0].cover ? '' :","(list[0].cover || list[0].isbn !== undefined ? '' :"),
+("  .find-row { display: flex;","  .girar { display: inline-block; animation: girar 1s ease-in-out infinite alternate; }\n  @keyframes girar { to { transform: rotate(25deg) scale(1.15); } }\n  @media (prefers-reduced-motion: reduce) { .girar { animation: none; } }\n  .find-row { display: flex;"),
+(' accept="application/json,.json"',''),
 ("b.status === 'read' && b.finished) : readIn(year)","b.status === 'read') : readIn(year)"),
 ("list.sort((a, b) => b.finished.localeCompare(a.finished))","list.sort((a, b) => (b.finished || '').localeCompare(a.finished || ''))"),
 ("const k = b.finished.slice(0, 7);","const k = (b.finished || '').slice(0, 7);"),
 ("${MONTH_NAMES[+g.k.slice(5, 7) - 1]}${allYears ? ' ' + g.k.slice(0, 4) : ''}","${g.k ? MONTH_NAMES[+g.k.slice(5, 7) - 1] + (allYears ? ' ' + g.k.slice(0, 4) : '') : 'Sin fecha de término'}"),
 ('<span class="label">Librero ${year}</span>',"<span class=\"label\">Librero${allYears ? '' : ' ' + year}</span>"),
-('<details class="fold paste">','<p class="hint" style="margin:12px 0 0">Importar acepta la copia de Patito Lector, tu biblioteca de Bookmory (.md) y listas CSV de Goodreads, StoryGraph u otras apps.</p>\n        <details class="fold paste">'))
+('<details class="fold paste">','<p class="hint" style="margin:12px 0 0">Importar acepta la copia de Patito Lector, tu biblioteca de Bookmory (.md) y listas CSV de Goodreads, StoryGraph u otras apps. ¿Te faltan libros? Importa el mismo archivo otra vez: entran los que faltan y no se repite ninguno.</p>\n        <details class="fold paste">'))
 for r,_,fs in os.walk(A):
     for f in fs:
         if f.endswith('.html'):

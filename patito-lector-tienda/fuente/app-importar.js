@@ -116,11 +116,11 @@
     const sinTitulo = filas - libros.length;
     if (!libros.length) return aviso('No encontré libros en ese archivo', 'Puedo leer la copia de Patito Lector (.json), tu biblioteca de Bookmory (.md) y listas <b>CSV</b> de Goodreads, StoryGraph u otra app, con una columna llamada «Título» o «Title».');
     /* Solo se salta lo que ya estaba guardado; dentro del archivo no se descarta nada */
-    const firma = b => (llano(b.title) || b.title) + '|' + (llano(b.author) || b.author), ids = new Set(db.books.map(b => b.id)), hay = new Map(), antes = JSON.stringify(db);
+    const firma = b => (llano(b.title) || b.title) + '|' + (llano(b.author) || b.author), ids = new Set(db.books.map(b => b.id)), hay = new Map(), puestas = [], antes = JSON.stringify(db);
     db.books.forEach(b => { const k = firma(b); hay.set(k, (hay.get(k) || []).concat(b)); });
     const nuevos = libros.filter(b => {
       const ya = (hay.get(firma(b)) || []).shift();
-      if (ya) { ['isbn', 'author', 'pages', 'started', 'finished', 'review', 'rating'].forEach(k => { if (!ya[k] && b[k]) ya[k] = b[k]; }); if ((!ya.cover || adivinada(ya.cover)) && b.cover && !adivinada(b.cover)) { ya.cover = b.cover; if (b.cv) ya.cv = b.cv; } return false; }
+      if (ya) { ['isbn', 'author', 'pages', 'started', 'finished', 'review', 'rating'].forEach(k => { if (!ya[k] && b[k]) ya[k] = b[k]; }); if ((!ya.cover || adivinada(ya.cover)) && b.cover && !adivinada(b.cover)) { puestas.push(ya); ya.cover = b.cover; if (b.cv) ya.cv = b.cv; } return false; }
       if (ids.has(b.id)) b.id = uid(); ids.add(b.id); return true;
     });
     const sanas = {}; Object.keys(metas).forEach(y => { if (/^\d{4}$/.test(y) && numero(metas[y]) > 0) sanas[y] = Math.round(numero(metas[y])); });
@@ -128,7 +128,7 @@
     let sinFotos = false;
     try { save(); } catch (e) {
       /* sin espacio en el teléfono: se guardan los libros sin las portadas incrustadas */
-      nuevos.forEach(b => { if (/^data:/.test(b.cover)) { b.cover = ''; delete b.spine; delete b.spineOf; } }); sinFotos = true;
+      nuevos.concat(puestas).forEach(b => { if (/^data:/.test(b.cover)) { b.cover = ''; delete b.spine; delete b.spineOf; } }); sinFotos = true;
       try { save(); } catch (e2) { db = Object.assign({ goals: {} }, JSON.parse(antes)); render(); return aviso('No queda espacio para guardar tus libros', 'Libera espacio en el navegador y vuelve a intentarlo. No se cambió nada de lo que ya tenías.'); }
     }
     const n = s => nuevos.filter(b => b.status === s).length, rep = libros.length - nuevos.length, plural = (x, a, b) => `<b>${x}</b> ${x === 1 ? a : b}`;

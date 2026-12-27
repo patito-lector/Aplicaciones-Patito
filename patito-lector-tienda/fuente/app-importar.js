@@ -19,7 +19,7 @@
       <div style="font-size:16px;line-height:1.45">${texto}</div><div class="actions"><button class="btn primary" data-act="cancel">Entendido</button></div></div>`;
     $('#sheet').scrollTop = 0; $('#sheetBg').classList.add('open'); $('#sheet').classList.add('open');
   }
-  const llano = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const llano = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const numero = s => { const n = parseFloat(String(s ?? '').replace(',', '.')); return isFinite(n) ? n : 0; };
   function fecha(s) {
     s = String(s ?? '').trim(); let m, a, b, c;
@@ -50,8 +50,10 @@
       id: /^[\w:.-]{1,80}$/.test(b.id || '') ? b.id : uid(), title: String(b.title).trim(), author: String(b.author || '').trim(), status: st,
       pages: Math.round(numero(b.pages)) || '', rating: Math.max(0, Math.min(5, numero(b.rating))), review: String(b.review || ''),
       tags: (Array.isArray(b.tags) ? b.tags : []).map(String), started: fecha(b.started), finished: fecha(b.finished), added: fecha(b.added) || today(),
-      priority: !!b.priority, cover: /^(https:|data:image\/)/.test(c) || (/^portadas\//.test(c) && ((window.BOOKMORY || {}).books || []).length) ? c : ''
+      priority: !!b.priority, isbn: String(b.isbn || '').replace(/[^\dXx]/g, ''), cover: /^(https:|data:image\/)/.test(c) || (/^portadas\//.test(c) && ((window.BOOKMORY || {}).books || []).length) ? c : ''
     });
+    if (o.cv !== 1 && !/^\d{4}-\d\d-\d\d$/.test(o.cv || '')) delete o.cv;
+    if (!o.isbn) delete o.isbn;
     if (!/^#[0-9a-f]{6}$/i.test(o.spine || '')) { delete o.spine; delete o.spineOf; }
     if (/^data:/.test(o.spineOf || '')) o.spineOf = coverKey(o.spineOf);
     return o;
@@ -65,7 +67,7 @@
         return { st: f('Estado'), ini: f('inicio'), fin: f('término'), r: f('valoración'), com: c ? c.split('\n').map(l => l.replace(/^ {2}/, '')).join('\n').trim() : '' };
       });
       const u = ls[ls.length - 1], st = u ? estado(u.st) || 'reading' : 'tbr', ini = u ? fecha(u.ini) : '';
-      return { id: 'bm-' + String(i + 1).padStart(3, '0'), source: 'bookmory', title: b.split('\n')[0].trim(), author: g('Autor/a'), pages: g('Páginas'), cover: portada(g('ISBN'), g('Enlace')),
+      return { id: 'bm-' + String(i + 1).padStart(3, '0'), source: 'bookmory', title: b.split('\n')[0].trim(), author: g('Autor/a'), pages: g('Páginas'), isbn: g('ISBN'), cover: portada(g('ISBN'), g('Enlace')),
         tags: g('Etiquetas').split(/\s+/).filter(x => x[0] === '#').map(x => x.slice(1)).slice(0, 5), status: st, started: ini,
         finished: st === 'read' || st === 'dnf' ? (u && fecha(u.fin)) || fecha(g('Fecha de última lectura terminada')) || ini : '',
         rating: st === 'read' ? numero(u.r) || numero(g('Última valoración')) : 0, review: ls.map(l => l.com).filter(Boolean).join('\n\n'), added: ini };
@@ -76,7 +78,7 @@
     let f = [], c = '', q = false;
     for (let i = 0; i < t.length; i++) {
       const x = t[i];
-      if (q) { if (x === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += x; }
+      if (q) { if (x === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else if (i + 1 >= t.length || t[i + 1] === sep || /[\r\n]/.test(t[i + 1])) q = false; else c += x; } else c += x; }
       else if (x === '"' && (!c || c === '=')) { q = true; c = ''; }
       else if (x === sep) { f.push(c); c = ''; }
       else if (x === '\n') { f.push(c.replace(/\r$/, '')); fs.push(f); f = []; c = ''; }
@@ -96,7 +98,7 @@
     return fs.slice(1).map(r => {
       const g = k => C[k] < 0 ? '' : (r[C[k]] || '').trim(), fin = fecha(g('finished')), nota = numero(g('rating'));
       const st = estado(g('status')) || (fin || nota ? 'read' : 'tbr');
-      return { id: uid(), title: g('title'), author: g('author'), pages: g('pages'), cover: g('cover') || portada(g('isbn13').replace(/[="]/g, '') || g('isbn').replace(/[="]/g, '')), status: st, rating: nota, started: fecha(g('started')),
+      return { id: uid(), title: g('title'), author: g('author'), pages: g('pages'), isbn: g('isbn13').replace(/[="]/g, '') || g('isbn').replace(/[="]/g, ''), cover: g('cover') || portada(g('isbn13').replace(/[="]/g, '') || g('isbn').replace(/[="]/g, '')), status: st, rating: nota, started: fecha(g('started')),
         finished: st === 'read' || st === 'dnf' ? fin : '', added: fecha(g('added')), review: g('review').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ''), tags: g('tags').split(/[,;]/).map(x => x.trim()).filter(x => x && !estado(x)).slice(0, 5) };
     });
   }
@@ -109,24 +111,37 @@
       catch (e) { return aviso('Los datos llegaron cortados', 'Falta una parte del final, algo que pasa al copiar textos muy largos en el teléfono. Usa <b>Importar</b> y elige el archivo completo.'); }
     } else if (/\n## \d+\. /.test('\n' + text)) libros = deBookmory('\n' + text.replace(/\r\n/g, '\n'));
     else libros = deCsv(text);
-    libros = Array.isArray(libros) ? libros.filter(b => b && typeof b === 'object' && String(b.title ?? '').trim()).map(limpio) : [];
+    const filas = Array.isArray(libros) ? libros.length : 0;
+    libros = filas ? libros.filter(b => b && typeof b === 'object' && String(b.title ?? '').trim()).map(limpio) : [];
+    const sinTitulo = filas - libros.length;
     if (!libros.length) return aviso('No encontré libros en ese archivo', 'Puedo leer la copia de Patito Lector (.json), tu biblioteca de Bookmory (.md) y listas <b>CSV</b> de Goodreads, StoryGraph u otra app, con una columna llamada «Título» o «Title».');
-    const firma = b => llano(b.title) + '|' + llano(b.author), ids = new Set(db.books.map(b => b.id)), hay = new Set(db.books.map(firma)), antes = { books: db.books.slice(), goals: db.goals };
-    const nuevos = libros.filter(b => { const k = firma(b); if (hay.has(k)) return false; hay.add(k); if (ids.has(b.id)) b.id = uid(); ids.add(b.id); return true; });
+    /* Solo se salta lo que ya estaba guardado; dentro del archivo no se descarta nada */
+    const firma = b => (llano(b.title) || b.title) + '|' + (llano(b.author) || b.author), ids = new Set(db.books.map(b => b.id)), hay = new Map(), antes = JSON.stringify(db);
+    db.books.forEach(b => { const k = firma(b); hay.set(k, (hay.get(k) || []).concat(b)); });
+    const nuevos = libros.filter(b => {
+      const ya = (hay.get(firma(b)) || []).shift();
+      if (ya) { ['isbn', 'author', 'pages', 'started', 'finished', 'review', 'rating'].forEach(k => { if (!ya[k] && b[k]) ya[k] = b[k]; }); if ((!ya.cover || adivinada(ya.cover)) && b.cover && !adivinada(b.cover)) { ya.cover = b.cover; if (b.cv) ya.cv = b.cv; } return false; }
+      if (ids.has(b.id)) b.id = uid(); ids.add(b.id); return true;
+    });
     const sanas = {}; Object.keys(metas).forEach(y => { if (/^\d{4}$/.test(y) && numero(metas[y]) > 0) sanas[y] = Math.round(numero(metas[y])); });
     db.books = db.books.concat(nuevos); db.goals = Object.assign(sanas, db.goals);
     let sinFotos = false;
     try { save(); } catch (e) {
       /* sin espacio en el teléfono: se guardan los libros sin las portadas incrustadas */
       nuevos.forEach(b => { if (/^data:/.test(b.cover)) { b.cover = ''; delete b.spine; delete b.spineOf; } }); sinFotos = true;
-      try { save(); } catch (e2) { db.books = antes.books; db.goals = antes.goals; render(); return aviso('No queda espacio para guardar tus libros', 'Libera espacio en el navegador y vuelve a intentarlo. No se cambió nada de lo que ya tenías.'); }
+      try { save(); } catch (e2) { db = Object.assign({ goals: {} }, JSON.parse(antes)); render(); return aviso('No queda espacio para guardar tus libros', 'Libera espacio en el navegador y vuelve a intentarlo. No se cambió nada de lo que ya tenías.'); }
     }
     const n = s => nuevos.filter(b => b.status === s).length, rep = libros.length - nuevos.length, plural = (x, a, b) => `<b>${x}</b> ${x === 1 ? a : b}`;
     if (nuevos.length) {
-      tab = n('read') ? 'read' : n('reading') ? 'read' : 'tbr'; query = ''; $('#search').value = ''; allYears = n('read') > 0; tbrFilter = 'all';
+      tab = 'all'; filtroTodos = 'all'; query = ''; $('#search').value = ''; allYears = true; tbrFilter = 'all';
     }
     render(); window.scrollTo(0, 0);
     const partes = [[n('read'), 'leído', 'leídos'], [n('reading'), 'en lectura', 'en lectura'], [n('tbr'), 'por leer', 'por leer'], [n('paused'), 'en pausa', 'en pausa'], [n('dnf'), 'abandonado', 'abandonados']].filter(p => p[0]).map(p => plural(...p));
-    aviso(nuevos.length ? `¡Listo! ${nuevos.length} libro${nuevos.length === 1 ? '' : 's'} en tu librero 🐥` : 'Esos libros ya estaban', (nuevos.length ? partes.join(' · ') + (n('read') ? '<br><br>Los leídos están en <b>Leídos → Todos los años</b>.' : '') + (n('tbr') + n('paused') + n('dnf') ? '<br>Los demás están en <b>TBR</b>.' : '') : 'No agregué ninguno repetido.')
-      + (nuevos.length && rep ? `<br><br>${plural(rep, 'ya estaba y no se repitió', 'ya estaban y no se repitieron')}.` : '') + (sinFotos ? '<br><br>Tu teléfono no tenía espacio para las portadas, así que los guardé sin ellas.' : ''));
+    aviso(nuevos.length ? `¡Listo! ${nuevos.length} libro${nuevos.length === 1 ? '' : 's'} agregado${nuevos.length === 1 ? '' : 's'} 🐥` : 'Esos libros ya estaban',
+      (nuevos.length ? partes.join(' · ') + '<br><br>' : 'No agregué ninguno repetido.<br><br>') + `Ahora tienes <b>${db.books.length}</b> en total. Los ves todos en <b>Todos</b>.`
+      + (nuevos.length && rep ? `<br><br>${plural(rep, 'ya estaba y no se repitió', 'ya estaban y no se repitieron')}.` : '')
+      + (sinTitulo ? `<br><br>${plural(sinTitulo, 'fila del archivo venía sin título, así que no entró', 'filas del archivo venían sin título, así que no entraron')}.` : '')
+      + (sinFotos ? '<br><br>No había espacio para las portadas que traía el archivo; las busco de nuevo en internet.' : '')
+      + (db.books.some(faltaPortada) ? '<br><br>Las portadas se van agregando solas en unos minutos. Deja la app abierta.' : ''));
+    completarPortadas();
   }

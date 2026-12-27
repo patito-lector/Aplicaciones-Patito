@@ -14,12 +14,19 @@ def ed(f,*rs):
     open(f,'w').write(t)
 open(os.path.join(A,'lecturas/bookmory.js'),'w').write('window.BOOKMORY = { books: [] };\n')
 ed('index.html',('href="sitio/index.html"','href="https://patitolector.cl/"'))
-ed('sw.js',(",\n  'sitio/', 'sitio/index.html'",''),("patito-lector-v","patito-lector-web-"+V+"-v"))
+ed('sw.js',("url.origin !== location.origin) return;","url.origin !== location.origin || url.searchParams.has('rest_route')) return;"),(",\n  'sitio/', 'sitio/index.html'",''),("patito-lector-v","patito-lector-web-"+V+"-v"))
 # importar desde otras apps y mostrar los leídos sin fecha
 t=open(os.path.join(A,'lecturas/index.html')).read()
 i=t.index("  $('#importFile').addEventListener('change'");j=t.index('  let tt;\n',i)
-open(os.path.join(A,'lecturas/index.html'),'w').write(t[:i]+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-importar.js')).read()+'\n'+t[j:])
-ed('lecturas/index.html',(' accept="application/json,.json"',''),
+open(os.path.join(A,'lecturas/index.html'),'w').write(t[:i]+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-importar.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.js')).read()+'\n'+t[j:])
+ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","reading.length && (allYears || year === thisYear)"),
+('<button data-tab="stats">','<button data-tab="all"><span class="ic">📖</span>Todos</button>\n  <button data-tab="stats">'),
+("tbr: 'Por leer', stats:","tbr: 'Por leer', all: 'Todos', stats:"),
+("(tab === 'read' || tab === 'tbr') ? '' : 'none'","(tab === 'read' || tab === 'tbr' || tab === 'all') ? '' : 'none'"),
+("tbr: viewTbr, stats","tbr: viewTbr, all: viewAll, stats"),
+('<div class="sheet-bg" id="sheetBg">','<div id="portadas" role="status" hidden></div>\n<div class="sheet-bg" id="sheetBg">'),
+("  nav.tabs {","  #portadas { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + var(--safe-bottom)); z-index: 5; background: #1f7790; color: #fff8ea; border-radius: 99px; padding: 8px 16px; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18); }\n  #portadas[hidden] { display: none; }\n  nav.tabs {"),
+("    render();\n    toast(msg);\n","    render();\n    toast(msg);\n    completarPortadas();\n"),("    if (!e.title) { toast(","    if (e.cv !== 1) delete e.cv;\n    if (!e.title) { toast("),(' accept="application/json,.json"',''),
 ("b.status === 'read' && b.finished) : readIn(year)","b.status === 'read') : readIn(year)"),
 ("list.sort((a, b) => b.finished.localeCompare(a.finished))","list.sort((a, b) => (b.finished || '').localeCompare(a.finished || ''))"),
 ("const k = b.finished.slice(0, 7);","const k = (b.finished || '').slice(0, 7);"),
@@ -33,7 +40,7 @@ for r,_,fs in os.walk(A):
 php=re.search(r"r'''(<\?php.*?)'''",G('show',R+':tools/wordpress-plugin.py').decode(),re.S)[1]
 for a,b in(('Version: 1.0.0','Version: '+V),("plugins_url('app/', __FILE__)","plugins_url('app/index.html', __FILE__)")):
     assert php.count(a)==1,a;php=php.replace(a,b)
-open(os.path.join(P,'patito-lector-app.php'),'w').write(php)
+open(os.path.join(P,'patito-lector-app.php'),'w').write(php.rstrip()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.php')).read())
 Z=os.path.join(S,'patito-lector-app.zip')
 with zipfile.ZipFile(Z,'w',zipfile.ZIP_DEFLATED) as z:
     for r,_,fs in os.walk(P):

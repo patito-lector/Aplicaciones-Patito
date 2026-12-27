@@ -153,12 +153,16 @@ function patito_app_buscar($r) {
             'year' => (string) ($o['first_publish_year'] ?? ''), 'lang' => in_array('spa', (array) ($o['language'] ?? array()), true) ? 'es' : '', 'isbn' => '', 'j' => $j, 'c' => empty($o['cover_i']) ? 0 : 2,
             'cover' => empty($o['cover_i']) ? '' : 'https://covers.openlibrary.org/b/id/' . (int) $o['cover_i'] . '-M.jpg');
     }
+    // ¿Escribieron un título o un autor? Si 5 o más libros con ese título son de una misma persona, es un título
+    $lq = patito_app_llano($q); $de = array();
+    foreach ($ops as $o) if (strpos(patito_app_llano($o['title']), $lq) !== false && ($z = explode(' ', patito_app_llano(explode(',', $o['author'])[0]))) && end($z) !== '' && strpos(' ' . $lq . ' ', ' ' . end($z) . ' ') === false) $de[end($z)] = ($de[end($z)] ?? 0) + 1;
+    if ($de && max($de) >= 5) $porAutor = false;
     foreach ($ops as &$o) {
         $tt = patito_app_llano($o['title']); $todo = ' ' . $tt . ' ' . patito_app_llano($o['author']); $si = 0;
         foreach ($pal as $w) if (strpos($todo, ' ' . $w) !== false) $si++;
         $cub = $pal ? $si / count($pal) : 0; $sa = 0;
         foreach ($pal as $w) if (strpos(' ' . patito_app_llano($o['author']), ' ' . $w) !== false) $sa++;
-        $extra = ($pal && $sa === count($pal) ? 1.2 : 0) - ($o['author'] === '' ? .6 : 0) - ($porAutor && strpos($tt, patito_app_llano($q)) !== false ? 1.8 : 0); similar_text(patito_app_llano($q), patito_app_llano(patito_app_corto($o['title'])), $p);
+        $extra = ($porAutor && $pal && $sa === count($pal) ? 1.2 : 0) - ($o['author'] === '' ? .6 : 0) - ($porAutor && strpos($tt, patito_app_llano($q)) !== false ? 1.8 : 0); similar_text(patito_app_llano($q), patito_app_llano(patito_app_corto($o['title'])), $p);
         $o['p'] = $es_isbn ? 5 : ($o['title'] === '' || $cub < .6 ? 0 : $cub * 3 + $extra + $p / 100 + $o['c'] * .35 + ($o['lang'] === 'es' ? .5 : ($o['lang'] === 'en' ? .1 : -.4)) - $o['j'] / 60 - (preg_match('/\b(resumen|summary|guia|study guide|analysis|workbook|sampler|sneak peek|box ?set|boxed|bundle|(book|ebook) (set|collection)|books (collection|set)|complete .*(series|collection)|series collection|estuche|pack)\b/', $tt) ? 1.5 : 0));
     }
     unset($o);

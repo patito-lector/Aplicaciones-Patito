@@ -18,14 +18,17 @@ ed('sw.js',("url.origin !== location.origin) return;","url.origin !== location.o
 # importar desde otras apps y mostrar los leídos sin fecha
 t=open(os.path.join(A,'lecturas/index.html')).read()
 i=t.index("  $('#importFile').addEventListener('change'");j=t.index('  let tt;\n',i)
-open(os.path.join(A,'lecturas/index.html'),'w').write(t[:i]+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-importar.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.js')).read()+'\n'+t[j:])
+open(os.path.join(A,'lecturas/index.html'),'w').write(t[:i]+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-importar.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.js')).read()+'\n'+t[j:])
 ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","reading.length && (allYears || year === thisYear)"),
-('<button data-tab="stats">','<button data-tab="all"><span class="ic">📖</span>Todos</button>\n  <button data-tab="stats">'),
-("tbr: 'Por leer', stats:","tbr: 'Por leer', all: 'Todos', stats:"),
-("(tab === 'read' || tab === 'tbr') ? '' : 'none'","(tab === 'read' || tab === 'tbr' || tab === 'all') ? '' : 'none'"),
-("tbr: viewTbr, stats","tbr: viewTbr, all: viewAll, stats"),
+('<button data-tab="stats">','<button data-tab="club"><span class="ic">💬</span>Club</button>\n  <button data-tab="all"><span class="ic">📖</span>Todos</button>\n  <button data-tab="stats">'),
+("tbr: 'Por leer', stats:","tbr: 'Por leer', all: 'Todos', club: 'Club', stats:"),
+("(tab === 'read' || tab === 'tbr') ? '' : 'none'","(tab === 'read' || tab === 'tbr' || tab === 'all' || (tab === 'club' && club.vista === 'muro')) ? '' : 'none';\n    $('#search').placeholder = tab === 'club' ? 'Buscar libro, autor o apodo…' : 'Buscar título, autor o etiqueta…'"),
+("$('#fab').style.display = tab === 'more'","$('#fab').style.display = tab === 'more' || tab === 'club'"),
+("tbr: viewTbr, stats","tbr: viewTbr, all: viewAll, club: viewClub, stats"),
 ('<div class="sheet-bg" id="sheetBg">','<div id="portadas" role="status" hidden></div>\n<div class="sheet-bg" id="sheetBg">'),
-("  nav.tabs {","  #portadas { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + var(--safe-bottom)); z-index: 5; background: #1f7790; color: #fff8ea; border-radius: 99px; padding: 8px 16px; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18); }\n  #portadas[hidden] { display: none; }\n  nav.tabs {"),
+('<div class="actions"><button class="btn ghost" data-act="cancel">Cerrar</button>',"${b.status === 'read' ? '<button class=\"btn ghost\" style=\"width:100%;margin-top:14px\" data-cl=\"recomendar1\">💬 Recomendar en el Club</button>' : ''}\n        <div class=\"actions\"><button class=\"btn ghost\" data-act=\"cancel\">Cerrar</button>"),
+("tab = b.dataset.tab; query = '';","tab = b.dataset.tab; club.vista = 'muro'; club.libro = null; query = '';"),
+("  nav.tabs {",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.css')).read()+"  #portadas { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + var(--safe-bottom)); z-index: 5; background: #1f7790; color: #fff8ea; border-radius: 99px; padding: 8px 16px; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18); }\n  #portadas[hidden] { display: none; }\n  nav.tabs {"),
 ("    render();\n    toast(msg);\n","    render();\n    toast(msg);\n    completarPortadas();\n"),("[fromGoogle, fromOpenLibrary]","[fromPatito, fromGoogle, fromOpenLibrary]"),("blocked === 2 ?","blocked === 3 ?"),
 ("    list.sort((a, b) => (b.lang === 'es') - (a.lang === 'es'));\n","    if (!list[0].isbn) list.sort((a, b) => (b.lang === 'es') - (a.lang === 'es'));\n"),
 ("    e.cover = b.cover || e.cover;\n","    e.cover = b.cover || ''; e.isbn = b.isbn || ''; delete e.cv; delete e.auto; e.elegido = true;\n"),("    toast('Datos completados ✨');\n","    elegido(e);\n    toast('Datos completados ✨');\n"),
@@ -47,7 +50,7 @@ for r,_,fs in os.walk(A):
 php=re.search(r"r'''(<\?php.*?)'''",G('show',R+':tools/wordpress-plugin.py').decode(),re.S)[1]
 for a,b in(('Version: 1.0.0','Version: '+V),("plugins_url('app/', __FILE__)","plugins_url('app/index.html', __FILE__)")):
     assert php.count(a)==1,a;php=php.replace(a,b)
-open(os.path.join(P,'patito-lector-app.php'),'w').write(php.rstrip()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.php')).read())
+open(os.path.join(P,'patito-lector-app.php'),'w').write(php.rstrip()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.php')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.php')).read())
 Z=os.path.join(S,'patito-lector-app.zip')
 with zipfile.ZipFile(Z,'w',zipfile.ZIP_DEFLATED) as z:
     for r,_,fs in os.walk(P):

@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:C;src:url(croissant-one.woff2)}@font-face{font-family:J;src:url(josefin-sans.woff2);font-weight:100 700}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:J}
+.esc{position:absolute;inset:0;overflow:hidden}.r{background:#d28faf;color:#fff8ea}.a{background:#a7d7e5;color:#1f5668}.m{background:#fff8ea;color:#43203a}
+h1{font:400 92px/1.08 C}.m h1{color:#a8577f}p{font-size:46px;line-height:1.28;margin-top:18px}
+.t{position:absolute;left:70px;right:70px;top:230px;text-align:center}
+.f{position:absolute;left:206px;top:610px;width:668px;height:1410px;border:14px solid #43203a;border-radius:76px;overflow:hidden;background:#fff;box-shadow:0 30px 60px rgba(67,32,58,.32)}
+iframe{border:0;width:390px;height:844px;transform:scale(1.641);transform-origin:0 0}
+.s{position:absolute}.o{position:absolute;border-radius:50%;background:#fff8ea}
+.d{position:absolute;width:560px;left:260px}#dedo{position:absolute;width:90px;height:90px;margin:-45px;border-radius:50%;background:rgba(67,32,58,.35);border:5px solid rgba(255,248,234,.9);opacity:0;z-index:9}
+.u{display:inline-block;background:#fff8ea;color:#a8577f;border-radius:99px;padding:34px 54px 22px;font-size:60px;font-weight:700}
+.e{position:absolute;right:26px;top:1390px;font-size:26px;line-height:1.1;text-align:center;font-weight:700;background:#a7d7e5;color:#1f5668;border-radius:22px;padding:16px 16px 10px;z-index:5}
+</style><body><script>
+const q=new URLSearchParams(location.search).get('e'),E={intro:['r'],librero:['m','Tu librero<br>con portadas','Todo lo que lees, en un solo lugar.'],buscar:['a','Busca y agrega<br>al tiro','Escribe el título y elige tu edición.'],ano:['r','Tu año lector','Tu reto, tus páginas y tus favoritos.'],club:['m','El Club de Patito','Recomienda y encuentra<br>tu próxima lectura.'],pomo:['a','Lee junto a Patito','Concéntrate en su compañía.'],fin:['r']}[q];
+const st=[[95,760,66],[985,700,44],[85,1450,66],[985,1130,44]],c={r:'#fff8ea',a:'#fff8ea',m:'#d28faf'}[E[0]];
+const L='/wp-content/plugins/patito-lector-app/app/';
+document.body.innerHTML=`<div class="esc ${E[0]}">${q==='intro'||q==='fin'?'<div class="o"></div>':''}${st.map(([x,y,s])=>`<span class="s" style="left:${x-30}px;top:${y}px;color:${c};font-size:${s}px">✦</span>`).join('')}
+${q==='intro'?'<div class="t"><h1 style="font-size:120px"><span class="w">¡Patito Lector</span><br><span class="w">ya tiene app!</span></h1></div>':q==='fin'?'<div class="t"><h1 style="font-size:104px"><span class="w">Descúbrela gratis</span></h1><p class="w" style="display:block;font-size:50px">Sin crear una cuenta</p><div class="w" style="margin-top:44px"><span class="u">patitolector.cl/app</span></div></div>':`<div class="t"><h1 class="w">${E[1]}</h1><p class="w" style="display:block">${E[2]}</p></div><div class="f"><iframe src="${L}${q==='pomo'?'pomodoro':'lecturas'}/index.html"></iframe></div>${q==='club'?'<div class="e">Reseñas<br>de ejemplo</div>':''}`}
+${q==='intro'||q==='fin'?'<img class="d">':''}</div><div id="dedo"></div>`;
+const $=s=>document.querySelector(s),cl=x=>Math.max(0,Math.min(1,x)),sal=x=>1-Math.pow(1-cl(x),3),reb=x=>{x=cl(x);return 1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2)};
+window.cuadro=async t=>{
+ document.querySelectorAll('.w').forEach((w,i)=>{const k=reb((t-.08-i*.16)/.5);w.style.display=w.tagName==='SPAN'?'inline-block':'block';w.style.opacity=cl((t-.08-i*.16)/.2);w.style.transform=`translateY(${(1-k)*70}px)`});
+ document.querySelectorAll('.s').forEach((s,i)=>{s.style.transform=`rotate(${Math.sin(t*1.6+i)*18}deg) scale(${1+.22*Math.sin(t*3+i*1.7)})`});
+ const f=$('.f');if(f){const k=sal(t/.6);f.style.transform=`translateY(${(1-k)*900}px) rotate(${(1-k)*5}deg)`}
+ const e=$('.e');if(e)e.style.opacity=cl((t-.5)/.2);
+ const d=$('.d');if(d){const k=reb((t-.15)/.7),w=q==='intro'?690:600,y=q==='intro'?700:800,o=$('.o');d.style.cssText=`width:${w}px;left:${540-w/2}px;top:${y+(1-k)*900}px`;const D=sal(t/.6)*(q==='intro'?1000:880);o.style.cssText=`opacity:.28;width:${D}px;height:${D}px;left:${540-D/2}px;top:${(q==='intro'?1200:1235)-D/2}px`;const n=`d${String(Math.floor(t*30)%120).padStart(3,'0')}.webp`;if(!d.src.endsWith(n)){d.src=n;await d.decode()}}
+};
+window.toque=(x,y,k)=>{const d=$('#dedo');d.style.left=x+'px';d.style.top=y+'px';d.style.opacity=k<=0||k>=1?0:Math.min(1,k*4,(1-k)*3);d.style.transform=`scale(${1.5-.6*sal(k*2)})`};
+</script>

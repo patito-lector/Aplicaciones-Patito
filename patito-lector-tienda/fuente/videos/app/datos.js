@@ -1,0 +1,6 @@
+const fs=require('fs');eval(fs.readFileSync('vid/L.js','utf8').replace('const L','globalThis.L'));
+const port=async(t,a)=>(await(await fetch('http://localhost:8150/?'+new URLSearchParams({rest_route:'/patito-lector/v1/portada',t,a}))).json()).url;
+(async()=>{const bs=await Promise.all(L.map(async([t,a,r,f,pg,g],i)=>({id:'x'+i,title:t,author:a,rating:r,finished:f,started:f.slice(0,8)+'01',added:f,pages:pg,tags:[g.toLowerCase()],status:'read',review:'',cover:await port(t,a),cv:1})));
+fs.writeFileSync('vid/books.json',JSON.stringify(bs));console.log(bs.filter(b=>!b.cover).length);
+if(0)for(const [ll,ap,d,t,a,e,rs,g,sp] of [['b','Ejemplo Dos',2,'Cumbres borrascosas','Emily Brontë',4.5,'Al final entendí por qué no podían vivir el uno sin el otro.',['clasicos','romance'],true],['a','Ejemplo Uno',1,'La biblioteca de la medianoche','Matt Haig',5,'Me hizo mirar mi propia vida con más cariño.',['otros'],false]])
+console.log((await fetch('http://localhost:8150/?rest_route=/patito-lector/v1/club/enviar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({llave:ll.repeat(48),apodo:ap,dibujo:d,titulo:t,autora:a,portada:await port(t,a),estrellas:e,resena:rs,generos:g,spoiler:sp,adulto:false,reglas:true})})).status)})()

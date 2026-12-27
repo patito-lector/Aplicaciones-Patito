@@ -15,6 +15,17 @@ def ed(f,*rs):
 open(os.path.join(A,'lecturas/bookmory.js'),'w').write('window.BOOKMORY = { books: [] };\n')
 ed('index.html',('href="sitio/index.html"','href="https://patitolector.cl/"'))
 ed('sw.js',(",\n  'sitio/', 'sitio/index.html'",''),("patito-lector-v","patito-lector-web-"+V+"-v"))
+# importar desde otras apps y mostrar los leídos sin fecha
+t=open(os.path.join(A,'lecturas/index.html')).read()
+i=t.index("  $('#importFile').addEventListener('change'");j=t.index('  let tt;\n',i)
+open(os.path.join(A,'lecturas/index.html'),'w').write(t[:i]+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-importar.js')).read()+'\n'+t[j:])
+ed('lecturas/index.html',(' accept="application/json,.json"',''),
+("b.status === 'read' && b.finished) : readIn(year)","b.status === 'read') : readIn(year)"),
+("list.sort((a, b) => b.finished.localeCompare(a.finished))","list.sort((a, b) => (b.finished || '').localeCompare(a.finished || ''))"),
+("const k = b.finished.slice(0, 7);","const k = (b.finished || '').slice(0, 7);"),
+("${MONTH_NAMES[+g.k.slice(5, 7) - 1]}${allYears ? ' ' + g.k.slice(0, 4) : ''}","${g.k ? MONTH_NAMES[+g.k.slice(5, 7) - 1] + (allYears ? ' ' + g.k.slice(0, 4) : '') : 'Sin fecha de término'}"),
+('<span class="label">Librero ${year}</span>',"<span class=\"label\">Librero${allYears ? '' : ' ' + year}</span>"),
+('<details class="fold paste">','<p class="hint" style="margin:12px 0 0">Importar acepta la copia de Patito Lector, tu biblioteca de Bookmory (.md) y listas CSV de Goodreads, StoryGraph u otras apps.</p>\n        <details class="fold paste">'))
 for r,_,fs in os.walk(A):
     for f in fs:
         if f.endswith('.html'):

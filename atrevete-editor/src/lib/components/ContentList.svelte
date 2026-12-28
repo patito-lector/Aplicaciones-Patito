@@ -3,18 +3,22 @@
 <script lang="ts">
   import { editor } from '../editor/editor.svelte';
   import { listContents, summaryOf } from '../model/content';
+  import type { Node } from '../model/page';
 
   const contents = $derived(listContents(editor.nodes));
+  const isCurrent = (node: Node) => editor.selectedId === node.id;
 </script>
 
-<h2 class="panel-title">Contenido de la página</h2>
-<p class="mb-2 text-xs text-stone-500">Toca algo en la página o elígelo aquí.</p>
-<ul class="text-sm">
+<h2 class="panel-title">Contenido</h2>
+<p class="mb-3 text-xs leading-relaxed text-white/60">Toca algo en la página o elígelo en esta lista.</p>
+<ul>
   {#each contents as node (node.id)}
     <li>
       <button
-        class={['w-full cursor-pointer truncate rounded px-2 py-1 text-left hover:bg-stone-100', /^h[1-6]$/.test(node.tag ?? '') && 'font-semibold', editor.selectedId === node.id && 'bg-blue-100']}
+        class={['row', /^h[1-6]$/.test(node.tag ?? '') && 'mt-3 font-semibold text-white']}
+        aria-current={isCurrent(node)}
         onclick={() => editor.select(node.id)}
+        {@attach (row) => { if (isCurrent(node)) row.scrollIntoView({ block: 'nearest' }); }}
       >
         {summaryOf(node)}
       </button>

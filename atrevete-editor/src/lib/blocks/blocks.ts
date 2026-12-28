@@ -1,9 +1,11 @@
 // Catálogo de bloques del panel izquierdo.
 // Para añadir un bloque nuevo basta con agregar una entrada aquí.
+import type { IconName } from '../components/Icon.svelte';
 import { newId, type Node } from '../model/page';
 
 export interface Block {
   label: string;
+  icon: IconName;
   create: () => Node;
 }
 
@@ -27,14 +29,15 @@ const PLACEHOLDER_IMAGE =
   );
 
 export const blocks: Block[] = [
-  { label: 'Sección', create: () => element('section', 'px-6 py-16') },
-  { label: 'Columnas', create: () => element('div', 'grid gap-6 md:grid-cols-2', [element('div', ''), element('div', '')]) },
-  { label: 'Título', create: () => element('h2', 'text-3xl font-bold', [text('Nuevo título')]) },
-  { label: 'Párrafo', create: () => element('p', 'text-base', [text('Escribe aquí tu texto.')]) },
-  { label: 'Imagen', create: () => element('img', 'w-full rounded-lg', [], { src: PLACEHOLDER_IMAGE, alt: '' }) },
+  { label: 'Sección', icon: 'section', create: () => element('section', 'px-6 py-16') },
+  { label: 'Columnas', icon: 'columns', create: () => element('div', 'grid gap-6 md:grid-cols-2', [element('div', ''), element('div', '')]) },
+  { label: 'Título', icon: 'heading', create: () => element('h2', 'text-3xl font-bold', [text('Nuevo título')]) },
+  { label: 'Párrafo', icon: 'text', create: () => element('p', 'text-base', [text('Escribe aquí tu texto.')]) },
+  { label: 'Imagen', icon: 'image', create: () => element('img', 'w-full rounded-lg', [], { src: PLACEHOLDER_IMAGE, alt: '' }) },
   {
     label: 'Botón',
+    icon: 'button',
     create: () =>
-      element('a', 'inline-block rounded-lg bg-stone-900 px-5 py-3 text-white', [text('Contáctanos')], { href: '#' }),
+      element('a', 'inline-block rounded-lg bg-black px-5 py-3 text-white', [text('Contáctanos')], { href: '#' }),
   },
 ];

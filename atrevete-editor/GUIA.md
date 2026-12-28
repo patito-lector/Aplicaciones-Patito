@@ -40,6 +40,18 @@ del iframe directamente ni se lee la página desde él.
 | `components/NodeView.svelte` | Dibuja un nodo y sus hijos |
 | `components/NodeInspector.svelte` | Edita contenido, atributos y estilos |
 
+## Aspecto
+
+La marca está en `src/app.css`: negro, blanco y naranja (`--color-brand`), con Unbounded en
+títulos y Manrope en el resto. Tres reglas para que siga pareciendo Atrévete:
+
+- El naranja se usa solo en lo seleccionado, en Guardar y en el campo activo. Sobre naranja va
+  texto negro; el texto naranja sobre blanco no se lee bien.
+- Los grises son blanco o negro con transparencia (`text-white/60`), nunca un color nuevo.
+- El logo de `src/assets/` es el original. No se redibuja ni se cambia de color.
+
+En pantallas de menos de 64rem los paneles se abren de a uno sobre la página (`App.svelte`).
+
 ## Recetas
 
 **Añadir un bloque**: una entrada en `blocks.ts`.

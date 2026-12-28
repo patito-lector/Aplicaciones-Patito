@@ -8,18 +8,20 @@
   import { mount, unmount } from 'svelte';
   import { editor } from '../editor/editor.svelte';
   import PageView from './PageView.svelte';
+  import SelectionBox from './SelectionBox.svelte';
 
   let { width }: { width: string } = $props();
-  let frame: HTMLIFrameElement;
+  let frame = $state.raw<HTMLIFrameElement>()!;
   let doc = $state.raw<Document | null>(null);
 
-  const srcdoc = `<!doctype html><html><head><meta charset="utf-8">
+  const srcdoc = `<!doctype html><html${editor.clientMode ? ' data-client' : ''}><head><meta charset="utf-8">
     <style type="text/tailwindcss" id="theme-css">@import "tailwindcss";</style>
     <style id="page-css"></style>
     <style>
       [data-editable] { cursor: pointer; }
-      [data-editable]:hover { outline: 1px dashed #60a5fa; outline-offset: -1px; }
-      [data-node-id][data-selected] { outline: 2px solid #2563eb; outline-offset: -2px; }
+      /* Marca un solo elemento: el que quedaría seleccionado al hacer clic. */
+      html:not([data-client]) [data-editable]:hover:not(:has([data-editable]:hover)),
+      html[data-client] [data-editable]:hover:not([data-editable] [data-editable]) { outline: 1px dashed #ff5800; }
       /* Solo cajas vacías sin estilos: las decorativas de una plantilla no se tocan. */
       div:empty:is([class=""], :not([class])):not([style]) { min-height: 4rem; background: repeating-linear-gradient(45deg, #0000 0 8px, #0001 8px 16px); }
       iframe, video { pointer-events: none; }
@@ -47,9 +49,17 @@
   $effect(() => {
     if (!doc || !editor.selectedId) return;
     const element = doc.querySelector(`[data-node-id="${CSS.escape(editor.selectedId)}"]`);
-    if (!element) return;
+    const view = doc.defaultView;
+    if (!element || !view) return;
+    // En el teléfono, el panel para editar tapa la mitad inferior de la página.
+    const covered = matchMedia('(width < 64rem)').matches;
+    const visible = view.innerHeight * (covered ? 0.45 : 1);
+    if (covered) doc.body.style.paddingBottom = `${view.innerHeight - visible}px`;
     const { top, bottom } = element.getBoundingClientRect();
-    if (bottom < 0 || top > doc.documentElement.clientHeight) element.scrollIntoView({ block: 'center' });
+    if (bottom < 0 || top > visible - 40) view.scrollBy({ top: top - visible / 3, behavior: 'instant' });
+    return () => {
+      doc!.body.style.paddingBottom = '';
+    };
   });
 
   $effect(() => {
@@ -82,11 +92,14 @@
   });
 </script>
 
-<iframe
-  bind:this={frame}
-  {srcdoc}
-  title="Vista previa"
-  class="mx-auto h-full max-w-full bg-white shadow"
-  style:width
-  onload={() => (doc = frame.contentDocument)}
-></iframe>
+<div class="relative h-full overflow-hidden">
+  <iframe
+    bind:this={frame}
+    {srcdoc}
+    title="Vista previa"
+    class="mx-auto h-full max-w-full bg-white"
+    style:width
+    onload={() => (doc = frame.contentDocument)}
+  ></iframe>
+  {#if doc}<SelectionBox {doc} {frame} />{/if}
+</div>

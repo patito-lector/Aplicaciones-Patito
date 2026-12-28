@@ -20,4 +20,4 @@
 
 {#snippet children()}{#each node.children ?? [] as child (child.id)}<Self node={child} svg={inSvg && node.tag !== 'foreignObject'} />{/each}{/snippet}
 
-{#if node.kind === 'text'}{node.value}{:else if isSafeTag(node.tag)}{#if isVoid(node)}<svelte:element this={node.tag} {...attributes} class={node.classes?.join(' ')} data-node-id={node.id} data-selected={editor.selectedId === node.id || undefined} data-editable={editable} />{:else}<svelte:element this={node.tag} xmlns={inSvg ? SVG : undefined} {...attributes} class={node.classes?.join(' ')} data-node-id={node.id} data-selected={editor.selectedId === node.id || undefined} data-editable={editable}>{@render children()}</svelte:element>{/if}{/if}
+{#if node.kind === 'text'}{node.value}{:else if isSafeTag(node.tag)}{#if isVoid(node)}<svelte:element this={node.tag} {...attributes} class={node.classes?.join(' ')} data-node-id={node.id} data-editable={editable} />{:else}<svelte:element this={node.tag} xmlns={inSvg ? SVG : undefined} {...attributes} class={node.classes?.join(' ')} data-node-id={node.id} data-editable={editable}>{@render children()}</svelte:element>{/if}{/if}

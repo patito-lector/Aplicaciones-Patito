@@ -32,7 +32,8 @@ export function contentOf(nodes: Node[], id: string): Node | null {
   return null;
 }
 
-const contains = (node: Node, id: string): boolean =>
+/** Si el nodo es el del id o lo tiene dentro. */
+export const contains = (node: Node, id: string): boolean =>
   node.id === id || (node.children ?? []).some((child) => contains(child, id));
 
 export type Field =

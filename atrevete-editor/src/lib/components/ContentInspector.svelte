@@ -14,7 +14,6 @@
   const rows = $derived(fields.map((field) => ({ field, target: locate([node], field.id)?.node })));
 </script>
 
-<h2 class="panel-title">Editar contenido</h2>
 <div class="space-y-3">
   {#each rows as { field, target } (field.kind === 'text' ? field.id : `${field.id}:${field.name}`)}
     {#if target && field.kind === 'text'}

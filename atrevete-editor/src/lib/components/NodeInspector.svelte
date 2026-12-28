@@ -3,6 +3,7 @@
   import { applyOption, currentOption, styleControls } from '../blocks/styleControls';
   import { editor } from '../editor/editor.svelte';
   import { newId, type Node } from '../model/page';
+  import Icon from './Icon.svelte';
   import { isContainer, isVoid } from '../model/tree';
 
   let { node }: { node: Node } = $props();
@@ -10,6 +11,8 @@
   const HEADINGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
   /** Atributos que se ofrecen siempre, según la etiqueta. */
   const SUGGESTED: Record<string, string[]> = { img: ['src', 'alt'], a: ['href'], iframe: ['src', 'title'] };
+
+  const LABELS: Record<string, string> = { src: 'Dirección (src)', alt: 'Descripción de la foto', href: 'Enlace', title: 'Nombre' };
 
   const texts = $derived((node.children ?? []).filter((n) => n.kind === 'text'));
   const suggested = $derived(SUGGESTED[node.tag ?? ''] ?? []);
@@ -33,16 +36,14 @@
   const setClasses = (classes: string[]) => editor.updateNode(node.id, (n) => { n.classes = classes; });
 </script>
 
-<div class="mb-4 flex flex-wrap items-center gap-1">
-  <span class="mr-auto font-mono text-sm">&lt;{node.tag}&gt;</span>
-  <button class="btn" title="Subir" aria-label="Subir" onclick={() => editor.move(node.id, -1)}>↑</button>
-  <button class="btn" title="Bajar" aria-label="Bajar" onclick={() => editor.move(node.id, 1)}>↓</button>
-  <button class="btn" onclick={() => editor.duplicate(node.id)}>Duplicar</button>
-  <button class="btn text-red-700" onclick={() => editor.remove(node.id)}>Eliminar</button>
+<div class="mb-6 grid grid-cols-4 gap-1.5">
+  <button class="btn px-0" title="Subir" aria-label="Subir" onclick={() => editor.move(node.id, -1)}><Icon name="up" /></button>
+  <button class="btn px-0" title="Bajar" aria-label="Bajar" onclick={() => editor.move(node.id, 1)}><Icon name="down" /></button>
+  <button class="btn px-0" title="Duplicar" aria-label="Duplicar" onclick={() => editor.duplicate(node.id)}><Icon name="copy" /></button>
+  <button class="btn px-0" title="Eliminar" aria-label="Eliminar" onclick={() => editor.remove(node.id)}><Icon name="trash" /></button>
 </div>
 
-<section class="mb-6 space-y-3">
-  <h2 class="panel-title">Contenido</h2>
+<section class="space-y-3">
   {#if HEADINGS.includes(node.tag ?? '')}
     <label class="block">
       <span class="label">Nivel del título</span>
@@ -70,13 +71,13 @@
   {/each}
   {#each suggested as name (name)}
     <label class="block">
-      <span class="label">{name}</span>
+      <span class="label">{LABELS[name] ?? name}</span>
       <input class="field" value={getAttribute(name)} oninput={(e) => setAttribute(name, e.currentTarget.value)} />
     </label>
   {/each}
 </section>
 
-<section class="mb-6 space-y-3">
+<section class="mt-8 space-y-3">
   <h2 class="panel-title">Estilos</h2>
   <div class="grid grid-cols-2 gap-2">
     {#each styleControls as control (control.label)}
@@ -101,7 +102,7 @@
   </label>
 </section>
 
-<section class="space-y-2">
+<section class="mt-8 space-y-2">
   <h2 class="panel-title">Otros atributos</h2>
   {#each others as attribute (attribute.name)}
     <div class="flex items-end gap-1">

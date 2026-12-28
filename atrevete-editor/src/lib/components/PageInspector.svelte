@@ -17,7 +17,9 @@
   const STATUSES: Record<PageStatus, string> = { draft: 'Borrador', private: 'Privada', published: 'Publicada' };
 </script>
 
-<h2 class="panel-title">Página</h2>
+{#if editor.clientMode}
+  <p class="mb-4 text-sm leading-relaxed text-black/70">Así aparece tu sitio en Google y en la pestaña del navegador.</p>
+{/if}
 <div class="space-y-3">
   {#each fields as [key, label] (key)}
     <label class="block">
@@ -34,7 +36,7 @@
   </label>
   <details>
     <summary class="cursor-pointer text-sm">Ver JSON</summary>
-    <pre class="mt-2 overflow-auto rounded bg-stone-100 p-2 text-xs">{JSON.stringify(page, null, 2)}</pre>
+    <pre class="mt-2 overflow-auto rounded bg-black/5 p-2 text-xs">{JSON.stringify(page, null, 2)}</pre>
   </details>
   {/if}
 </div>

@@ -18,18 +18,23 @@
 
   /* ---------- Stickers de Patito y GIF ---------- */
   const STK_G = {
+    'Mi veredicto': { estrellas: '¡5 estrellas!', devorado: 'Devorado en un día', porchisme: 'Solo por el chisme', nadita: 'No entendí nada', mail: 'Pudo ser un mail', decepcion: 'Decepción total' },
+    'Spicy y tropes': { calor: '¡Qué calor!', trama: 'Leo por la trama', chiles: '¡5 chiles!', cama: '¡Solo había una cama!', marcadas: 'Páginas marcadas', sonroje: '¡Me sonrojé!', fake: 'Fake dating', contodos: 'Con todos y con ella' },
     'Reacciones': { eshoy: '¡Es hoy, es hoy!', khe: '¿Khe?!', dinero: '¡Toma mi dinero!', sospechoso: 'Sospechoso…', cine: '¡Es cine!', texto: 'Mucho texto', ansiedad: 'Me dio ansiedad', fino: 'Fino señores', sedijo: 'Se tenía que decir y se dijo', sisoy: '¡Sí soy!', chisme: 'Cuenta el chisme', retiro: 'Procedo a retirarme', quede: 'Quedé…', bendicion: '¡Qué bendición!', nopuede: '¡No puede ser!', efe: 'F en el chat', todobien: 'Todo bien', estudioso: 'Modo estudioso' },
     'Lo que me hizo sentir': { leanlo: '¡Léanlo ya!', destruyo: 'Me destruyó', enamore: 'Me enamoré', favorito: 'Mi favorito', final: '¡Ese final!', tension: '¡Qué tensión!', trasnocho: 'Me trasnochó', saga: 'Quiero la saga', confort: 'Reconfortante', rabia: '¡Qué rabia!', spoiler: 'Sin spoilers', magia: '¡Pura magia!', nopresto: 'No lo presto', frase: '¡Esta frase!', aventura: '¡De aventura!' },
     'Leyendo': { leyendo: 'Modo lectura', feliz: 'Feliz leyendo', momento: 'Mi momento', unomas: 'Uno más y ya', proximas: 'Próximas lecturas', notas: 'Tomando notas', resena: 'Mi reseña', pistas: 'Buscando pistas', detalle: 'Cada detalle', playlist: 'Con playlist', sillon: 'No estoy para nadie', lluvia: 'Día de lluvia', invierno: 'Lectura de invierno', dormir: 'Leer y dormir', cinco: 'Cinco minutos más' }
   };
-  const STK = Object.assign({}, ...Object.values(STK_G));
+  /* Premios del bingo, uno por mes de enero a diciembre: no se muestran hasta ganarlos */
+  const STK_P = { grumpy: 'Grumpy x sunshine', cae: 'Él cae primero', joyita: '¡Joyita!', cambio: 'Me cambió la vida', proximidad: 'Proximidad forzada', slow: 'Slow burn', mariposas: 'Mariposas en la panza', bueno: '¡Se puso bueno!', enemies: 'Enemies to lovers', gris: 'Mi moralmente gris', traicion: '¡La traición!', familia: 'Familia encontrada' };
+  const STK = Object.assign({}, ...Object.values(STK_G), STK_P);
   const MAX_STK = 3, MAX_GIF = 3 * 1024 * 1024;
   const okStk = l => [...new Set(Array.isArray(l) ? l : [])].filter(k => typeof k === 'string' && Object.hasOwn(STK, k)).slice(0, MAX_STK);
   const deGif = u => { u = String(u || ''); if (u.startsWith(location.origin)) u = u.slice(location.origin.length); return /^\/[\w\/.-]*\/patito-gifs\/[a-f0-9]{32}\.gif$/.test(u) ? location.origin + u : ''; };
   const imgStk = k => `<img class="stk stk-${k}" src="stickers/${k}.webp" alt="${STK[k]}" width="260" height="260" loading="lazy">`;
   const verStk = l => { l = okStk(l); return l.length ? `<div class="stks">${l.map(imgStk).join('')}</div>` : ''; };
   const verGif = u => { u = deGif(u); return u ? `<img class="cl-gif" src="${esc(u)}" alt="GIF de la reseña" loading="lazy" onerror="this.remove()">` : ''; };
-  const cajaStk = (l, abierta) => { l = okStk(l); return `<details class="fold stk-c" id="clStk" ${abierta ? 'open' : ''}><summary>🐥 Agregar stickers${l.length ? ` · ${l.length} de ${MAX_STK}` : ''}</summary><div class="stk-g">${Object.entries(STK_G).map(([g, d]) => `<p>${g}</p>`+Object.keys(d).map(k => `<button type="button" class="${l.includes(k) ? 'on' : ''}" data-cl="stk" data-k="${k}" aria-pressed="${l.includes(k)}">${imgStk(k)}</button>`).join('')).join('')}</div></details>${verStk(l)}`; };
+  const gruposStk = l => { const g = Object.keys(STK_P).filter(k => l.includes(k) || stkGanados().includes(k)); return (g.length ? [['🎁 Ganados en el bingo', Object.fromEntries(g.map(k => [k, 1]))]] : []).concat(Object.entries(STK_G)); };
+  const cajaStk = (l, abierta) => { l = okStk(l); return `<details class="fold stk-c" id="clStk" ${abierta ? 'open' : ''}><summary>🐥 Agregar stickers${l.length ? ` · ${l.length} de ${MAX_STK}` : ''}</summary><div class="stk-g">${gruposStk(l).map(([g, d]) => `<p>${g}</p>`+Object.keys(d).map(k => `<button type="button" class="${l.includes(k) ? 'on' : ''}" data-cl="stk" data-k="${k}" aria-pressed="${l.includes(k)}">${imgStk(k)}</button>`).join('')).join('')}<p class="hint" style="font-weight:400">🎁 Hay un sticker sorpresa cada mes en el <b>Bingo lector</b>.</p></div></details>${verStk(l)}`; };
   /* d.gif: un GIF nuevo (data:), '' si se quitó, o nada si no cambió; d.gifVer: el que ya estaba en el Club */
   const cajaGif = d => { const u = d.gif !== undefined ? d.gif : deGif(d.gifVer); return `<div id="clGif">${u ? `<img class="cl-gif" src="${esc(u)}" alt="Tu GIF"><button type="button" class="link" data-cl="sinGif">Quitar GIF</button>` : '<label class="btn ghost file-btn gif-b">🎞️ Agregar un GIF<input type="file" id="clGifF" accept="image/gif"></label>'}</div>`; };
   const pintaStk = d => { const c = $('#clStkC'); if (c) c.innerHTML = cajaStk(d.stickers, $('#clStk') && $('#clStk').open); };

@@ -18,7 +18,7 @@ ed('sw.js',("url.origin !== location.origin) return;","url.origin !== location.o
 # importar desde otras apps y mostrar los leídos sin fecha
 t=open(os.path.join(A,'lecturas/index.html')).read()
 i=t.index("  $('#importFile').addEventListener('change'");j=t.index('  let tt;\n',i)
-open(os.path.join(A,'lecturas/index.html'),'w').write(t[:i]+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-importar.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-fotos.js')).read()+'\n'+t[j:])
+open(os.path.join(A,'lecturas/index.html'),'w').write(t[:i]+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-importar.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-fotos.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-mover.js')).read()+'\n'+t[j:])
 ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","reading.length && (allYears || year === thisYear)"),
 ('<button data-tab="stats">','<button data-tab="club"><span class="ic">💬</span>Club</button>\n  <button data-tab="all"><span class="ic">📖</span>Todos</button>\n  <button data-tab="stats">'),
 ("tbr: 'Por leer', stats:","tbr: 'Por leer', all: 'Todos', club: 'Club', stats:"),
@@ -37,6 +37,7 @@ ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","re
 ("(list[0].cover ? '' :","(list[0].cover || list[0].isbn !== undefined ? '' :"),
 ("  .find-row { display: flex;","  .girar { display: inline-block; animation: girar 1s ease-in-out infinite alternate; }\n  @keyframes girar { to { transform: rotate(25deg) scale(1.15); } }\n  @media (prefers-reduced-motion: reduce) { .girar { animation: none; } }\n  .find-row { display: flex;"),
 (' accept="application/json,.json"',''),
+("esperando en tu pila</div>`;","esperando en tu pila${all.length ? ' · <button class=\"link\" data-mover>¿Ya leíste algunos?</button>' : ''}</div>`;"),
 ("editing.cover = d; drawForm(); toast('Portada lista 📷');","editing.cover = d; delete editing.pc; preguntaFoto(editing); drawForm(); toast('Portada lista 📷');"),
 ("          </details>\n        </div>\n      </div>\n      <div class=\"actions\">","          </details>\n        </div>\n      </div>\n      ${esFoto(e) ? cajaFoto('fCompartir', e.pf) : ''}\n      <div class=\"actions\">"),
 ("    if ($('#fPriority')) e.priority","    if ($('#fCompartir')) e.pf = $('#fCompartir').checked;\n    if ($('#fPriority')) e.priority"),

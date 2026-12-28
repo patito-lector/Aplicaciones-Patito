@@ -29,12 +29,12 @@
 
 <!-- La página se parte con la diagonal de la A del logo (23 grados). -->
 <div class="grid min-h-dvh content-start bg-white split:content-stretch split:grid-cols-[1.25fr_1fr]">
-  <div class="relative isolate px-6 pt-6 pb-24 text-white split:px-12 split:pt-10">
+  <div class="relative isolate px-6 pt-6 pb-20 text-white split:px-12 split:pt-10">
     <div class="cut cut-brand absolute inset-0 -z-20 bg-brand"></div>
     <div class="cut absolute inset-0 -z-10 bg-black"></div>
     <img src={logo} alt="Atrévete" class="h-9 w-auto split:h-12" />
-    <p class="mt-8 font-display text-[2.125rem] leading-[1.05] font-bold tracking-[-0.035em] split:mt-[12vh] split:text-[min(4.4vw,9vh)]">
-      Atrévete<br />a cambiarlo<br />tú.
+    <p class="mt-6 font-display text-[2.5rem] leading-[1.05] font-bold tracking-[-0.035em] split:mt-[12vh] split:text-[min(5.6vw,11vh)]">
+      Atrévete<br />a ir más<br />lejos
     </p>
     <p class="mt-4 max-w-[34ch] leading-relaxed text-white/70 split:mt-6 split:max-w-[28ch] split:text-[clamp(1rem,1.25vw,1.25rem)]">
       Edita los textos, las fotos y los enlaces de tu sitio cuando quieras, desde el computador o el teléfono.

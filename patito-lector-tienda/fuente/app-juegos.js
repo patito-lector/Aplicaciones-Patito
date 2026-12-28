@@ -205,7 +205,7 @@
       const az = semilla(f.t); x.fillStyle = clara ? 'rgba(240,184,210,.4)' : 'rgba(255,255,255,.9)'; for (let i = 0; i < 10; i++) { const a = i % 2 ? 40 + az() * 90 : W - 40 - az() * 90, y = H * (.05 + .09 * i) + az() * 60, r = 9 + az() * 13; x.beginPath(); x.moveTo(a, y - r); [[a + r, y], [a, y + r], [a - r, y], [a, y - r]].forEach(q => x.quadraticCurveTo(a, y, ...q)); x.fill(); }
     }
     const redondo = (a, y, w, h, r) => { x.beginPath(); x.moveTo(a + r, y); x.arcTo(a + w, y, a + w, y + h, r); x.arcTo(a + w, y + h, a, y + h, r); x.arcTo(a, y + h, a, y, r); x.arcTo(a, y, a + w, y, r); x.closePath(); };
-    const arriba = hist ? 260 : 90, firma = H - (hist ? 270 : 74), alP = hist ? 250 : 200, tope = firma - 44 - alP - 50, tapa = ta.tapaOn && ta.tapa, hT = tapa ? 190 : 0, wT = tapa ? Math.min(150, hT * tapa.naturalWidth / tapa.naturalHeight) : 0;
+    const arriba = hist ? 260 : 90, firma = H - (hist ? 300 : 108), alP = hist ? 250 : 200, tope = firma - 44 - alP - 50, tapa = ta.tapaOn && ta.tapa, hT = tapa ? 190 : 0, wT = tapa ? Math.min(150, hT * tapa.naturalWidth / tapa.naturalHeight) : 0;
     /* datos del libro: chiquitos, bajo la frase */
     x.font = `34px ${serif}`; const tl = renglones(x, b.title.split(/[:(]/)[0].trim() || b.title, 640).slice(0, 2); x.font = `600 27px ${sans}`; const au = [(b.author || '').split(',')[0], f.p ? 'pág. ' + f.p : ''].filter(Boolean).join(' · '), al = au ? renglones(x, au, 640).slice(0, 2) : [];
     const pieH = (hT ? hT + 34 : 0) + tl.length * 44 + al.length * 38;
@@ -215,7 +215,7 @@
     x.save(); sombra(); x.fillStyle = suave; x.font = `110px ${serif}`; x.fillText('“', W / 2, y + 62); y += 80; x.fillStyle = tinta; x.font = `${z}px ${serif}`; l.forEach((r, i) => x.fillText(r, W / 2, y + (i + .5) * z * 1.5)); y += l.length * z * 1.5 + 36; x.fillStyle = suave; x.globalAlpha = .6; x.fillRect(W / 2 - 34, y, 68, 2); x.restore(); y += 36;
     if (tapa) { x.save(); x.shadowColor = 'rgba(40,20,32,.35)'; x.shadowBlur = 22; x.shadowOffsetY = 8; x.fillStyle = '#fff'; redondo(W / 2 - wT / 2, y, wT, hT, 9); x.fill(); x.restore(); x.save(); redondo(W / 2 - wT / 2, y, wT, hT, 9); x.clip(); x.drawImage(tapa, W / 2 - wT / 2, y, wT, hT); x.restore(); y += hT + 34; }
     x.save(); sombra(); x.fillStyle = tinta; x.font = `34px ${serif}`; tl.forEach(r => { x.fillText(r, W / 2, y + 20); y += 44; }); x.fillStyle = suave; x.font = `600 27px ${sans}`; al.forEach(r => { x.fillText(r, W / 2, y + 20); y += 38; });
-    x.font = `600 29px ${sans}`; x.fillText('App de lecturas Patito Lector', W / 2, firma); x.restore();
+    x.font = `600 29px ${sans}`; x.fillText('App de lecturas Patito Lector', W / 2, firma); x.font = `600 27px ${sans}`; x.fillText('www.patitolector.cl', W / 2, firma + 42); x.restore();
     if (pato) { const w = alP * pato.naturalWidth / pato.naturalHeight; x.save(); x.shadowColor = clara ? 'rgba(20,10,18,.35)' : 'rgba(255,255,255,.95)'; x.shadowBlur = 26; x.drawImage(pato, (W - w) / 2, firma - 44 - alP, w, alP); x.restore(); }
     cv.toBlob(bl => { if (n !== ta.n || !$('#taV')) return; if (!bl) { $('#sheet .cl-err').textContent = 'No pude crear la imagen.'; return; } if (ta.url) URL.revokeObjectURL(ta.url); ta.blob = bl; ta.url = URL.createObjectURL(bl); $('#taV').innerHTML = `<img src="${ta.url}" alt="Tarjeta con la frase de ${esc(b.title)}" class="${hist ? 'h' : ''}">`; document.querySelectorAll('[data-ju=bajar],[data-ju=mandar]').forEach(q => { q.disabled = false; }); }, 'image/jpeg', .93);
   }

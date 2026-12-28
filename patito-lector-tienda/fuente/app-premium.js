@@ -152,4 +152,8 @@
     else if (a === 'cerrarAn') { tienda.fuera = Object.assign({}, tienda.fuera, { [k]: today() }); pon(TIENDA, tienda); document.querySelectorAll(`.an button[data-k="${k}"]`).forEach(b => b.closest('.an').remove()); }
   });
   setTimeout(() => { traerTienda(); revisarPase(); }, 1500);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { traerTienda(); revisarPase(); } });
+  /* Al volver del Pomodoro, los objetivos muestran altiro los minutos nuevos */
+  let vistas = localStorage.getItem(SESIONES);
+  const alVolver = () => { const s = localStorage.getItem(SESIONES); if (s === vistas) return; vistas = s; if (premium() && tab === 'read' && !$('#sheet').classList.contains('open')) render(); };
+  addEventListener('pageshow', alVolver); addEventListener('storage', ev => { if (ev.key === SESIONES) alVolver(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { alVolver(); traerTienda(); revisarPase(); } });

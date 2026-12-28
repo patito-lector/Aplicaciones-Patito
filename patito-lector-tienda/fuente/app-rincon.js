@@ -1,19 +1,25 @@
 
 // ---- El rincón de Patito: las manzanas se cambian por adornos (tipo, precio, nombre, Premium) ----
-const RIN = '@patito_rincon_v1', CABEN = { ventana: 1, alfombra: 1, guirnalda: 1, suelo: 2, repisa: 3 };
-const GRUPOS = [['ventana', 'Ventanas'], ['alfombra', 'Alfombras'], ['guirnalda', 'Guirnaldas'], ['suelo', 'Para el suelo'], ['repisa', 'Para la repisa']];
+const RIN = '@patito_rincon_v1', CABEN = { fondo: 1, mueble: 1, ventana: 1, centro: 1, estante: 1, repisa: 3, guirnalda: 1, alfombra: 1, suelo: 2 };
+const GRUPOS = [['fondo', 'Lugares'], ['mueble', 'Muebles'], ['suelo', 'Para el suelo'], ['alfombra', 'Alfombras'], ['ventana', 'Ventanas'], ['centro', 'Al centro de la pared'], ['estante', 'Repisas listas'], ['repisa', 'Para armar tu repisa'], ['guirnalda', 'Guirnaldas']];
+// un lugar de fondo ya trae su pared y su piso: lo demás queda guardado mientras tanto
+const TAPA = ['mueble', 'ventana', 'centro', 'estante', 'repisa', 'alfombra'];
 const COSAS = {
+  cafe: ['fondo', 5, 'Cafetería', 1],
+  sofa: ['mueble', 3, 'Sofá rosado'], cojin: ['mueble', 3, 'Rincón zen'], comoda: ['mueble', 4, 'Cómoda'], sofa_cojin: ['mueble', 4, 'Sofá con cojín', 1], rinconcito: ['mueble', 5, 'Rincón lector', 1],
+  escudo: ['centro', 0, 'Rincón de Patito'], colgante: ['centro', 2, 'Lámpara colgante'], banderin: ['centro', 2, 'Estandarte'],
+  e_libros: ['estante', 3, 'Con libros'], e_plantas: ['estante', 3, 'Con plantas'],
   v_jardin: ['ventana', 1, 'Al jardín'], v_lluvia: ['ventana', 2, 'Día de lluvia'], v_noche: ['ventana', 3, 'Noche estrellada', 1],
-  a_celeste: ['alfombra', 0, 'Celeste'], a_rosa: ['alfombra', 1, 'Rosada'], a_estrellas: ['alfombra', 3, 'De estrellas', 1],
+  a_celeste: ['alfombra', 0, 'Celeste'], a_rosa: ['alfombra', 1, 'Rosada'], a_beige: ['alfombra', 1, 'Beige'], a_estrellas: ['alfombra', 3, 'De estrellas', 1],
   g_banderines: ['guirnalda', 1, 'Banderines'], g_luces: ['guirnalda', 2, 'Lucecitas'],
-  planta: ['suelo', 1, 'Planta'], farol: ['suelo', 2, 'Lámpara'], gato: ['suelo', 3, 'Gatito'], arbol: ['suelo', 3, 'Arbolito'], dragon: ['suelo', 4, 'Dragón', 1],
-  taza: ['repisa', 1, 'Chocolate'], vela: ['repisa', 1, 'Vela'], rosas: ['repisa', 2, 'Rosas'], reloj: ['repisa', 2, 'Reloj'], luna: ['repisa', 3, 'Luna', 1], nieve: ['repisa', 3, 'Bola de nieve', 1], bola: ['repisa', 4, 'Bola mágica', 1],
+  planta: ['suelo', 1, 'Planta'], farol: ['suelo', 2, 'Farolito'], pie: ['suelo', 2, 'Lámpara de pie'], torre: ['suelo', 2, 'Torre de libros'], monstera: ['suelo', 2, 'Monstera'], gato: ['suelo', 3, 'Gatito'], arbol: ['suelo', 3, 'Arbolito'], atril: ['suelo', 3, 'Atril', 1], dragon: ['suelo', 4, 'Dragón', 1],
+  taza: ['repisa', 1, 'Chocolate'], vela: ['repisa', 1, 'Vela'], algodon: ['repisa', 1, 'Algodón'], florero: ['repisa', 2, 'Florero'], rosas: ['repisa', 2, 'Rosas'], reloj: ['repisa', 2, 'Reloj'], luna: ['repisa', 3, 'Luna', 1], nieve: ['repisa', 3, 'Bola de nieve', 1], bola: ['repisa', 4, 'Bola mágica', 1],
 };
-const conPuesto = (l, id) => { const t = COSAS[id][0], n = l.filter((i) => i !== id).concat(id), sobra = n.filter((i) => COSAS[i][0] === t).length - CABEN[t]; let q = sobra; return n.filter((i) => !(COSAS[i][0] === t && q-- > 0)); };
+const conPuesto = (l, id) => { const t = COSAS[id][0], fuera = (TAPA.includes(t) ? ['fondo'] : []).concat({ estante: 'repisa', repisa: 'estante' }[t] || []), n = l.filter((i) => i !== id && !fuera.includes(COSAS[i][0])).concat(id), sobra = n.filter((i) => COSAS[i][0] === t).length - CABEN[t]; let q = sobra; return n.filter((i) => !(COSAS[i][0] === t && q-- > 0)); };
 const rin = (() => {
   const r = load(RIN, null) || {}, ok = (l) => [...new Set(Array.isArray(l) ? l : [])].filter((i) => Object.hasOwn(COSAS, i)), nuevo = !Array.isArray(r.tiene);
-  const tiene = ok(r.tiene); if (!tiene.includes('a_celeste')) tiene.unshift('a_celeste');
-  return { tiene, puestos: nuevo ? ['a_celeste'] : ok(r.puestos).filter((i) => tiene.includes(i)).reduce(conPuesto, []) };
+  const tiene = ok(r.tiene); ['escudo', 'a_celeste'].forEach((i) => { if (!tiene.includes(i)) tiene.unshift(i); });
+  return { tiene, puestos: nuevo ? ['a_celeste', 'escudo'] : ok(r.puestos).filter((i) => tiene.includes(i)).reduce(conPuesto, []) };
 })();
 const gotas = Array.from({ length: 16 }, (_, i) => `<line class="gota" style="animation-delay:${-(i * 0.37 % 1.1).toFixed(2)}s" x1="${(i * 29) % 92 + 4}" y1="-14" x2="${(i * 29) % 92 + 1}" y2="-3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`).join('');
 const estrella = (x, y, r, c, k) => `<path class="titila" style="animation-delay:${-k}s" fill="${c}" d="M${x} ${y - r}l${r * 0.28} ${r * 0.72} ${r * 0.72} ${r * 0.28}-${r * 0.72} ${r * 0.28}-${r * 0.28} ${r * 0.72}-${r * 0.28}-${r * 0.72}-${r * 0.72}-${r * 0.28} ${r * 0.72}-${r * 0.28}z"/>`;
@@ -31,31 +37,33 @@ const guirnalda = (g) => {
     ? `<g class="titila" style="animation-delay:${-(i * 0.45)}s"><circle cx="${x}" cy="${y(x) + 9}" r="11" fill="${C[i % 4]}" opacity=".3"/><circle cx="${x}" cy="${y(x) + 8}" r="5.6" fill="${C[i % 4]}"/></g><rect x="${x - 2.5}" y="${y(x) - 1}" width="5" height="5" rx="1.5" fill="#8A5A3B"/>`
     : `<path d="M${x - 10} ${y(x - 10)}L${x + 10} ${y(x + 10)}L${x} ${y(x) + 22}z" fill="${C[i % 4]}"/>`).join('') + '</svg>';
 };
-const foto = (i) => `<img src="../lecturas/adornos/${i}.webp" alt="" draggable="false">`;
-const dibujo = (i) => { const t = COSAS[i][0]; return t === 'ventana' ? ventana(i) : t === 'alfombra' ? alfombra(i) : t === 'guirnalda' ? guirnalda(i) : foto(i); };
-const escena = (l) => {
-  const de = (t) => l.filter((i) => COSAS[i][0] === t), una = (t) => de(t).map((i) => `<div class="r-${t}">${dibujo(i)}</div>`).join(''), rep = de('repisa');
-  return una('ventana') + una('guirnalda') + (rep.length ? `<div class="r-repisa"><div>${rep.map(foto).join('')}</div><i></i></div>` : '') + una('alfombra') + de('suelo').map((i, k) => `<div class="r-suelo r-${k ? 'der' : 'izq'} r-${i}">${foto(i)}</div>`).join('');
+const PROPIOS = '/*PROPIOS*/'.split(' '), foto = (i) => `<img src="${PROPIOS.includes(i) ? 'rincon/' : '../lecturas/adornos/'}${i}.webp" alt="" draggable="false">`;
+const dibujo = (i) => { const t = COSAS[i][0]; return t === 'ventana' ? ventana(i) : t === 'alfombra' && TELA[i] ? alfombra(i) : t === 'guirnalda' ? guirnalda(i) : foto(i); };
+const aLaVista = (l) => l.some((i) => COSAS[i][0] === 'fondo') ? l.filter((i) => !TAPA.includes(COSAS[i][0])) : l;
+const escena = (todo) => {
+  const l = aLaVista(todo);
+  const de = (t) => l.filter((i) => COSAS[i][0] === t), una = (t) => de(t).map((i) => `<div class="r-${t} r-${i}">${dibujo(i)}</div>`).join(''), rep = de('repisa');
+  return una('fondo') + una('ventana') + una('centro') + una('estante') + una('guirnalda') + (rep.length ? `<div class="r-repisa"><div>${rep.map(foto).join('')}</div><i></i></div>` : '') + una('alfombra') + una('mueble') + de('suelo').map((i, k) => `<div class="r-suelo r-${k ? 'der' : 'izq'} r-${i}">${foto(i)}</div>`).join('');
 };
 const decorado = () => rin.puestos.some((i) => COSAS[i][0] !== 'alfombra');
 const pintaRin = () => { $('rincon').innerHTML = escena(rin.puestos); sizeDuck(); };
 const guardaRin = () => { save(RIN, rin); pintaRin(); };
 let mira = '';
 const pintaTienda = () => {
-  const pr = esPremium(), m = mira && COSAS[mira], falta = m ? m[1] - S.apples : 0, cerrado = m && m[3] && !pr;
+  const pr = esPremium(), m = mira && COSAS[mira], falta = m ? m[1] - S.apples : 0, ver = aLaVista(rin.puestos), cerrado = m && m[3] && !pr;
   $('rinN').textContent = S.apples; $('rinVer').innerHTML = `<div class="rincon">${escena(mira ? conPuesto(rin.puestos, mira) : rin.puestos)}</div><img class="r-pato" src="patito.webp" alt="">`;
   $('rinL').innerHTML = GRUPOS.map(([g, n]) => `<h3 class="t">${n}</h3><div class="r-g">` + Object.keys(COSAS).filter((i) => COSAS[i][0] === g).map((i) => {
-    const c = COSAS[i], ya = rin.tiene.includes(i), on = rin.puestos.includes(i);
+    const c = COSAS[i], ya = rin.tiene.includes(i), on = ver.includes(i);
     return `<button class="r-c${on ? ' on' : ''}${mira === i ? ' mira' : ''}" data-cosa="${i}" aria-pressed="${on}"><span class="r-f">${dibujo(i)}</span><b>${c[2]}</b><small>${on ? '✓ Puesto' : ya ? 'Ponerlo' : c[3] && !pr ? '✨ Premium' : c[1] + ' 🍎'}</small></button>`;
   }).join('') + '</div>').join('');
   const b = $('rinOk'); b.disabled = m ? cerrado || falta > 0 : S.apples < 1; b.dataset.que = m ? 'comprar' : 'comer';
   b.textContent = m ? (cerrado ? 'Es de Patito Premium ✨' : falta > 0 ? 'Te falta' + (falta === 1 ? ' 1 🍎' : 'n ' + falta + ' 🍎') : 'Cambiar por ' + m[1] + ' 🍎') : 'Darle una 🍎 a Patito';
-  $('rinT').textContent = m ? (cerrado ? 'Premium se activa en Lecturas, en Ajustes.' : falta > 0 ? 'Así se vería. Cada 25 minutos de lectura ganas una manzana.' : 'Así se vería en tu rincón.') : 'Lee 25 minutos y gana una manzana. Cámbialas por adornos.';
+  $('rinT').textContent = m ? (cerrado ? 'Premium se activa en Lecturas, en Ajustes.' : falta > 0 ? 'Así se vería. Cada 25 minutos de lectura ganas una manzana.' : 'Así se vería en tu rincón.') : ver.some((i) => COSAS[i][0] === 'fondo') ? 'Este lugar trae sus muebles. Los tuyos quedan guardados.' : 'Lee 25 minutos y gana una manzana. Cámbialas por adornos.';
 };
 $('btnApple').addEventListener('click', () => { mira = ''; pintaTienda(); open('vRin'); $('rinL').scrollTop = 0; });
 $('rinL').addEventListener('click', (e) => {
   const x = e.target.closest('[data-cosa]'); if (!x) return; const i = x.dataset.cosa;
-  if (rin.tiene.includes(i)) { mira = ''; rin.puestos = rin.puestos.includes(i) ? rin.puestos.filter((y) => y !== i) : conPuesto(rin.puestos, i); guardaRin(); } else mira = mira === i ? '' : i;
+  if (rin.tiene.includes(i)) { mira = ''; rin.puestos = aLaVista(rin.puestos).includes(i) ? rin.puestos.filter((y) => y !== i) : conPuesto(rin.puestos, i); guardaRin(); } else mira = mira === i ? '' : i;
   pintaTienda(); const f = $('rinL').querySelector(`[data-cosa="${i}"]`); if (f) f.focus({ preventScroll: true });
 });
 $('rinOk').addEventListener('click', (e) => {

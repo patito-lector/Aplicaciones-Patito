@@ -9,7 +9,13 @@
 .r-repisa i{display:block;height:max(5px,2.2cqh);border-radius:4px;background:#A9744A;box-shadow:0 3px 0 #8A5A3B}
 .r-alfombra{left:50%;bottom:-1cqh;width:min(88cqw,112cqh);transform:translateX(-50%)}
 .r-suelo{bottom:3cqh;height:27cqh;width:min(27cqw,34cqh);display:flex;align-items:flex-end}.r-suelo img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-.r-izq{left:0}.r-der{right:0}.r-arbol,.r-dragon{height:32cqh}
+.rincon .r-fondo,.rincon .r-mueble{left:50%;transform:translateX(-50%)}.r-fondo img,.r-mueble img,.r-centro img,.r-estante img,.r-alfombra img{width:100%;height:auto}
+.r-fondo{bottom:-1cqh;width:min(108cqw,112cqh)}
+.r-mueble{bottom:7cqh;width:min(94cqw,96cqh)}.rincon .r-comoda{left:auto;right:0;transform:none;width:min(60cqw,62cqh);bottom:6cqh}.rincon .r-rinconcito{bottom:-1cqh;width:min(82cqw,70cqh)}.rincon .r-cojin{bottom:-2cqh;width:min(94cqw,76cqh)}
+.r-centro{left:50%;top:8cqh;transform:translateX(-50%)}.rincon .r-centro img{height:24cqh;width:auto}.r-centro.r-colgante{top:-1cqh}.rincon .r-colgante img{height:23cqh}
+.r-estante{right:0;top:11cqh;width:min(35cqw,44cqh)}
+.r-monstera{height:35cqh}.r-torre,.r-atril{height:38cqh}.r-pie{height:58cqh}
+.r-izq{left:0}.r-der{right:0}.rincon .r-izq.r-pie{left:-2cqw}.rincon .r-der.r-pie img{transform:scaleX(-1)}.r-arbol,.r-dragon{height:32cqh}
 .gota{animation:gota 1.1s linear infinite}@keyframes gota{to{transform:translate(-14px,120px)}}
 .titila{animation:titila 2.8s ease-in-out infinite}@keyframes titila{50%{opacity:.45}}
 .modos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}

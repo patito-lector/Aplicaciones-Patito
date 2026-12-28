@@ -30,7 +30,7 @@ add_action('rest_api_init', function () {
     register_rest_route('patito-lector/v1', '/tienda', array('methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => 'patito_tienda'));
     foreach (array('activar', 'estado') as $x) register_rest_route('patito-lector/v1', '/premium/' . $x, array('methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => 'patito_pase_' . $x));
 });
-function patito_pase_ajustes() { return array_merge(array('producto' => 0, 'anuncios' => 1, 'categorias' => array()), (array) get_option('patito_premium', array())); }
+function patito_pase_ajustes() { return array_merge(array('producto' => 0, 'anuncios' => 1, 'categorias' => array(), 'frase' => '¡Más barato que medio café al mes!'), (array) get_option('patito_premium', array())); }
 
 /* ---- Códigos ---- */
 function patito_pase_bonito($c) { return 'PATITO-' . implode('-', str_split($c, 4)); }
@@ -133,7 +133,7 @@ function patito_tienda() {
     $a = patito_pase_ajustes(); $o = array('premium' => null, 'anuncios' => array()); if (!function_exists('wc_get_products')) return patito_club_da($o);
     $c = get_transient('patito_tienda'); if (is_array($c)) return patito_club_da($c);
     $p = $a['producto'] ? wc_get_product($a['producto']) : null;
-    if ($p && $p->get_status() === 'publish' && $p->is_purchasable() && $p->is_in_stock()) $o['premium'] = array('precio' => patito_tienda_precio($p), 'url' => $p->get_permalink());
+    if ($p && $p->get_status() === 'publish' && $p->is_purchasable() && $p->is_in_stock()) $o['premium'] = array('frase' => (string) $a['frase'], 'precio' => patito_tienda_precio($p), 'url' => $p->get_permalink());
     if ($a['anuncios']) {
         $q = array('status' => 'publish', 'visibility' => 'catalog', 'stock_status' => 'instock', 'limit' => 40, 'orderby' => 'rand', 'exclude' => array_filter(array((int) $a['producto'])));
         if ($a['categorias']) { $s = get_terms(array('taxonomy' => 'product_cat', 'include' => array_map('intval', $a['categorias']), 'fields' => 'slugs', 'hide_empty' => false)); if (is_array($s) && $s) $q['category'] = $s; }
@@ -152,10 +152,10 @@ add_action('admin_menu', function () { add_submenu_page('patito-club', 'Premium 
 add_action('admin_post_patito_premium', function () {
     global $wpdb; if (!current_user_can('manage_options')) wp_die('No tienes permiso.', '', array('response' => 403));
     check_admin_referer('patito_premium'); patito_pase_tablas(); $a = patito_pase_ajustes(); $h = $_POST['hacer'] ?? ''; $id = (int) ($_POST['id'] ?? 0); $l = '';
-    if ($h === 'ajustes') { $a['producto'] = (int) ($_POST['producto'] ?? 0); $a['anuncios'] = empty($_POST['anuncios']) ? 0 : 1; $a['categorias'] = array_values(array_filter(array_map('intval', (array) ($_POST['categorias'] ?? array())))); update_option('patito_premium', $a, false); $l = 'ajustes'; }
+    if ($h === 'ajustes') { $a['producto'] = (int) ($_POST['producto'] ?? 0); $a['anuncios'] = empty($_POST['anuncios']) ? 0 : 1; $a['categorias'] = array_values(array_filter(array_map('intval', (array) ($_POST['categorias'] ?? array())))); $a['frase'] = mb_substr(sanitize_text_field(wp_unslash($_POST['frase'] ?? '')), 0, 80); update_option('patito_premium', $a, false); $l = 'ajustes'; }
     elseif ($h === 'producto' && class_exists('WC_Product_Simple') && !$a['producto']) {
         $p = new WC_Product_Simple(); $p->set_name('Patito Premium · 1 año'); $p->set_status('draft'); $p->set_virtual(true); $p->set_reviews_allowed(false);
-        $p->set_short_description('Un año de extras para tu app de Patito Lector: objetivos de lectura por día, mes y año, aviso semanal para renovar la copia de tu librero y la app sin anuncios. No se renueva solo.');
+        $p->set_regular_price('19990'); $p->set_short_description(($a['frase'] ? esc_html($a['frase']) . ' ' : '') . 'Un año de extras para tu app de Patito Lector: objetivos de lectura por día, mes y año, aviso semanal para renovar la copia de tu librero y la app sin anuncios. No se renueva solo.');
         $p->set_description('Al confirmarse tu pago recibes un código por correo. Escríbelo en la app, en Lecturas → Ajustes → Patito Premium. Tu año empieza el día que lo actives y puedes usarlo en hasta ' . PATITO_PASE_APARATOS . ' aparatos. Cuando termina, conservas todos tus libros, reseñas y registros.');
         $a['producto'] = $p->save(); update_option('patito_premium', $a, false); $l = 'producto';
     }
@@ -166,7 +166,7 @@ add_action('admin_post_patito_premium', function () {
 function patito_pase_panel() {
     global $wpdb; patito_pase_tablas(); $a = patito_pase_ajustes(); $t = patito_pase_t(); $woo = function_exists('wc_get_product');
     $f = function ($h, $dentro, $id = 0) { return '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="patito_premium"><input type="hidden" name="id" value="' . (int) $id . '">' . wp_nonce_field('patito_premium', '_wpnonce', true, false) . ($h ? '<input type="hidden" name="hacer" value="' . esc_attr($h) . '">' : '') . $dentro . '</form>'; };
-    $av = array('ajustes' => 'Cambios guardados.', 'producto' => 'Creé el producto como borrador. Ponle precio e imagen, y publícalo cuando quieras empezar a vender.', 'regalo' => 'Código creado. Está primero en la lista.', 'anular' => 'Código anulado.', 'reactivar' => 'El código vuelve a funcionar.', 'error' => 'No pude crear el código. Inténtalo de nuevo.');
+    $av = array('ajustes' => 'Cambios guardados.', 'producto' => 'Creé el producto como borrador, a $19.990. Ponle imagen y publícalo cuando quieras empezar a vender.', 'regalo' => 'Código creado. Está primero en la lista.', 'anular' => 'Código anulado.', 'reactivar' => 'El código vuelve a funcionar.', 'error' => 'No pude crear el código. Inténtalo de nuevo.');
     echo '<div class="wrap"><h1>Premium y anuncios</h1>'; $l = $_GET['listo'] ?? ''; if (is_string($l) && isset($av[$l])) echo '<div class="notice notice-' . ($l === 'error' ? 'error' : 'success') . ' is-dismissible"><p>' . esc_html($av[$l]) . '</p></div>';
     echo '<style>.pp{max-width:1000px}.pp section{background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:6px 20px 18px;margin:16px 0}.pp .cs{columns:3 200px;max-height:220px;overflow:auto;border:1px solid #dcdcde;border-radius:6px;padding:10px}.pp .cs label{display:block;margin-bottom:6px}.pp td form{display:inline}.pp code{font-size:14px;white-space:nowrap}.pp .tb{overflow-x:auto}</style><div class="pp">';
     if (!$woo) echo '<div class="notice notice-warning inline"><p>WooCommerce está apagado. Sin él no se puede vender Premium ni mostrar anuncios.</p></div>';
@@ -178,7 +178,7 @@ function patito_pase_panel() {
         else echo '<p>El producto que habías elegido ya no existe. Elige otro abajo.</p>';
         $op = '<option value="0">Ninguno</option>'; foreach (wc_get_products(array('limit' => 200, 'virtual' => true, 'status' => array('publish', 'draft', 'private'), 'orderby' => 'date', 'include' => array())) as $x) $op .= '<option value="' . (int) $x->get_id() . '"' . selected($x->get_id(), $a['producto'], false) . '>' . esc_html($x->get_name()) . '</option>';
         $cs = ''; foreach ((array) get_terms(array('taxonomy' => 'product_cat', 'hide_empty' => true)) as $c) if (is_object($c)) $cs .= '<label><input type="checkbox" name="categorias[]" value="' . (int) $c->term_id . '"' . checked(in_array((int) $c->term_id, $a['categorias'], true), true, false) . '> ' . esc_html($c->name) . ' (' . (int) $c->count . ')</label>';
-        echo '</section><section><h2>Anuncios y ajustes</h2>' . $f('ajustes', '<p><label><input type="checkbox" name="anuncios" value="1"' . checked($a['anuncios'], 1, false) . '> <strong>Mostrar productos de la tienda en la app gratuita</strong></label></p><p>Quienes tienen Premium no los ven. Solo salen productos con foto, precio y stock.</p><p>¿De qué categorías? Si no marcas ninguna, salen de toda la tienda.</p><div class="cs">' . $cs . '</div><p><label>Producto que entrega códigos Premium: <select name="producto">' . $op . '</select></label></p><button class="button button-primary">Guardar</button>') . '</section>';
+        echo '</section><section><h2>Anuncios y ajustes</h2>' . $f('ajustes', '<p><label><input type="checkbox" name="anuncios" value="1"' . checked($a['anuncios'], 1, false) . '> <strong>Mostrar productos de la tienda en la app gratuita</strong></label></p><p>Quienes tienen Premium no los ven. Solo salen productos con foto, precio y stock.</p><p>¿De qué categorías? Si no marcas ninguna, salen de toda la tienda.</p><div class="cs">' . $cs . '</div><p><label>Producto que entrega códigos Premium: <select name="producto">' . $op . '</select></label></p><p><label>Frase junto al precio en la app: <input type="text" name="frase" maxlength="80" class="regular-text" value="' . esc_attr($a['frase']) . '"></label></p><button class="button button-primary">Guardar</button>') . '</section>';
     }
     echo '<section><h2>Códigos</h2><p>Se crean solos cuando se paga un pedido, y le llegan a la persona en el correo de su compra.</p>' . $f('regalo', '<input type="text" name="nota" maxlength="80" placeholder="Para quién o para qué (opcional)" size="34"> <button class="button">Crear código de regalo</button>');
     $q = max(1, (int) ($_GET['pag'] ?? 1)); $n = (int) $wpdb->get_var("SELECT COUNT(*) FROM $t"); $fs = $wpdb->get_results($wpdb->prepare("SELECT * FROM $t ORDER BY id DESC LIMIT 50 OFFSET %d", ($q - 1) * 50));

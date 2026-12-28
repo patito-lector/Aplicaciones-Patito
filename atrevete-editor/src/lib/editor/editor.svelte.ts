@@ -3,7 +3,7 @@
 // para que deshacer/rehacer funcione.
 import type { Node, Page } from '../model/page';
 import * as tree from '../model/tree';
-import { loadPage, savePage } from './api';
+import { loadPage, loadTheme, savePage } from './api';
 
 const HISTORY_LIMIT = 100;
 /** Cambios seguidos al mismo campo dentro de este lapso cuentan como uno. */
@@ -12,6 +12,8 @@ const MERGE_MS = 800;
 class Editor {
   page = $state<Page | null>(null);
   selectedId = $state<string | null>(null);
+  /** CSS del tema (theme_slug) que usa la vista previa. */
+  themeCss = $state('');
   dirty = $state(false);
   error = $state('');
 
@@ -103,7 +105,9 @@ class Editor {
 
   async load() {
     try {
-      this.page = await loadPage();
+      const page = await loadPage();
+      if (page.theme_slug) this.themeCss = await loadTheme(page.theme_slug);
+      this.page = page;
     } catch (e) {
       this.error = `No se pudo cargar la página: ${e}`;
     }

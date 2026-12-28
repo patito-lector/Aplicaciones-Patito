@@ -76,11 +76,37 @@ export async function savePage(page: Page) {
 }
 ```
 
-**Traer una plantilla de Lovable**: Lovable genera componentes de React, que no se pueden
-cargar tal cual. Se copia el HTML ya renderizado (en el inspector del navegador, *Copy
-outerHTML* de cada sección) y se pega en «Pegar HTML de una plantilla». Se conservan
-estructura, textos, atributos y clases. No pasan el JavaScript (menús, carruseles,
-formularios) ni los colores y fuentes del tema, que hay que definir aparte.
+## Traer una plantilla de Lovable
+
+Lovable genera React, que no se carga tal cual. Cada plantilla se convierte una vez y queda
+en una carpeta (en Go serán registros de página y de tema):
+
+```
+public/plantillas/<nombre>/page.json   la página, con la forma del struct Page
+public/plantillas/<nombre>/theme.css   el tema (theme_slug)
+public/plantillas/<nombre>/img/        las imágenes
+```
+
+Se abre con `/?plantilla=<nombre>`. La carpeta está en `.gitignore` porque es contenido de
+clientes.
+
+1. **HTML → nodos.** Se renderiza la página de React a HTML (`renderToStaticMarkup`, o *Copy
+   outerHTML* en el navegador) y se pasa por `importHtml()`, o se pega en «Pegar HTML de una
+   plantilla».
+2. **Tema.** Es el `src/styles.css` del proyecto sin las líneas `@import` ni `@source`. Si la
+   plantilla usa clases de `tw-animate-css`, hay que incluir también ese CSS.
+3. **Fuentes.** La URL de Google Fonts de `__root.tsx` va en `site.fontSources`.
+4. **Imágenes.** Se copian y se ajustan los `src`.
+
+Qué revisar en cada plantilla:
+
+- **Textos animados palabra por palabra**: quedan partidos en muchos elementos y son incómodos
+  de editar. Conviene reemplazarlos por un título normal antes de convertir.
+- **Contenido oculto hasta que corre JavaScript** (apariciones al hacer scroll, `opacity: 0`):
+  en el editor debe verse, o quedará inaccesible con el ratón. Se edita desde «Estructura».
+- **Datos repetidos** (teléfono, dirección, menú): en React salen de un solo archivo; al
+  convertir quedan copiados en cada lugar. Los de contacto deberían venir de `SiteIdentity`.
+- **JavaScript**: no se convierte. Va aparte, como `Snippet` de tipo `behavior`.
 
 ## Tailwind
 
@@ -88,8 +114,8 @@ formularios) ni los colores y fuentes del tema, que hay que definir aparte.
   clase apenas aparece. Por eso la vista previa es instantánea.
 - **En el sitio público** no conviene usarlo: hay que compilar el CSS en el servidor con
   la CLI de Tailwind v4, a partir de las clases del árbol, al guardar o publicar.
-- **El tema** (`@theme`, `@custom-variant`, etc.) debe agregarse al
-  `<style type="text/tailwindcss">` de `Canvas.svelte`, y ser el mismo en ambos lados.
+- **El tema** (`@theme`, `@utility`, variables) se carga con `loadTheme()` según `theme_slug`.
+  El servidor debe compilar con ese mismo archivo.
 
 ## Qué debe hacer el servidor
 
@@ -105,8 +131,8 @@ formularios) ni los colores y fuentes del tema, que hay que definir aparte.
 
 - **`Styles.TailwindCSS []string`**: ¿son clases usadas, líneas de `@theme` u otra cosa?
   El editor lo conserva, pero no lo aplica.
-- **`ThemeSlug`**: el editor pone `data-theme` en el iframe, pero falta de dónde se carga
-  el CSS del tema.
+- **`ThemeSlug`**: ¿desde qué ruta se obtiene el CSS del tema? Hoy `loadTheme()` lo lee de
+  `public/plantillas/`.
 - **`Snippet.Description`** usa la etiqueta `"Description"`, con mayúscula, a diferencia
   del resto. ¿Es intencional? El tipo de TypeScript la respeta.
 - **`Site … omitempty`**: en un struct, `omitempty` no tiene efecto y `site` se envía
@@ -115,7 +141,7 @@ formularios) ni los colores y fuentes del tema, que hay que definir aparte.
 ## Qué falta, en orden sugerido
 
 1. Conectar `api.ts` con Go, con validación en el servidor.
-2. Cargar el tema dentro del iframe.
+2. Servir desde Go los temas y las plantillas.
 3. Subir imágenes (hoy se escribe la URL en `src`).
 4. Arrastrar y soltar bloques. `tree.ts` ya separa la lógica; falta una operación
    «mover a otro padre».

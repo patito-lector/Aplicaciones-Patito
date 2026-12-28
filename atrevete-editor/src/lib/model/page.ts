@@ -45,7 +45,7 @@ export interface Page {
     styles: { tailwindcss?: string[]; custom?: string };
   };
   /** SiteIdentity: viene de los ajustes del sitio. El editor no la modifica. */
-  site?: Record<string, unknown>;
+  site?: { fontSources?: string[]; [key: string]: unknown };
   theme_slug?: string;
   local_styles?: string;
 }

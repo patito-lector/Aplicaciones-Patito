@@ -14,13 +14,14 @@
   let doc = $state.raw<Document | null>(null);
 
   const srcdoc = `<!doctype html><html><head><meta charset="utf-8">
-    <style type="text/tailwindcss">@import "tailwindcss";</style>
+    <style type="text/tailwindcss" id="theme-css">@import "tailwindcss";</style>
     <style id="page-css"></style>
     <style>
       [data-node-id] { cursor: pointer; }
       [data-node-id]:hover { outline: 1px dashed #60a5fa; outline-offset: -1px; }
       [data-node-id][data-selected] { outline: 2px solid #2563eb; outline-offset: -2px; }
-      section:empty, div:empty { min-height: 4rem; background: repeating-linear-gradient(45deg, #0000 0 8px, #0001 8px 16px); }
+      /* Solo cajas vacías sin estilos: las decorativas de una plantilla no se tocan. */
+      div:empty:is([class=""], :not([class])):not([style]) { min-height: 4rem; background: repeating-linear-gradient(45deg, #0000 0 8px, #0001 8px 16px); }
       iframe, video { pointer-events: none; }
     </style>
     <script src="${tailwindUrl}"><\/script></head><body></body></html>`;
@@ -40,6 +41,26 @@
     return () => {
       void unmount(view);
     };
+  });
+
+  $effect(() => {
+    if (!doc) return;
+    // Los @import deben ir antes que cualquier otra regla.
+    doc.getElementById('theme-css')!.textContent = `@import "tailwindcss";\n${editor.themeCss}`;
+  });
+
+  // Fuentes del sitio (SiteIdentity.fontSources): hojas de estilo como las de Google Fonts.
+  $effect(() => {
+    const target = doc;
+    if (!target) return;
+    const links = (editor.page?.site?.fontSources ?? []).map((href) => {
+      const link = target.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      target.head.append(link);
+      return link;
+    });
+    return () => links.forEach((link) => link.remove());
   });
 
   // Idioma, tema y CSS propio de la página.

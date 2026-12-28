@@ -72,7 +72,7 @@ def librero(t):
 p=os.path.join(A,'lecturas/index.html');t=librero(open(p).read());assert 'bookcase' not in t;open(p,'w').write(t)
 # stickers y tema claro/oscuro en las tres pantallas
 AQ=os.path.dirname(os.path.abspath(__file__));shutil.copytree(os.path.join(AQ,'stickers'),os.path.join(A,'lecturas/stickers'));shutil.copytree(os.path.join(AQ,'patito'),os.path.join(A,'lecturas/patito'));shutil.copytree(os.path.join(AQ,'adornos'),os.path.join(A,'lecturas/adornos'))
-ed('sw.js',("'lecturas/bookmory.js',","'lecturas/bookmory.js', 'lecturas/patito/feliz.webp', 'lecturas/patito/frase.webp', "+', '.join("'lecturas/adornos/"+f+"'" for f in sorted(os.listdir(os.path.join(AQ,'adornos'))))+', '+', '.join("'lecturas/stickers/"+f+"'" for f in sorted(os.listdir(os.path.join(AQ,'stickers'))))+','))
+ed('sw.js',("'lecturas/bookmory.js',","'lecturas/bookmory.js', 'lecturas/patito/feliz.webp', 'lecturas/patito/saluda.webp', 'lecturas/patito/tecito.webp', "+', '.join("'lecturas/adornos/"+f+"'" for f in sorted(os.listdir(os.path.join(AQ,'adornos'))))+', '+', '.join("'lecturas/stickers/"+f+"'" for f in sorted(os.listdir(os.path.join(AQ,'stickers'))))+','))
 TE=open(os.path.join(AQ,'app-tema.html')).read()
 def oscuro(f):
     t=open(os.path.join(A,f)).read()

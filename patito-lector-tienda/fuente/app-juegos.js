@@ -50,7 +50,7 @@
     const c = carton(mesBingo, cartonB), en = new Set(c.lineas.flat()), usados = new Set(c.cas.filter(x => x.b).map(x => x.b.id)), libres = leidosEn(mesBingo).filter(b => !usados.has(b.id)), gano = c.lineas.length > 0, y = $('#sheet').scrollTop, seguia = !!$('.bi');
     hoja(`<h2 class="serif">Bingo lector</h2><div class="plan-m"><button data-ju="mes" data-k="-1" aria-label="Mes anterior">‹</button><h2 class="serif">${MONTH_NAMES[+mesBingo.slice(5) - 1]} ${mesBingo.slice(0, 4)}</h2><button data-ju="mes" data-k="1" aria-label="Mes siguiente" ${mesBingo >= hoy ? 'disabled' : ''}>›</button></div>
       ${hayTemas() ? `<div class="chips">${Object.keys(CARTONES).map(k => `<button class="chip ${k === cartonB ? 'on' : ''}" data-ju="carton" data-k="${k}" aria-pressed="${k === cartonB}">${CARTONES[k][0]} ${CARTONES[k][1]}${k !== 'base' && !premium() ? ' 🔒' : ''}</button>`).join('')}</div>` : ''}
-      <div class="bi">${c.cas.map((x, i) => x.patito ? `<div class="bi-c pa${en.has(i) ? ' li' : ''}"><img src="patito/feliz.webp" alt="Patito: casilla de regalo"></div>` : `<button class="bi-c${esHabito(x.k) ? ' ha' : ''}${x.ok ? ' ok' : ''}${en.has(i) ? ' li' : ''}" data-ju="casilla" data-k="${i}" aria-label="${esc(RETOS[x.k][1])}${x.b ? ', cumplido con ' + esc(x.b.title) : x.ok ? ', cumplido' : esHabito(x.k) ? '' : '. Se cumple con un libro'}"${esHabito(x.k) ? ` aria-pressed="${x.ok}"` : ''}>${x.b ? `<span class="bi-p">${coverHtml(x.b)}</span><em>✓</em>` : `<i aria-hidden="true">${RETOS[x.k][0]}</i>${x.ok ? '<em>✓</em>' : esHabito(x.k) ? '' : '<s aria-hidden="true">📖</s>'}${RETOS[x.k][2] && libres.some(b => RETOS[x.k][2](b)) ? '<u aria-hidden="true">✨</u>' : ''}`}<small>${RETOS[x.k][1]}</small></button>`).join('')}</div>
+      <div class="bi">${c.cas.map((x, i) => x.patito ? `<div class="bi-c pa${en.has(i) ? ' li' : ''}"><img src="../icons/icon-512.png" alt="Logo de Patito Lector: casilla de regalo"></div>` : `<button class="bi-c${esHabito(x.k) ? ' ha' : ''}${x.ok ? ' ok' : ''}${en.has(i) ? ' li' : ''}" data-ju="casilla" data-k="${i}" aria-label="${esc(RETOS[x.k][1])}${x.b ? ', cumplido con ' + esc(x.b.title) : x.ok ? ', cumplido' : esHabito(x.k) ? '' : '. Se cumple con un libro'}"${esHabito(x.k) ? ` aria-pressed="${x.ok}"` : ''}>${x.b ? `<span class="bi-p">${coverHtml(x.b)}</span><em>✓</em>` : `<i aria-hidden="true">${RETOS[x.k][0]}</i>${x.ok ? '<em>✓</em>' : esHabito(x.k) ? '' : '<s aria-hidden="true">📖</s>'}${RETOS[x.k][2] && libres.some(b => RETOS[x.k][2](b)) ? '<u aria-hidden="true">✨</u>' : ''}`}<small>${RETOS[x.k][1]}</small></button>`).join('')}</div>
       <p class="hint" style="font-size:15px">${c.lleno ? '¡Cartón lleno! 🎉 Eres leyenda.' : gano ? `¡Bingo! Llevas ${c.lineas.length} línea${c.lineas.length === 1 ? '' : 's'}. ¿Vas por el cartón lleno?` : `Toca una casilla cuando la cumplas. En las que tienen 📖 eliges un libro que terminaste este mes. Con tres seguidas haces bingo.${c.cas.some(x => x.k && !x.ok) && libres.length ? ' Si ves ✨, ya tienes un libro que sirve.' : ''}`}</p>
       ${cartonB === 'base' ? `<div class="bi-r${c.lleno ? ' si' : ''}">${c.lleno ? imgStk(premioDe(mesBingo)) : '<span class="rega" aria-hidden="true">🎁<i>?</i></span>'}<span><b>${c.lleno ? '¡Sticker ganado!' : 'Sticker sorpresa del mes'}</b><small>${c.lleno ? 'Ya lo puedes usar en tus reseñas.' : `Completa las 8 casillas para descubrir cuál es. ${c.van ? `Llevas ${c.van} de 8.` : 'Solo se consigue en el bingo.'}`}</small></span></div>` : ''}
       <div class="actions"><button class="btn ghost" data-act="cancel">Cerrar</button></div>`);
@@ -153,8 +153,10 @@
   }
 
   /* ---- Tarjetas de frases para compartir ---- */
-  const FONDOS = { rosa: ['Rosa', '#f3c6da', '#d28dae', '#fffaf5', '#a8577f', '#fff'], cielo: ['Celeste', '#d9eff5', '#8fc7de', '#fffdf8', '#1f7790', '#1f5668'], crema: ['Crema', '#fdf6e0', '#f3dfae', '#ffffff', '#a8577f', '#6b4a35'], noche: ['Noche', '#43303a', '#221d20', '#352c31', '#f0b8d2', '#fdf3e3'] };
-  const ta = { fondo: 'rosa', alto: 1920, n: 0, url: '', blob: null };
+  /* nombre, degradado, tinta suave, tinta de la frase */
+  const FONDOS = { rosa: ['Rosa', '#fbe9f0', '#eec1d5', '#8d4a6b', '#4a2740'], cielo: ['Celeste', '#eef8fb', '#b9dfeb', '#1f6680', '#173f50'], crema: ['Crema', '#fffaf0', '#f5e6c4', '#7d5638', '#4a3324'], noche: ['Noche', '#43303a', '#221d20', '#f0b8d2', '#fdf3e3'] };
+  const PATOS = { saluda: '🐥 Saludando', tecito: '☕ Con tecito' };
+  const ta = { fondo: 'rosa', alto: 1920, pato: 'saluda', tinta: 'clara', tapaOn: 1, mueve: 50, foto: null, n: 0, url: '', blob: null };
   const todasFr = () => db.books.flatMap(b => okFr(b.frases).map((f, i) => ({ b, f, i })));
   function hojaFrases() {
     const l = todasFr(); if (!l.length) return aviso('Aún no guardas frases', 'Abre un libro y toca <b>💬 Agregar una frase</b>. Después puedes convertirla en una imagen linda para compartir.');
@@ -162,10 +164,25 @@
   }
   function hojaTarjeta(b, n) {
     const f = okFr(b.frases)[n]; if (!f) return; ta.b = b; ta.f = f; ta.tapa = undefined; ta.blob = null;
-    const o = (g, k, on, t, x) => `<button class="chip ${on ? 'on' : ''}" data-ju="${g}" data-k="${k}" aria-pressed="${on}">${x || ''}${t}</button>`;
-    hoja(`<h2 class="serif">Tarjeta de frase</h2><div class="ta-v" id="taV"><span class="girar">🐥</span></div><div class="cl-gs" id="taO" style="justify-content:center">${o('alto', 1920, ta.alto === 1920, 'Historia')}${o('alto', 1350, ta.alto === 1350, 'Publicación')}</div><div class="cl-gs" id="taF" style="justify-content:center;margin-top:8px">${Object.keys(FONDOS).map(k => o('fondo', k, k === ta.fondo, FONDOS[k][0], `<s style="background:linear-gradient(160deg,${FONDOS[k][1]},${FONDOS[k][2]})"></s>`)).join('')}</div><p class="cl-err" role="alert"></p>
-      <div class="actions"><button class="btn ghost" data-ju="bajar" disabled>💾 Guardar</button><button class="btn primary" data-ju="mandar" disabled>📤 Compartir</button></div>`); dibujaTarjeta();
+    const o = (g, k, on, t, x) => `<button class="chip ${on ? 'on' : ''}" data-ju="${g}" data-k="${k}" aria-pressed="${on}">${x || ''}${t}</button>`, fila = (id, c) => `<div class="cl-gs ta-o" id="${id}">${c}</div>`;
+    hoja(`<h2 class="serif">Tarjeta de frase</h2><div class="ta-v" id="taV"><span class="girar">🐥</span></div>
+      <p class="ta-t">Fondo</p>${fila('taF', o('fondo', 'foto', ta.fondo === 'foto', ta.foto ? 'Cambiar foto' : 'Mi galería', '🖼️ ') + Object.keys(FONDOS).map(k => o('fondo', k, k === ta.fondo, FONDOS[k][0], `<s style="background:linear-gradient(160deg,${FONDOS[k][1]},${FONDOS[k][2]})"></s>`)).join(''))}<input type="file" id="taI" accept="image/*" hidden>
+      <div id="taP"${ta.fondo === 'foto' ? '' : ' hidden'}>${fila('taL', o('tinta', 'clara', ta.tinta === 'clara', 'Letra clara') + o('tinta', 'oscura', ta.tinta === 'oscura', 'Letra oscura'))}<label class="ta-m">Mover la foto <input type="range" id="taM" min="0" max="100" value="${ta.mueve}"></label></div>
+      <p class="ta-t">Patito</p>${fila('taD', Object.keys(PATOS).map(k => o('pato', k, k === ta.pato, PATOS[k])).join(''))}
+      <p class="ta-t">Formato</p>${fila('taO', o('alto', 1920, ta.alto === 1920, 'Historia') + o('alto', 1350, ta.alto === 1350, 'Publicación') + (b.cover ? o('tapaOn', 1, !!ta.tapaOn, 'Con portada') : ''))}<p class="cl-err" role="alert"></p>
+      <div class="actions"><button class="btn ghost" data-ju="bajar" disabled>💾 Guardar</button><button class="btn primary" data-ju="mandar" disabled>📤 Compartir</button></div>`);
+    $('#taI').addEventListener('change', e => { const q = e.target.files[0]; e.target.value = ''; if (q) ponFoto(q); });
+    let r = 0; $('#taM').addEventListener('input', e => { ta.mueve = +e.target.value; clearTimeout(r); r = setTimeout(dibujaTarjeta, 90); }); dibujaTarjeta();
   }
+  /* La foto se queda en el teléfono: solo se usa para dibujar la tarjeta y se olvida al cerrar la app */
+  async function ponFoto(q) {
+    const e = $('#sheet .cl-err'), u = URL.createObjectURL(q); e.textContent = '';
+    try {
+      const i = await imagen(u), k = Math.min(1, Math.max(1080 / i.naturalWidth, 1920 / i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k)); if (c.width * c.height > 16e6) throw 0; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+      ta.foto = c; ta.fondo = 'foto'; ta.mueve = 50; if (!$('#taF')) return; $('#taM').value = 50; eligeEn($('#taF'), 'foto'); $('#taF [data-k=foto]').textContent = '🖼️ Cambiar foto'; $('#taP').hidden = false; dibujaTarjeta();
+    } catch (x) { e.textContent = 'No pude abrir esa imagen. Prueba con otra foto o con una captura de pantalla.'; } finally { URL.revokeObjectURL(u); }
+  }
+  const eligeEn = (f, k) => f.querySelectorAll('.chip').forEach(q => { if (q.dataset.ju === 'tapaOn') return; const s = q.dataset.k === String(k); q.classList.toggle('on', s); q.setAttribute('aria-pressed', s); });
   const imagen = u => new Promise((si, no) => { const i = new Image(); i.onload = () => si(i); i.onerror = no; i.src = u; });
   /* Las portadas de Google y Open Library pasan por el sitio: solo así el navegador deja usarlas dentro de la tarjeta */
   async function tapaDe(b) {
@@ -174,25 +191,32 @@
   }
   function renglones(x, t, w) { const l = []; t.split('\n').forEach(p => { let r = ''; p.split(/\s+/).filter(Boolean).forEach(q => { while (x.measureText(q).width > w) { let k = q.length - 1; while (k > 1 && x.measureText(q.slice(0, k) + '-').width > w) k--; if (r) { l.push(r); r = ''; } l.push(q.slice(0, k) + '-'); q = q.slice(k); } const s = r ? r + ' ' + q : q; if (x.measureText(s).width > w && r) { l.push(r); r = q; } else r = s; }); if (r) l.push(r); }); return l; }
   async function dibujaTarjeta() {
-    const n = ++ta.n, { b, f } = ta, W = 1080, H = ta.alto, [, c1, c2, papel, tinta, pie] = FONDOS[ta.fondo], serif = '"Croissant One", Georgia, serif', sans = '"Josefin Sans", sans-serif'; ta.blob = null; document.querySelectorAll('[data-ju=bajar],[data-ju=mandar]').forEach(q => { q.disabled = true; });
+    const n = ++ta.n, { b, f } = ta, W = 1080, H = ta.alto, hist = H > 1500, foto = ta.fondo === 'foto' && ta.foto, clara = foto ? ta.tinta === 'clara' : ta.fondo === 'noche', [, c1, c2, suave, tinta] = foto ? (clara ? [0, 0, 0, '#fdeef4', '#ffffff'] : [0, 0, 0, '#7a3f5c', '#3a1f32']) : FONDOS[ta.fondo] || FONDOS.rosa, serif = '"Croissant One", Georgia, serif', sans = '"Josefin Sans", sans-serif'; ta.blob = null; document.querySelectorAll('[data-ju=bajar],[data-ju=mandar]').forEach(q => { q.disabled = true; });
     try { await Promise.all([document.fonts.load('60px "Croissant One"'), document.fonts.load('600 40px "Josefin Sans"')]); } catch (e) {}
     if (ta.tapa === undefined) { const t = await tapaDe(b); if (ta.b !== b) return; ta.tapa = t && t.naturalWidth === 128 && t.naturalHeight === 184 ? null : t; }
-    const pato = await imagen('patito/frase.webp').catch(() => null); if (n !== ta.n || !$('#taV')) return;
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'), g = x.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    /* destellos, siempre los mismos para la misma frase */
-    const az = semilla(f.t), brillo = (a, y, r) => { x.beginPath(); x.moveTo(a, y - r); x.quadraticCurveTo(a, y, a + r, y); x.quadraticCurveTo(a, y, a, y + r); x.quadraticCurveTo(a, y, a - r, y); x.quadraticCurveTo(a, y, a, y - r); x.fill(); };
-    x.fillStyle = ta.fondo === 'noche' ? 'rgba(240,184,210,.45)' : 'rgba(255,255,255,.75)'; const hist = H > 1500, arriba = hist ? 260 : 84, abajo = hist ? 250 : 74, base = H - abajo - 50, tope = base - 330, m = 76, caja = [m, arriba, W - 2 * m, tope - arriba - 34];
-    for (let i = 0; i < 18; i++) { const a = az() * W, y = az() * H, r = 10 + az() * 22; if (y < base - 320 || y > base + 120) brillo(a, y, r); }
+    const pato = await imagen(`patito/${ta.pato}.webp`).catch(() => null); if (n !== ta.n || !$('#taV')) return;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+    if (foto) {
+      const k = Math.max(W / foto.width, H / foto.height), w = foto.width * k, h = foto.height * k, m = ta.mueve / 100; x.drawImage(foto, (W - w) * m, (H - h) * m, w, h);
+      const v = x.createLinearGradient(0, 0, 0, H), c = clara ? '38,22,33' : '255,250,246', z = clara ? [.3, .5, .62] : [.45, .66, .78]; z.forEach((o, i) => v.addColorStop(i / 2, `rgba(${c},${o})`)); x.fillStyle = v; x.fillRect(0, 0, W, H);
+    } else {
+      const g = x.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      /* pocos destellos y solo en los bordes, siempre los mismos para la misma frase */
+      const az = semilla(f.t); x.fillStyle = clara ? 'rgba(240,184,210,.4)' : 'rgba(255,255,255,.9)'; for (let i = 0; i < 10; i++) { const a = i % 2 ? 40 + az() * 90 : W - 40 - az() * 90, y = H * (.05 + .09 * i) + az() * 60, r = 9 + az() * 13; x.beginPath(); x.moveTo(a, y - r); [[a + r, y], [a, y + r], [a - r, y], [a, y - r]].forEach(q => x.quadraticCurveTo(a, y, ...q)); x.fill(); }
+    }
     const redondo = (a, y, w, h, r) => { x.beginPath(); x.moveTo(a + r, y); x.arcTo(a + w, y, a + w, y + h, r); x.arcTo(a + w, y + h, a, y + h, r); x.arcTo(a, y + h, a, y, r); x.arcTo(a, y, a + w, y, r); x.closePath(); };
-    x.save(); x.shadowColor = 'rgba(67,32,58,.2)'; x.shadowBlur = 46; x.shadowOffsetY = 16; x.fillStyle = papel; redondo(...caja, 56); x.fill(); x.restore();
-    x.fillStyle = tinta; x.globalAlpha = .22; x.font = `260px ${serif}`; x.textBaseline = 'alphabetic'; x.fillText('“', caja[0] + 40, caja[1] + 226); x.globalAlpha = 1;
-    let z = f.t.length < 40 ? 126 : f.t.length < 90 ? 100 : hist ? 86 : 74, l; const aw = caja[2] - 130, ah = caja[3] - 190; do { z -= 2; x.font = `${z}px ${serif}`; l = renglones(x, f.t, aw); } while (l.length * z * 1.32 > ah && z > 26);
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ta.fondo === 'noche' ? '#fdf3e3' : '#43203a'; const y0 = caja[1] + 40 + caja[3] / 2 - (l.length - 1) * z * .66; l.forEach((r, i) => x.fillText(r, W / 2, y0 + i * z * 1.32));
-    if (pato) { const h = 330, w = h * pato.naturalWidth / pato.naturalHeight; x.drawImage(pato, W - m - w + 14, base - h, w, h); }
-    let tx = m; if (ta.tapa) { const h = 300, w = Math.min(220, h * ta.tapa.naturalWidth / ta.tapa.naturalHeight); x.save(); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 24; x.shadowOffsetY = 10; x.fillStyle = '#fff'; redondo(m, base - h, w, h, 12); x.fill(); x.restore(); x.save(); redondo(m, base - h, w, h, 12); x.clip(); x.drawImage(ta.tapa, m, base - h, w, h); x.restore(); tx = m + w + 34; }
-    const tw = W - m - 290 - tx; x.textAlign = 'left'; x.fillStyle = pie; let tz = 48, tl; do { tz -= 2; x.font = `${tz}px ${serif}`; tl = renglones(x, b.title.split(/[:(]/)[0].trim() || b.title, tw); } while ((tl.length > 3 || tl.some(r => r.endsWith('-'))) && tz > 28); tl = tl.slice(0, 4);
-    x.font = `600 32px ${sans}`; const au = renglones(x, (b.author || '').split(',')[0], tw).slice(0, 2).concat(f.p ? ['pág. ' + f.p] : []); let ty = base - 150 - (tl.length * tz * 1.2 + au.length * 42 - tz) / 2; x.font = `${tz}px ${serif}`; tl.forEach(r => { x.fillText(r, tx, ty); ty += tz * 1.2; }); x.font = `600 32px ${sans}`; ty += 4; au.forEach(r => { x.fillText(r, tx, ty); ty += 42; });
-    x.textAlign = 'center'; x.font = `600 34px ${sans}`; x.fillText('patitolector.cl', W / 2, base + (hist ? 80 : 66));
+    const arriba = hist ? 260 : 90, firma = H - (hist ? 270 : 74), alP = hist ? 250 : 200, tope = firma - 44 - alP - 50, tapa = ta.tapaOn && ta.tapa, hT = tapa ? 190 : 0, wT = tapa ? Math.min(150, hT * tapa.naturalWidth / tapa.naturalHeight) : 0;
+    /* datos del libro: chiquitos, bajo la frase */
+    x.font = `34px ${serif}`; const tl = renglones(x, b.title.split(/[:(]/)[0].trim() || b.title, 640).slice(0, 2); x.font = `600 27px ${sans}`; const au = [(b.author || '').split(',')[0], f.p ? 'pág. ' + f.p : ''].filter(Boolean).join(' · '), al = au ? renglones(x, au, 640).slice(0, 2) : [];
+    const pieH = (hT ? hT + 34 : 0) + tl.length * 44 + al.length * 38;
+    let z = f.t.length < 60 ? 49 : f.t.length < 160 ? 44 : 39, l; do { z -= 1; x.font = `${z}px ${serif}`; l = renglones(x, f.t, z > 34 ? 740 : 820); } while (l.length * z * 1.5 > tope - arriba - pieH - 190 && z > 20);
+    const total = 80 + l.length * z * 1.5 + 72 + pieH; let y = arriba + Math.max(0, (tope - arriba - total) / 2);
+    x.textAlign = 'center'; x.textBaseline = 'middle'; const sombra = () => { if (foto) { x.shadowColor = clara ? 'rgba(20,10,18,.55)' : 'rgba(255,255,255,.8)'; x.shadowBlur = 16; } };
+    x.save(); sombra(); x.fillStyle = suave; x.font = `110px ${serif}`; x.fillText('“', W / 2, y + 62); y += 80; x.fillStyle = tinta; x.font = `${z}px ${serif}`; l.forEach((r, i) => x.fillText(r, W / 2, y + (i + .5) * z * 1.5)); y += l.length * z * 1.5 + 36; x.fillStyle = suave; x.globalAlpha = .6; x.fillRect(W / 2 - 34, y, 68, 2); x.restore(); y += 36;
+    if (tapa) { x.save(); x.shadowColor = 'rgba(40,20,32,.35)'; x.shadowBlur = 22; x.shadowOffsetY = 8; x.fillStyle = '#fff'; redondo(W / 2 - wT / 2, y, wT, hT, 9); x.fill(); x.restore(); x.save(); redondo(W / 2 - wT / 2, y, wT, hT, 9); x.clip(); x.drawImage(tapa, W / 2 - wT / 2, y, wT, hT); x.restore(); y += hT + 34; }
+    x.save(); sombra(); x.fillStyle = tinta; x.font = `34px ${serif}`; tl.forEach(r => { x.fillText(r, W / 2, y + 20); y += 44; }); x.fillStyle = suave; x.font = `600 27px ${sans}`; al.forEach(r => { x.fillText(r, W / 2, y + 20); y += 38; });
+    x.font = `600 29px ${sans}`; x.fillText('App de lecturas Patito Lector', W / 2, firma); x.restore();
+    if (pato) { const w = alP * pato.naturalWidth / pato.naturalHeight; x.save(); x.shadowColor = clara ? 'rgba(20,10,18,.35)' : 'rgba(255,255,255,.95)'; x.shadowBlur = 26; x.drawImage(pato, (W - w) / 2, firma - 44 - alP, w, alP); x.restore(); }
     cv.toBlob(bl => { if (n !== ta.n || !$('#taV')) return; if (!bl) { $('#sheet .cl-err').textContent = 'No pude crear la imagen.'; return; } if (ta.url) URL.revokeObjectURL(ta.url); ta.blob = bl; ta.url = URL.createObjectURL(bl); $('#taV').innerHTML = `<img src="${ta.url}" alt="Tarjeta con la frase de ${esc(b.title)}" class="${hist ? 'h' : ''}">`; document.querySelectorAll('[data-ju=bajar],[data-ju=mandar]').forEach(q => { q.disabled = false; }); }, 'image/jpeg', .93);
   }
   const archivoT = () => new File([ta.blob], 'frase-' + (llano(ta.b.title.split(/[:(]/)[0]).replace(/ /g, '-').slice(0, 40) || 'patito') + '.jpg', { type: 'image/jpeg' });
@@ -221,7 +245,9 @@
     else if (a === 'medallas') hojaMedallas();
     else if (a === 'frases') hojaFrases();
     else if (a === 'tarjeta') { const b = db.books.find(x => x.id === e.dataset.b); if (b) hojaTarjeta(b, +e.dataset.n); }
-    else if (a === 'alto' || a === 'fondo') { ta[a] = a === 'alto' ? +k : k; e.parentNode.querySelectorAll('.chip').forEach(q => { q.classList.toggle('on', q === e); q.setAttribute('aria-pressed', q === e); }); dibujaTarjeta(); }
+    else if (a === 'fondo' && k === 'foto' && (!ta.foto || ta.fondo === 'foto')) $('#taI').click();
+    else if (a === 'tapaOn') { ta.tapaOn = +!ta.tapaOn; e.classList.toggle('on', !!ta.tapaOn); e.setAttribute('aria-pressed', !!ta.tapaOn); dibujaTarjeta(); }
+    else if (a === 'alto' || a === 'fondo' || a === 'pato' || a === 'tinta') { ta[a] = a === 'alto' ? +k : k; eligeEn(e.parentNode, k); if (a === 'fondo') $('#taP').hidden = k !== 'foto'; dibujaTarjeta(); }
     else if (a === 'bajar' && ta.blob) bajaT();
     else if (a === 'mandar' && ta.blob) {
       const f = archivoT(); if (!navigator.canShare || !navigator.canShare({ files: [f] })) return bajaT();

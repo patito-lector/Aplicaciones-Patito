@@ -17,14 +17,19 @@
   });
 
   /* ---------- Stickers de Patito y GIF ---------- */
-  const STK = { leyendo: 'Modo lectura', destruyo: 'Me destruyó', leanlo: '¡Léanlo ya!', trasnocho: 'Me trasnochó', tension: '¡Qué tensión!', saga: 'Quiero la saga', favorito: 'Mi favorito', final: '¡Ese final!', confort: 'Reconfortante', rabia: '¡Qué rabia!', spoiler: 'Sin spoilers', enamore: 'Me enamoré', ame: '¡Lo amé!', llore: 'Lloré', nopare: 'No pude parar', capitulo: 'Un capítulo más', miedo: '¡Qué miedo!', sabia: '¡Lo sabía!', epico: '¡Épico!', suspiro: 'Suspiros', risa: 'Me reí tanto', obra: 'Obra maestra', picante: 'Picante', meh: 'No era para mí' };
+  const STK_G = {
+    'Reacciones': { eshoy: '¡Es hoy, es hoy!', khe: '¿Khe?!', dinero: '¡Toma mi dinero!', sospechoso: 'Sospechoso…', cine: '¡Es cine!', texto: 'Mucho texto', ansiedad: 'Me dio ansiedad', fino: 'Fino señores', sedijo: 'Se tenía que decir y se dijo', sisoy: '¡Sí soy!', chisme: 'Cuenta el chisme', retiro: 'Procedo a retirarme', quede: 'Quedé…', bendicion: '¡Qué bendición!', nopuede: '¡No puede ser!', efe: 'F en el chat', todobien: 'Todo bien', estudioso: 'Modo estudioso' },
+    'Lo que me hizo sentir': { leanlo: '¡Léanlo ya!', destruyo: 'Me destruyó', enamore: 'Me enamoré', favorito: 'Mi favorito', final: '¡Ese final!', tension: '¡Qué tensión!', trasnocho: 'Me trasnochó', saga: 'Quiero la saga', confort: 'Reconfortante', rabia: '¡Qué rabia!', spoiler: 'Sin spoilers', magia: '¡Pura magia!', nopresto: 'No lo presto', frase: '¡Esta frase!', aventura: '¡De aventura!' },
+    'Leyendo': { leyendo: 'Modo lectura', feliz: 'Feliz leyendo', momento: 'Mi momento', unomas: 'Uno más y ya', proximas: 'Próximas lecturas', notas: 'Tomando notas', resena: 'Mi reseña', pistas: 'Buscando pistas', detalle: 'Cada detalle', playlist: 'Con playlist', sillon: 'No estoy para nadie', lluvia: 'Día de lluvia', invierno: 'Lectura de invierno', dormir: 'Leer y dormir', cinco: 'Cinco minutos más' }
+  };
+  const STK = Object.assign({}, ...Object.values(STK_G));
   const MAX_STK = 3, MAX_GIF = 3 * 1024 * 1024;
   const okStk = l => [...new Set(Array.isArray(l) ? l : [])].filter(k => typeof k === 'string' && Object.hasOwn(STK, k)).slice(0, MAX_STK);
   const deGif = u => { u = String(u || ''); if (u.startsWith(location.origin)) u = u.slice(location.origin.length); return /^\/[\w\/.-]*\/patito-gifs\/[a-f0-9]{32}\.gif$/.test(u) ? location.origin + u : ''; };
   const imgStk = k => `<img class="stk stk-${k}" src="stickers/${k}.webp" alt="${STK[k]}" width="260" height="260" loading="lazy">`;
   const verStk = l => { l = okStk(l); return l.length ? `<div class="stks">${l.map(imgStk).join('')}</div>` : ''; };
   const verGif = u => { u = deGif(u); return u ? `<img class="cl-gif" src="${esc(u)}" alt="GIF de la reseña" loading="lazy" onerror="this.remove()">` : ''; };
-  const cajaStk = (l, abierta) => { l = okStk(l); return `<details class="fold stk-c" id="clStk" ${abierta ? 'open' : ''}><summary>🐥 Agregar stickers${l.length ? ` · ${l.length} de ${MAX_STK}` : ''}</summary><div class="stk-g">${Object.keys(STK).map(k => `<button type="button" class="${l.includes(k) ? 'on' : ''}" data-cl="stk" data-k="${k}" aria-pressed="${l.includes(k)}">${imgStk(k)}</button>`).join('')}</div></details>${verStk(l)}`; };
+  const cajaStk = (l, abierta) => { l = okStk(l); return `<details class="fold stk-c" id="clStk" ${abierta ? 'open' : ''}><summary>🐥 Agregar stickers${l.length ? ` · ${l.length} de ${MAX_STK}` : ''}</summary><div class="stk-g">${Object.entries(STK_G).map(([g, d]) => `<p>${g}</p>`+Object.keys(d).map(k => `<button type="button" class="${l.includes(k) ? 'on' : ''}" data-cl="stk" data-k="${k}" aria-pressed="${l.includes(k)}">${imgStk(k)}</button>`).join('')).join('')}</div></details>${verStk(l)}`; };
   /* d.gif: un GIF nuevo (data:), '' si se quitó, o nada si no cambió; d.gifVer: el que ya estaba en el Club */
   const cajaGif = d => { const u = d.gif !== undefined ? d.gif : deGif(d.gifVer); return `<div id="clGif">${u ? `<img class="cl-gif" src="${esc(u)}" alt="Tu GIF"><button type="button" class="link" data-cl="sinGif">Quitar GIF</button>` : '<label class="btn ghost file-btn gif-b">🎞️ Agregar un GIF<input type="file" id="clGifF" accept="image/gif"></label>'}</div>`; };
   const pintaStk = d => { const c = $('#clStkC'); if (c) c.innerHTML = cajaStk(d.stickers, $('#clStk') && $('#clStk').open); };

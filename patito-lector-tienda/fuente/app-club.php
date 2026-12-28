@@ -2,7 +2,7 @@
 // ---------- El Club de Patito: recomendaciones de lectores, con aprobación previa ----------
 const PATITO_CLUB_DB = '2';
 const PATITO_CLUB_AV = 12; // dibujitos disponibles en la app
-const PATITO_STK = array('leyendo', 'destruyo', 'leanlo', 'trasnocho', 'tension', 'saga', 'favorito', 'final', 'confort', 'rabia', 'spoiler', 'enamore', 'ame', 'llore', 'nopare', 'capitulo', 'miedo', 'sabia', 'epico', 'suspiro', 'risa', 'obra', 'picante', 'meh');
+const PATITO_STK = array('eshoy', 'khe', 'dinero', 'sospechoso', 'cine', 'texto', 'ansiedad', 'fino', 'sedijo', 'sisoy', 'chisme', 'retiro', 'quede', 'bendicion', 'nopuede', 'efe', 'todobien', 'estudioso', 'leanlo', 'destruyo', 'enamore', 'favorito', 'final', 'tension', 'trasnocho', 'saga', 'confort', 'rabia', 'spoiler', 'magia', 'nopresto', 'frase', 'aventura', 'leyendo', 'feliz', 'momento', 'unomas', 'proximas', 'notas', 'resena', 'pistas', 'detalle', 'playlist', 'sillon', 'lluvia', 'invierno', 'dormir', 'cinco');
 function patito_club_generos() {
     return array('romance' => 'Romance', 'fantasia' => 'Fantasía', 'dark' => 'Dark romance', 'juvenil' => 'Juvenil', 'thriller' => 'Thriller', 'terror' => 'Terror', 'ficcion' => 'Ciencia ficción', 'clasicos' => 'Clásicos', 'historia' => 'Histórica', 'crecimiento' => 'Crecimiento personal', 'comic' => 'Manga y cómic', 'otros' => 'Otros');
 }

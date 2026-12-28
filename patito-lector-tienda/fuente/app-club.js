@@ -163,7 +163,7 @@
     else if (a === 'stk') {
       const d = $('#clRes') ? borrador : editing, l = okStk(d.stickers), k = e.dataset.k;
       if (!l.includes(k) && l.length >= MAX_STK) return toast(`Puedes poner hasta ${MAX_STK} stickers`);
-      d.stickers = l.includes(k) ? l.filter(y => y !== k) : l.concat(k); pintaStk(d);
+      d.stickers = l.includes(k) ? l.filter(y => y !== k) : l.concat(k); const alto = $('.stk-g')?.scrollTop || 0; pintaStk(d); const g = $('.stk-g'); if (g) g.scrollTop = alto;
     }
     else if (a === 'sinGif') { const d = delClub(); d.gif = ''; $('#clGif').outerHTML = cajaGif(d); }
     else if (a === 'modo') { yo.modo = e.dataset.m; guardaYo(); cargarClub(); }

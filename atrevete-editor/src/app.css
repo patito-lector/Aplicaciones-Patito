@@ -13,6 +13,10 @@
   --font-display: 'Unbounded Variable', 'Manrope Variable', system-ui, sans-serif;
 }
 
+/* Pantallas anchas donde cabe la diagonal del ingreso. En una tablet vertical
+   el corte llegaría al otro borde, así que se usa la versión apilada. */
+@custom-variant split (@media (width >= 64rem) and (aspect-ratio >= 5/4));
+
 @layer base {
   body { @apply bg-black font-sans text-black antialiased; }
   button, summary { @apply cursor-pointer; }

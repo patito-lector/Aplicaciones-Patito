@@ -1,6 +1,7 @@
 <!-- Panel que se ve cuando no hay nada seleccionado: datos de la página. -->
 <script lang="ts">
   import { editor } from '../editor/editor.svelte';
+  import { STATUS_LABELS } from '../app/types';
   import type { Page, PageStatus } from '../model/page';
 
   let { page }: { page: Page } = $props();
@@ -14,7 +15,6 @@
   ] as const;
   // El cliente solo cambia lo que ven los buscadores, no la dirección ni el estado.
   const fields = FIELDS.filter(([key]) => !editor.clientMode || key === 'title' || key === 'description');
-  const STATUSES: Record<PageStatus, string> = { draft: 'Borrador', private: 'Privada', published: 'Publicada' };
 </script>
 
 {#if editor.clientMode}
@@ -31,7 +31,7 @@
   <label class="block">
     <span class="label">Estado</span>
     <select class="field" value={page.status} onchange={(e) => { const value = e.currentTarget.value as PageStatus; editor.change((p) => (p.status = value)); }}>
-      {#each Object.entries(STATUSES) as [value, label] (value)}<option {value}>{label}</option>{/each}
+      {#each Object.entries(STATUS_LABELS) as [value, label] (value)}<option {value}>{label}</option>{/each}
     </select>
   </label>
   <details>

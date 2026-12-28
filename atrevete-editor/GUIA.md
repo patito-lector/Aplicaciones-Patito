@@ -35,7 +35,11 @@ del iframe directamente ni se lee la página desde él.
 | `blocks/blocks.ts` | Catálogo de bloques |
 | `blocks/styleControls.ts` | Controles visuales de estilo |
 | `editor/editor.svelte.ts` | Estado, selección, deshacer/rehacer, guardar |
-| `editor/api.ts` | Conexión con el servidor (hoy, `localStorage`) |
+| `editor/preview.ts` | Documento del iframe, compartido por el editor y la miniatura |
+| `app/api.ts` | Único contacto con el servidor (hoy, datos de prueba y `localStorage`) |
+| `app/router.svelte.ts` | Direcciones de la app y aviso de cambios sin guardar |
+| `app/demo.ts` | Clientes y sitios inventados, para probar sin servidor |
+| `screens/` | Ingreso, sitios (cliente y equipo) y editor |
 | `components/Canvas.svelte` | Iframe de la vista previa |
 | `components/NodeView.svelte` | Dibuja un nodo y sus hijos |
 | `components/NodeInspector.svelte` | Edita contenido, atributos y estilos |
@@ -50,7 +54,23 @@ títulos y Manrope en el resto. Tres reglas para que siga pareciendo Atrévete:
 - Los grises son blanco o negro con transparencia (`text-white/60`), nunca un color nuevo.
 - El logo de `src/assets/` es el original. No se redibuja ni se cambia de color.
 
-En pantallas de menos de 64rem los paneles se abren de a uno sobre la página (`App.svelte`).
+En pantallas de menos de 64rem los paneles se abren de a uno sobre la página (`screens/EditorScreen.svelte`).
+
+## Pantallas
+
+| Dirección | Qué muestra |
+| --- | --- |
+| `#/` | El ingreso si no hay sesión; si la hay, los sitios |
+| `#/editar/<id>` | El editor. Un cliente entra siempre en modo cliente |
+| `#/editar/<id>/cliente` | El equipo ve lo mismo que vería el cliente |
+
+El ingreso está pensado con un enlace por correo, sin contraseñas. Hoy **no envía nada**: con
+`isDemo = true` en `app/api.ts` aparecen dos accesos de prueba. Lo que necesita del servidor:
+
+- Pedir el enlace: responder igual exista o no la cuenta, para no revelar quién es cliente.
+- El enlace: de un solo uso y con vencimiento corto (por ejemplo, 15 minutos).
+- La sesión: en una cookie `HttpOnly`, `Secure` y `SameSite=Lax`.
+- Listar sitios, abrir y guardar: comprobar cada vez que la página sea de quien la pide.
 
 ## Recetas
 
@@ -70,16 +90,16 @@ queda en el historial. El último parámetro, opcional, agrupa el tecleo seguido
 editor.updateNode(node.id, (n) => { n.classes = ['p-4']; });
 ```
 
-**Conectar con Go**: reemplazar las dos funciones de `api.ts`. Las rutas son un ejemplo:
+**Conectar con Go**: reemplazar el contenido de las funciones de `app/api.ts`. Las rutas son un ejemplo:
 
 ```ts
-export async function loadPage() {
+export async function loadPage(id: string) {
   const res = await fetch(`/api/pages/${id}`);
   if (!res.ok) throw new Error(res.statusText);
   return normalizePage(await res.json());
 }
 
-export async function savePage(page: Page) {
+export async function savePage(id: string, page: Page) {
   const res = await fetch(`/api/pages/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -100,7 +120,8 @@ public/plantillas/<nombre>/theme.css   el tema (theme_slug)
 public/plantillas/<nombre>/img/        las imágenes
 ```
 
-Se abre con `/?plantilla=<nombre>`. La carpeta está en `.gitignore` porque es contenido de
+Para que aparezca entre los sitios de prueba, se agrega a `public/plantillas/sitios.json`: una
+lista de `Site` (`app/types.ts`) donde el `id` de la página es `<nombre>`. La carpeta está en `.gitignore` porque es contenido de
 clientes.
 
 1. **HTML → nodos.** Se renderiza la página de React a HTML (`renderToStaticMarkup`, o *Copy
@@ -123,11 +144,11 @@ Qué revisar en cada plantilla:
 
 ## Modo cliente
 
-Con `&modo=cliente` en la dirección solo se editan textos, fotos y enlaces. No aparecen
+En modo cliente solo se editan textos, fotos y enlaces. No aparecen
 bloques, estructura, estilos ni atributos, y el estado bloquea insertar, mover, duplicar y
 eliminar. La regla está en `model/content.ts`.
 
-Esto ordena la interfaz, pero **no protege los datos**: cualquiera puede quitar el parámetro o
+Esto ordena la interfaz, pero **no protege los datos**: cualquiera puede modificar la app en su navegador o
 llamar a la API. La protección real es `pagesave`, en el servidor. Si cambia la regla, hay que
 actualizar los dos lados: `content.ts` e `isClientEditable` en `servidor/pagesave/save.go`.
 
@@ -187,7 +208,7 @@ los structs para que esto compile solo) y corregir el `import`. El handler compl
 
 ## Qué falta, en orden sugerido
 
-1. Integrar `pagesave` en el servidor y conectar `api.ts`.
+1. Ingreso y sesiones en el servidor, integrar `pagesave` y conectar `app/api.ts`.
 2. Servir desde Go los temas y las plantillas.
 3. Subir imágenes (hoy se escribe la URL en `src`).
 4. Arrastrar y soltar bloques. `tree.ts` ya separa la lógica; falta una operación

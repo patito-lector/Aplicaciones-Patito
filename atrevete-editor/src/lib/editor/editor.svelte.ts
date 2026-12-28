@@ -4,7 +4,7 @@
 import type { Node, Page } from '../model/page';
 import { contentOf } from '../model/content';
 import * as tree from '../model/tree';
-import { clientMode, loadPage, loadTheme, savePage } from './api';
+import { loadPage, loadTheme, savePage } from '../app/api';
 
 const HISTORY_LIMIT = 100;
 /** Cambios seguidos al mismo campo dentro de este lapso cuentan como uno. */
@@ -12,7 +12,7 @@ const MERGE_MS = 800;
 
 class Editor {
   /** Modo cliente: la estructura y los estilos están bloqueados. */
-  readonly clientMode = clientMode;
+  clientMode = $state(false);
   page = $state<Page | null>(null);
   selectedId = $state<string | null>(null);
   /** CSS del tema (theme_slug) que usa la vista previa. */
@@ -20,6 +20,7 @@ class Editor {
   dirty = $state(false);
   error = $state('');
 
+  #pageId = '';
   #past = $state.raw<Page[]>([]);
   #future = $state.raw<Page[]>([]);
   #lastKey = '';
@@ -124,13 +125,26 @@ class Editor {
     this.dirty = true;
   }
 
-  async load() {
+  /** Abre una página y descarta el estado de la anterior. */
+  async open(id: string, clientMode: boolean) {
+    this.#pageId = id;
+    this.clientMode = clientMode;
+    this.page = null;
+    this.selectedId = null;
+    this.themeCss = '';
+    this.dirty = false;
+    this.error = '';
+    this.#past = [];
+    this.#future = [];
+    this.#lastKey = '';
     try {
-      const page = await loadPage();
-      if (page.theme_slug) this.themeCss = await loadTheme(page.theme_slug);
+      const page = await loadPage(id);
+      const themeCss = page.theme_slug ? await loadTheme(page.theme_slug) : '';
+      if (this.#pageId !== id) return; // mientras cargaba se abrió otra
+      this.themeCss = themeCss;
       this.page = page;
     } catch (e) {
-      this.error = `No se pudo cargar la página: ${e}`;
+      if (this.#pageId === id) this.error = `No se pudo abrir la página: ${e instanceof Error ? e.message : e}.`;
     }
   }
 
@@ -140,10 +154,10 @@ class Editor {
     // Si se edita mientras se guarda, dirty vuelve a true y no se pierde el aviso.
     this.dirty = false;
     try {
-      await savePage($state.snapshot(this.page) as Page);
+      await savePage(this.#pageId, $state.snapshot(this.page) as Page);
     } catch (e) {
       this.dirty = true;
-      this.error = `No se pudo guardar: ${e}`;
+      this.error = `No se pudo guardar: ${e instanceof Error ? e.message : e}. Tus cambios siguen aquí; intenta de nuevo.`;
     }
   }
 }

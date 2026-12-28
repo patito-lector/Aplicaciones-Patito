@@ -29,7 +29,7 @@
   }
   async function cargarMias() { try { club.mias = (await pideClub('club/mias', {})).items; if (tab === 'club') render(); } catch (e) {} }
   const cuandoFue = s => { const d = Math.floor((Date.now() / 1000 - s) / 86400); return d < 1 ? 'hoy' : d === 1 ? 'ayer' : d < 30 ? `hace ${d} días` : fmtDate(new Date(s * 1000).toISOString().slice(0, 10)); };
-  const okPortada = u => /^https:\/\/(books\.google\.com|covers\.openlibrary\.org)\//.test(u) ? u : '';
+  const okPortada = u => deAqui(u) || (/^https:\/\/(books\.google\.com|covers\.openlibrary\.org)\//.test(u) || (String(u || '').startsWith(location.origin) && deAqui(u.slice(location.origin.length))) ? u : '');
   const portadaClub = x => coverHtml({ title: x.titulo, author: x.autora, cover: okPortada(x.portada) });
   const deQuien = (x, t) => `<div class="cl-q"><span class="cl-a" style="background:${CC[x.dibujo] || CC[0]}">${CA[x.dibujo] || CA[0]}</span><span><b>${esc(x.apodo)}</b> ${t}</span></div>`;
   const enTbr = x => db.books.some(b => llano(b.title) === llano(x.titulo) && (!x.autora || !b.author || llano(b.author) === llano(x.autora)));
@@ -91,9 +91,9 @@
     const m = club.mias.find(x => llano(x.titulo) === llano(b.title));
     borrador = m ? { titulo: m.titulo, autora: m.autora, portada: m.portada, estrellas: m.estrellas, resena: m.resena, generos: m.generos.slice(), spoiler: m.spoiler, adulto: m.adulto, ya: true }
       : { titulo: b.title, autora: b.author || '', portada: okPortada(b.cover) , estrellas: b.rating || 0, resena: (b.review || '').slice(0, 1500), generos: TAGS.filter(t => t[1].test(tg)).map(t => t[0]).slice(0, 3), spoiler: false, adulto: false };
-    borrador.ver = b.cover; hojaRecomendar();
+    borrador.ver = b.cover; borrador.b = b.id; borrador.foto = !!b.pf || (esFoto(b) && !!b.id && !!yo.fotos); hojaRecomendar();
   }
-  function leerHoja() { const v = id => $(id) ? $(id).value : ''; if (!borrador || !$('#clRes')) return; borrador.resena = v('#clRes'); yo.apodo = v('#clApodo').trim(); borrador.spoiler = $('#clSp').checked; borrador.adulto = $('#cl18').checked; if ($('#clReg')) borrador.reglas = $('#clReg').checked; }
+  function leerHoja() { const v = id => $(id) ? $(id).value : ''; if (!borrador || !$('#clRes')) return; borrador.resena = v('#clRes'); yo.apodo = v('#clApodo').trim(); borrador.spoiler = $('#clSp').checked; borrador.adulto = $('#cl18').checked; if ($('#clFoto')) borrador.foto = $('#clFoto').checked; if ($('#clReg')) borrador.reglas = $('#clReg').checked; }
   function hojaRecomendar(err) {
     const d = borrador, y = $('#sheet').scrollTop;
     hoja(`<h2 class="serif">${d.ya ? 'Editar mi reseña' : 'Recomendar a otros lectores'}</h2>
@@ -102,7 +102,7 @@
       <label class="f">Género <span style="font-weight:400">(hasta 3)</span></label><div class="cl-gs">${Object.keys(CG).map(g => `<button class="chip ${d.generos.includes(g) ? 'on' : ''}" data-cl="gen" data-g="${g}" aria-pressed="${d.generos.includes(g)}">${CG[g]}</button>`).join('')}</div>
       <label class="f" for="clApodo">Tu apodo</label><div class="cl-ap"><span class="cl-a" style="background:${CC[yo.dibujo]}">${CA[yo.dibujo]}</span><input class="in" id="clApodo" maxlength="20" value="${esc(yo.apodo)}" placeholder="Ej. LunaLectora" autocomplete="off"></div>
       <div class="cl-ds">${CA.map((a, i) => `<button class="cl-a ${i === yo.dibujo ? 'on' : ''}" style="background:${CC[i]}" data-cl="dibujo" data-n="${i}" aria-label="Dibujo ${i + 1}" aria-pressed="${i === yo.dibujo}">${a}</button>`).join('')}</div>
-      <label class="cl-o"><span>🙈 Tiene spoilers</span><input type="checkbox" id="clSp" ${d.spoiler ? 'checked' : ''}></label><label class="cl-o"><span>🌶️ Es para mayores de 18</span><input type="checkbox" id="cl18" ${d.adulto ? 'checked' : ''}></label>
+      ${/^data:/.test(d.ver || '') && d.b ? cajaFoto('clFoto', d.foto) : ''}<label class="cl-o"><span>🙈 Tiene spoilers</span><input type="checkbox" id="clSp" ${d.spoiler ? 'checked' : ''}></label><label class="cl-o"><span>🌶️ Es para mayores de 18</span><input type="checkbox" id="cl18" ${d.adulto ? 'checked' : ''}></label>
       ${yo.reglas ? '' : `<details class="fold" style="margin-top:12px"><summary>Reglas del Club</summary>${LAS_REGLAS}</details><label class="cl-o"><span>Tengo ${EDAD_CLUB} años o más y acepto las reglas</span><input type="checkbox" id="clReg" ${d.reglas ? 'checked' : ''}></label>`}
       <p class="hint">Solo se comparte este libro. El resto de tu librero sigue siendo privado. Patito revisa cada reseña antes de mostrarla.</p>
       <p class="cl-err" role="alert">${err ? esc(err) : ''}</p>
@@ -118,7 +118,9 @@
     bt.disabled = true; bt.textContent = 'Enviando…';
     try {
       await pideClub('club/enviar', { titulo: d.titulo, autora: d.autora, portada: d.portada, estrellas: d.estrellas, resena: d.resena.trim(), generos: d.generos, apodo: yo.apodo, dibujo: yo.dibujo, spoiler: d.spoiler, adulto: d.adulto, reglas: true });
-      yo.reglas = true; const ok = guardaYo(); if (borrador === d) borrador = null;
+      yo.reglas = true; const ok = guardaYo(), suyo = db.books.find(b => b.id === d.b);
+      if (suyo && esFoto(suyo) && !!suyo.pf !== !!d.foto) { suyo.pf = !!d.foto; if (!d.foto && suyo.pc) { delete suyo.pc; dejarDeCompartir(suyo); } try { save(); } catch (e) {} }
+      subirFotos(); if (borrador === d) borrador = null;
       club.cuando = 0; club.vista = 'muro'; cargarMias(); if (tab === 'club') render();
       aviso('¡Gracias por recomendar! 🐥', 'Patito revisará tu reseña y después aparecerá en el Club. Puedes ver cómo va en <b>Mis reseñas</b>.' + (ok ? '' : '<br><br>Tu teléfono no tiene espacio, así que podrías no poder editarla después.'));
     } catch (e) { if (borrador === d && $('#clRes')) hojaRecomendar(e.message); else toast(e.message); }

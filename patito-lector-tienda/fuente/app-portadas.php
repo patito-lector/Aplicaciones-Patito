@@ -188,8 +188,9 @@ function patito_app_portada($r) {
         // tope por visita para que nadie abuse del buscador
         if (patito_app_tope()) return new WP_REST_Response(array('error' => 'espera'), 429);
         $GLOBALS['patito_app_falla'] = false; $u = patito_app_busca($t, $a, $i, $g);
-        if ($u === '' && $GLOBALS['patito_app_falla']) return new WP_REST_Response(array('error' => 'fuente'), 503);
-        set_transient($k, $u, $u === '' ? 7 * DAY_IN_SECONDS : 60 * DAY_IN_SECONDS);
+        if ($u === '' && $GLOBALS['patito_app_falla'] && !patito_fotos(array(array($t, $a)))) return new WP_REST_Response(array('error' => 'fuente'), 503);
+        if ($u !== '' || !$GLOBALS['patito_app_falla']) set_transient($k, $u, $u === '' ? 7 * DAY_IN_SECONDS : 60 * DAY_IN_SECONDS);
     }
+    if ($u === '') $u = patito_fotos(array(array($t, $a)))[0] ?? '';
     return new WP_REST_Response(array('url' => $u), 200);
 }

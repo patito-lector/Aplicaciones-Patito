@@ -10,7 +10,7 @@
     if (!r.ok) throw new Error('http ' + r.status);
     const u = (await r.json()).url;
     if (typeof u !== 'string') throw new Error('respuesta');
-    return /^https:\/\/(books\.google\.com|covers\.openlibrary\.org)\//.test(u) ? u : '';
+    return deAqui(u) || (/^https:\/\/(books\.google\.com|covers\.openlibrary\.org)\//.test(u) ? u : '');
   }
   function pintarPortada(b) {
     document.querySelectorAll('main [data-id]').forEach(x => {

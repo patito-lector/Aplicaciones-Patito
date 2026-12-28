@@ -74,6 +74,8 @@ function patito_club_items($filas, $mia = false) {
     global $wpdb; if (!$filas) return array();
     $ids = implode(',', array_map(function ($f) { return (int) $f->id; }, $filas)); $n = array();
     foreach ($wpdb->get_results('SELECT resena,tipo,COUNT(*) n FROM ' . patito_club_t(true) . " WHERE resena IN ($ids) AND tipo<>'reporte' GROUP BY resena,tipo") as $g) $n[$g->resena][$g->tipo] = (int) $g->n;
+    $fo = array(); foreach ($filas as $i => $f) if ($f->portada === '') $fo[$i] = array($f->titulo, $f->autora);
+    foreach (patito_fotos($fo) as $i => $u) $filas[$i]->portada = $u;
     return array_map(function ($f) use ($n, $mia) {
         $o = array('id' => (int) $f->id, 'clave' => $f->clave, 'titulo' => $f->titulo, 'autora' => $f->autora, 'portada' => $f->portada, 'estrellas' => (float) $f->estrellas, 'resena' => $f->resena, 'apodo' => $f->apodo, 'dibujo' => (int) $f->dibujo,
             'spoiler' => (bool) $f->spoiler, 'adulto' => (bool) $f->adulto, 'generos' => array_values(array_filter(explode('|', $f->generos))), 'fecha' => strtotime($f->fecha . ' UTC'), 'gestos' => (object) ($n[$f->id] ?? array()));
@@ -151,7 +153,7 @@ function patito_club_borrar($r) {
 
 // Panel: Club de Patito
 add_action('admin_menu', function () {
-    global $wpdb; $n = get_option('patito_club_db') ? (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . patito_club_t() . " WHERE estado='revisar'") : 0;
+    global $wpdb; $n = get_option('patito_club_db') ? (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . patito_club_t() . " WHERE estado='revisar'") : 0; $n += patito_foto_cuantas();
     add_menu_page('Club de Patito', 'Club de Patito' . ($n ? ' <span class="awaiting-mod"><span>' . $n . '</span></span>' : ''), 'moderate_comments', 'patito-club', 'patito_club_panel', 'dashicons-format-chat', 26);
 });
 add_action('admin_post_patito_club', function () {
@@ -165,15 +167,16 @@ add_action('admin_post_patito_club', function () {
     wp_safe_redirect(admin_url('admin.php?page=patito-club&ver=' . $ver . '&listo=' . (in_array($h, array('aprobar', 'esconder', 'borrar'), true) ? $h : ''))); exit;
 });
 function patito_club_panel() {
-    global $wpdb; $t = patito_club_t(); $g = patito_club_t(true); $ver = ($_GET['ver'] ?? '') === 'visible' ? 'visible' : 'revisar'; $gen = patito_club_generos();
+    global $wpdb; $t = patito_club_t(); $g = patito_club_t(true); $ver = in_array($_GET['ver'] ?? '', array('visible', 'portadas'), true) ? $_GET['ver'] : 'revisar'; $gen = patito_club_generos();
     $n = array('revisar' => 0, 'visible' => 0); foreach ($wpdb->get_results("SELECT estado,COUNT(*) n FROM $t GROUP BY estado") as $x) $n[$x->estado] = (int) $x->n;
     $p = max(1, (int) ($_GET['pag'] ?? 1));
     $f = $wpdb->get_results($wpdb->prepare("SELECT r.*,(SELECT COUNT(*) FROM $g WHERE resena=r.id AND tipo='reporte') rep FROM $t r WHERE estado=%s ORDER BY rep DESC,fecha " . ($ver === 'revisar' ? 'ASC' : 'DESC') . ' LIMIT 30 OFFSET %d', $ver, ($p - 1) * 30));
-    $av = array('aprobar' => 'Listo, ya se ve en la app.', 'esconder' => 'Ya no se ve en la app. Quedó en «Por revisar».', 'borrar' => 'Reseña borrada.');
+    $av = array('aprobar' => 'Listo, ya se ve en la app.', 'esconder' => 'Ya no se ve en la app. Quedó en «Por revisar».', 'borrar' => 'Reseña borrada.', 'foto' => 'Listo, esa portada ya aparece en la app y en el Club.', 'sinfoto' => 'Portada borrada.');
     echo '<div class="wrap"><h1>Club de Patito</h1><p>Nada se muestra en la app hasta que lo apruebes.</p>';
     if (isset($av[$_GET['listo'] ?? ''])) echo '<div class="notice notice-success is-dismissible"><p>' . esc_html($av[$_GET['listo']]) . '</p></div>';
-    echo '<ul class="subsubsub"><li><a href="' . esc_url(admin_url('admin.php?page=patito-club')) . '"' . ($ver === 'revisar' ? ' class="current"' : '') . '>Por revisar <span class="count">(' . $n['revisar'] . ')</span></a> | </li><li><a href="' . esc_url(admin_url('admin.php?page=patito-club&ver=visible')) . '"' . ($ver === 'visible' ? ' class="current"' : '') . '>En la app <span class="count">(' . $n['visible'] . ')</span></a></li></ul>';
+    echo '<ul class="subsubsub"><li><a href="' . esc_url(admin_url('admin.php?page=patito-club')) . '"' . ($ver === 'revisar' ? ' class="current"' : '') . '>Por revisar <span class="count">(' . $n['revisar'] . ')</span></a> | </li><li><a href="' . esc_url(admin_url('admin.php?page=patito-club&ver=visible')) . '"' . ($ver === 'visible' ? ' class="current"' : '') . '>En la app <span class="count">(' . $n['visible'] . ')</span></a> | </li><li><a href="' . esc_url(admin_url('admin.php?page=patito-club&ver=portadas')) . '"' . ($ver === 'portadas' ? ' class="current"' : '') . '>Portadas <span class="count">(' . patito_foto_cuantas() . ' por revisar)</span></a></li></ul>';
     echo '<style>.pcl{clear:both;max-width:1000px}.pcl .f{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:14px;margin:0 0 10px}.pcl img,.pcl .s{width:62px;height:93px;object-fit:cover;border-radius:5px;background:#f6e4ec;flex:none}.pcl .c{flex:1;min-width:0;overflow-wrap:anywhere}.pcl .e{color:#b8860b;letter-spacing:1px}.pcl .m{display:inline-block;background:#f6e4ec;color:#8a3f64;border-radius:99px;padding:1px 9px;font-size:12px;margin:6px 4px 0 0}.pcl .m.r{background:#fbeaea;color:#a02c2c;font-weight:600}.pcl p{margin:6px 0;white-space:pre-line}.pcl form{display:flex;gap:6px;flex-wrap:wrap}.pcl .b{color:#a02c2c!important;border-color:#d9a3a3!important}@media(max-width:700px){.pcl .f{flex-wrap:wrap}.pcl form{width:100%}.pcl form button{flex:1}}</style><div class="pcl">';
+    if ($ver === 'portadas') { patito_foto_panel(); echo '</div></div>'; return; }
     if (!$f) echo '<div class="f"><div class="c">' . ($ver === 'revisar' ? 'No hay reseñas por revisar. 🐥' : 'Todavía no hay reseñas en la app.') . '</div></div>';
     foreach ($f as $x) {
         $m = array(); if ($x->spoiler) $m[] = 'Spoiler'; if ($x->adulto) $m[] = '+18'; foreach (array_filter(explode('|', $x->generos)) as $k) if (isset($gen[$k])) $m[] = $gen[$k];

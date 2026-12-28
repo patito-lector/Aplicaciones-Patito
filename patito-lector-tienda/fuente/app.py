@@ -18,7 +18,7 @@ ed('sw.js',("url.origin !== location.origin) return;","url.origin !== location.o
 # importar desde otras apps y mostrar los leídos sin fecha
 t=open(os.path.join(A,'lecturas/index.html')).read()
 i=t.index("  $('#importFile').addEventListener('change'");j=t.index('  let tt;\n',i)
-open(os.path.join(A,'lecturas/index.html'),'w').write(t[:i]+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-importar.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.js')).read()+'\n'+t[j:])
+open(os.path.join(A,'lecturas/index.html'),'w').write(t[:i]+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-importar.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-fotos.js')).read()+'\n'+t[j:])
 ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","reading.length && (allYears || year === thisYear)"),
 ('<button data-tab="stats">','<button data-tab="club"><span class="ic">💬</span>Club</button>\n  <button data-tab="all"><span class="ic">📖</span>Todos</button>\n  <button data-tab="stats">'),
 ("tbr: 'Por leer', stats:","tbr: 'Por leer', all: 'Todos', club: 'Club', stats:"),
@@ -37,6 +37,11 @@ ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","re
 ("(list[0].cover ? '' :","(list[0].cover || list[0].isbn !== undefined ? '' :"),
 ("  .find-row { display: flex;","  .girar { display: inline-block; animation: girar 1s ease-in-out infinite alternate; }\n  @keyframes girar { to { transform: rotate(25deg) scale(1.15); } }\n  @media (prefers-reduced-motion: reduce) { .girar { animation: none; } }\n  .find-row { display: flex;"),
 (' accept="application/json,.json"',''),
+("editing.cover = d; drawForm(); toast('Portada lista 📷');","editing.cover = d; delete editing.pc; preguntaFoto(editing); drawForm(); toast('Portada lista 📷');"),
+("          </details>\n        </div>\n      </div>\n      <div class=\"actions\">","          </details>\n        </div>\n      </div>\n      ${esFoto(e) ? cajaFoto('fCompartir', e.pf) : ''}\n      <div class=\"actions\">"),
+("    if ($('#fPriority')) e.priority","    if ($('#fCompartir')) e.pf = $('#fCompartir').checked;\n    if ($('#fPriority')) e.priority"),
+("    if (e.id) {\n      const i = db.books.findIndex(b => b.id === e.id);\n","    if (e.id) {\n      const i = db.books.findIndex(b => b.id === e.id), era = db.books[i];\n      if (era.pc && (!e.pf || !esFoto(e) || e.title !== era.title || e.author !== era.author)) { dejarDeCompartir(era); delete e.pc; }\n"),
+("    toast(msg);\n    completarPortadas();\n","    toast(msg);\n    completarPortadas(); subirFotos();\n"),
 ("b.status === 'read' && b.finished) : readIn(year)","b.status === 'read') : readIn(year)"),
 ("list.sort((a, b) => b.finished.localeCompare(a.finished))","list.sort((a, b) => (b.finished || '').localeCompare(a.finished || ''))"),
 ("const k = b.finished.slice(0, 7);","const k = (b.finished || '').slice(0, 7);"),
@@ -50,7 +55,7 @@ for r,_,fs in os.walk(A):
 php=re.search(r"r'''(<\?php.*?)'''",G('show',R+':tools/wordpress-plugin.py').decode(),re.S)[1]
 for a,b in(('Version: 1.0.0','Version: '+V),("plugins_url('app/', __FILE__)","plugins_url('app/index.html', __FILE__)")):
     assert php.count(a)==1,a;php=php.replace(a,b)
-open(os.path.join(P,'patito-lector-app.php'),'w').write(php.rstrip()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.php')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.php')).read())
+open(os.path.join(P,'patito-lector-app.php'),'w').write(php.rstrip()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.php')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.php')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-fotos.php')).read())
 Z=os.path.join(S,'patito-lector-app.zip')
 with zipfile.ZipFile(Z,'w',zipfile.ZIP_DEFLATED) as z:
     for r,_,fs in os.walk(P):

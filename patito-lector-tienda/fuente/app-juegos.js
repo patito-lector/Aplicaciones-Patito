@@ -19,19 +19,26 @@
     dragon: ['🐲', 'Aparece un dragón'], mapa: ['🗺️', 'Trae un mapa'], corona: ['👑', 'Alguien pelea por un trono'], profecia: ['🔮', 'Hay una profecía'], poder: ['✨', 'Descubre que tiene un poder'], escuela: ['🏰', 'Una escuela o academia'], espada: ['🗡️', 'Una pelea con espadas'], bosque: ['🌲', 'Un bosque peligroso'], hadas: ['🧚', 'Hadas, elfos o brujas'], viaje: ['🎒', 'Un viaje muy largo'],
     culpable: ['🕵️', 'Adivinaste al culpable'], giro: ['🌀', 'Un giro que no esperabas'], casa: ['🏚️', 'Una casa inquietante'], miente: ['🤥', 'Quien narra miente'], cuarto: ['🔒', 'Un secreto familiar'], detective: ['🔎', 'Alguien investiga'], luz: ['💡', 'Leíste con la luz prendida'], desaparece: ['👣', 'Alguien desaparece'], carta: ['✉️', 'Una carta o un diario'], una_noche: ['🌑', 'No podías soltarlo']
   };
+  /* Retos del día a día: se marcan con un toque, sin libro (se guardan como '*') */
+  const HABITOS = {
+    micro: ['🚌', 'Leer en la locomoción'], cafe: ['☕', 'Ir a leer a una cafetería'], aire: ['🌳', 'Leer al aire libre'], dormir: ['🌙', 'Leer antes de dormir'], despertar: ['🌞', 'Leer al despertar'], tecito: ['🫖', 'Leer con un tecito'], sincel: ['📵', 'Leer 20 minutos sin mirar el celular'], foto: ['📸', 'Sacarle una foto a tu lectura'],
+    librerias: ['🏬', 'Visitar una librería o biblioteca'], recomendar: ['💌', 'Recomendarle un libro a alguien'], rincon: ['🪑', 'Leer en tu rincón favorito'], musica: ['🎧', 'Leer con música de fondo'], ordenar: ['🧹', 'Ordenar tus libros'], marcador: ['🔖', 'Usar un marcapáginas lindo'], voz: ['🗣️', 'Leer una página en voz alta'], rico: ['🍪', 'Leer comiendo algo rico'],
+    diez: ['🔟', 'Leer 10 páginas en un día'], domingo: ['🌤️', 'Leer un domingo'], espera: ['⏳', 'Leer mientras esperas algo'], charla: ['🫂', 'Conversar sobre un libro'], anotar: ['📝', 'Anotar un libro que quieres leer'], pijama: ['🥱', 'Leer en pijama'], lugar: ['📍', 'Leer en un lugar nuevo'], empezar: ['🚀', 'Empezar un libro nuevo'], manta: ['🧦', 'Leer con calcetines o mantita']
+  };
+  Object.assign(RETOS, HABITOS); const esHabito = k => Object.hasOwn(HABITOS, k);
   const CARTONES = { base: ['🎲', 'Del mes'], amor: ['💘', 'Romántico', 'enemigos amigos falso cama prohibido segunda beso celos pueblo final'], magia: ['🐉', 'Fantasía', 'dragon mapa corona profecia poder escuela espada bosque hadas viaje'], misterio: ['🔍', 'Misterio', 'culpable giro casa miente cuarto detective luz desaparece carta una_noche'] };
   const LINEAS = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   let mesBingo = '', cartonB = 'base';
   function retosDe(m, c) {
-    const r = semilla('patito' + m + c); if (c !== 'base') return baraja(CARTONES[c][2].split(' '), r).slice(0, 8);
+    const r = semilla('patito' + m + c); const dia = baraja(Object.keys(HABITOS), r); if (c !== 'base') return baraja([...baraja(CARTONES[c][2].split(' '), r).slice(0, 4), ...dia.slice(0, 4)], r);
     const solos = Object.keys(RETOS), k = solos.indexOf('romance'), i = solos.indexOf('enemigos'), gen = solos.slice(k, k + 4), sabe = solos.slice(0, k), elige = solos.slice(k + 4, i);
-    return baraja([...baraja(gen, r).slice(0, 1), ...baraja(sabe, r).slice(0, 4), ...baraja(elige, r).slice(0, 3)], r);
+    return baraja([...dia.slice(0, 6), ...baraja(sabe, r).slice(0, 1), ...baraja([...gen, ...elige], r).slice(0, 1)], r);
   }
   /* El cartón: 8 retos alrededor de Patito. Una marca vale mientras el libro siga en Leídos */
   function carton(m, c) {
     const g = ((db.bingo || {})[m] || {})[c] || {}, r = Array.isArray(g.r) && g.r.length === 8 && g.r.every(x => Object.hasOwn(RETOS, x)) ? g.r : retosDe(m, c), libro = i => db.books.find(b => b.id === (g.m || {})[i] && b.status === 'read');
-    const cas = Array.from({ length: 9 }, (_, i) => i === 4 ? { patito: true, ok: true } : (b => ({ k: r[i < 4 ? i : i - 1], b, ok: !!b }))(libro(i)));
-    return { r, cas, lineas: LINEAS.filter(l => l.every(i => cas[i].ok)), lleno: cas.every(x => x.ok), van: cas.filter(x => x.b).length };
+    const cas = Array.from({ length: 9 }, (_, i) => i === 4 ? { patito: true, ok: true } : ((k, b) => ({ k, b, ok: !!b || (esHabito(k) && (g.m || {})[i] === '*') }))(r[i < 4 ? i : i - 1], libro(i)));
+    return { r, cas, lineas: LINEAS.filter(l => l.every(i => cas[i].ok)), lleno: cas.every(x => x.ok), van: cas.filter(x => x.ok && !x.patito).length };
   }
   const leidosEn = m => db.books.filter(b => b.status === 'read' && (b.finished || '').startsWith(m)).sort((a, b) => b.finished.localeCompare(a.finished));
   const premioDe = m => Object.keys(STK_P)[+m.slice(5) - 1];
@@ -43,8 +50,8 @@
     const c = carton(mesBingo, cartonB), en = new Set(c.lineas.flat()), usados = new Set(c.cas.filter(x => x.b).map(x => x.b.id)), libres = leidosEn(mesBingo).filter(b => !usados.has(b.id)), gano = c.lineas.length > 0, y = $('#sheet').scrollTop, seguia = !!$('.bi');
     hoja(`<h2 class="serif">Bingo lector</h2><div class="plan-m"><button data-ju="mes" data-k="-1" aria-label="Mes anterior">‹</button><h2 class="serif">${MONTH_NAMES[+mesBingo.slice(5) - 1]} ${mesBingo.slice(0, 4)}</h2><button data-ju="mes" data-k="1" aria-label="Mes siguiente" ${mesBingo >= hoy ? 'disabled' : ''}>›</button></div>
       ${hayTemas() ? `<div class="chips">${Object.keys(CARTONES).map(k => `<button class="chip ${k === cartonB ? 'on' : ''}" data-ju="carton" data-k="${k}" aria-pressed="${k === cartonB}">${CARTONES[k][0]} ${CARTONES[k][1]}${k !== 'base' && !premium() ? ' 🔒' : ''}</button>`).join('')}</div>` : ''}
-      <div class="bi">${c.cas.map((x, i) => x.patito ? `<div class="bi-c pa${en.has(i) ? ' li' : ''}"><img src="patito/feliz.webp" alt="Patito: casilla de regalo"></div>` : `<button class="bi-c${x.ok ? ' ok' : ''}${en.has(i) ? ' li' : ''}" data-ju="casilla" data-k="${i}" aria-label="${esc(RETOS[x.k][1])}${x.ok ? ', cumplido con ' + esc(x.b.title) : ''}">${x.ok ? `<span class="bi-p">${coverHtml(x.b)}</span><em>✓</em>` : `<i aria-hidden="true">${RETOS[x.k][0]}</i>${RETOS[x.k][2] && libres.some(b => RETOS[x.k][2](b)) ? '<u aria-hidden="true">✨</u>' : ''}`}<small>${RETOS[x.k][1]}</small></button>`).join('')}</div>
-      <p class="hint" style="font-size:15px">${c.lleno ? '¡Cartón lleno! 🎉 Eres leyenda.' : gano ? `¡Bingo! Llevas ${c.lineas.length} línea${c.lineas.length === 1 ? '' : 's'}. ¿Vas por el cartón lleno?` : `Toca una casilla y elige el libro que la cumple. Cada libro vale para una sola casilla, y con tres seguidas haces bingo.${c.cas.some(x => x.k && !x.ok) && libres.length ? ' Las que tienen ✨ ya las puedes marcar.' : ''}`}</p>
+      <div class="bi">${c.cas.map((x, i) => x.patito ? `<div class="bi-c pa${en.has(i) ? ' li' : ''}"><img src="patito/feliz.webp" alt="Patito: casilla de regalo"></div>` : `<button class="bi-c${esHabito(x.k) ? ' ha' : ''}${x.ok ? ' ok' : ''}${en.has(i) ? ' li' : ''}" data-ju="casilla" data-k="${i}" aria-label="${esc(RETOS[x.k][1])}${x.b ? ', cumplido con ' + esc(x.b.title) : x.ok ? ', cumplido' : esHabito(x.k) ? '' : '. Se cumple con un libro'}"${esHabito(x.k) ? ` aria-pressed="${x.ok}"` : ''}>${x.b ? `<span class="bi-p">${coverHtml(x.b)}</span><em>✓</em>` : `<i aria-hidden="true">${RETOS[x.k][0]}</i>${x.ok ? '<em>✓</em>' : esHabito(x.k) ? '' : '<s aria-hidden="true">📖</s>'}${RETOS[x.k][2] && libres.some(b => RETOS[x.k][2](b)) ? '<u aria-hidden="true">✨</u>' : ''}`}<small>${RETOS[x.k][1]}</small></button>`).join('')}</div>
+      <p class="hint" style="font-size:15px">${c.lleno ? '¡Cartón lleno! 🎉 Eres leyenda.' : gano ? `¡Bingo! Llevas ${c.lineas.length} línea${c.lineas.length === 1 ? '' : 's'}. ¿Vas por el cartón lleno?` : `Toca una casilla cuando la cumplas. En las que tienen 📖 eliges un libro que terminaste este mes. Con tres seguidas haces bingo.${c.cas.some(x => x.k && !x.ok) && libres.length ? ' Si ves ✨, ya tienes un libro que sirve.' : ''}`}</p>
       ${cartonB === 'base' ? `<div class="bi-r${c.lleno ? ' si' : ''}">${c.lleno ? imgStk(premioDe(mesBingo)) : '<span class="rega" aria-hidden="true">🎁<i>?</i></span>'}<span><b>${c.lleno ? '¡Sticker ganado!' : 'Sticker sorpresa del mes'}</b><small>${c.lleno ? 'Ya lo puedes usar en tus reseñas.' : `Completa las 8 casillas para descubrir cuál es. ${c.van ? `Llevas ${c.van} de 8.` : 'Solo se consigue en el bingo.'}`}</small></span></div>` : ''}
       <div class="actions"><button class="btn ghost" data-act="cancel">Cerrar</button></div>`);
     if (seguia) $('#sheet').scrollTop = y;
@@ -67,9 +74,9 @@
   }
   function ponCasilla(i, id) {
     const antes = carton(mesBingo, cartonB), b0 = JSON.stringify(db.bingo || {}), g = JSON.parse(b0), m = g[mesBingo] = g[mesBingo] || {}, k = m[cartonB] = { r: antes.r, m: Object.assign({}, (m[cartonB] || {}).m) };
-    if (id) k.m[i] = id; else delete k.m[i];
+    if (id) k.m[i] = id; else delete k.m[i]; const alto = id === '*' || esHabito(antes.cas[i].k) ? $('#sheet').scrollTop : 0;
     db.bingo = g; try { save(); } catch (e) { db.bingo = JSON.parse(b0); return toast('No queda espacio en tu teléfono'); }
-    const ya = carton(mesBingo, cartonB); render(); hojaBingo(); $('#sheet').scrollTop = 0;
+    const ya = carton(mesBingo, cartonB); render(); hojaBingo(); $('#sheet').scrollTop = alto;
     if (ya.lleno && !antes.lleno) { if (cartonB === 'base') hojaPremio(mesBingo); else { fiesta(); toast('¡Cartón lleno! 🎉'); } } else if (ya.lineas.length > antes.lineas.length) { fiesta(); toast(antes.lineas.length ? '¡Otra línea! 🐥' : '¡Bingo! 🐥'); } else if (id) toast('Casilla marcada ✓');
   }
   const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -204,7 +211,7 @@
     if (a === 'bingo') { if (!$('.bi-h') && !$('.pre')) { mesBingo = today().slice(0, 7); cartonB = 'base'; } hojaBingo(); }
     else if (a === 'mes') { const m = mesMas(mesBingo, +k); if (m <= today().slice(0, 7)) { mesBingo = m; hojaBingo(); } }
     else if (a === 'carton') { if (k !== 'base' && !premium()) return toast('Los cartones temáticos son de Patito Premium ✨'); cartonB = k; hojaBingo(); }
-    else if (a === 'casilla') hojaCasilla(+k);
+    else if (a === 'casilla') { const x = carton(mesBingo, cartonB).cas[+k]; if (esHabito(x.k)) ponCasilla(+k, x.ok ? '' : '*'); else hojaCasilla(+k); }
     else if (a === 'marca') ponCasilla(+k, e.dataset.b);
     else if (a === 'abrir') abrePremio(k);
     else if (a === 'desmarca') ponCasilla(+k, '');

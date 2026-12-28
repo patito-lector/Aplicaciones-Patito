@@ -113,7 +113,7 @@
     Object.keys(x.plan).filter(mesOk).slice(0, 600).forEach(m => { const l = (Array.isArray(x.plan[m]) ? x.plan[m] : []).map(i => id(String(i))).filter(i => hay.has(i)); if (l.length) db.plan = Object.assign({}, db.plan, { [m]: [...new Set(((db.plan || {})[m] || []).concat(l))] }); });
     Object.keys(x.bingo).filter(mesOk).slice(0, 600).forEach(m => Object.keys(CARTONES).forEach(c => {
       const g = (x.bingo[m] || {})[c]; if (!g || !g.m || typeof g.m !== 'object' || !Array.isArray(g.r) || g.r.length !== 8 || !g.r.every(r => typeof r === 'string' && Object.hasOwn(RETOS, r)) || ((db.bingo || {})[m] || {})[c]) return;
-      const v = {}, ya = new Set(); Object.keys(g.m).forEach(i => { const b = id(String(g.m[i])); if (/^[0-35-8]$/.test(i) && hay.has(b) && !ya.has(b)) { ya.add(b); v[i] = b; } }); if (ya.size) db.bingo = Object.assign({}, db.bingo, { [m]: Object.assign({}, (db.bingo || {})[m], { [c]: { r: g.r, m: v } }) });
+      const v = {}, ya = new Set(); Object.keys(g.m).forEach(i => { if (g.m[i] === '*') { if (/^[0-35-8]$/.test(i) && esHabito(g.r[i < 4 ? +i : i - 1])) v[i] = '*'; return; } const b = id(String(g.m[i])); if (/^[0-35-8]$/.test(i) && hay.has(b) && !ya.has(b)) { ya.add(b); v[i] = b; } }); if (Object.keys(v).length) db.bingo = Object.assign({}, db.bingo, { [m]: Object.assign({}, (db.bingo || {})[m], { [c]: { r: g.r, m: v } }) });
     }));
   }
 

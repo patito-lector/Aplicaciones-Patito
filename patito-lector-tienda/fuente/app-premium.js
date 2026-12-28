@@ -34,8 +34,8 @@
   }
   function cajaObjetivos() {
     const l = (db.objetivos || []).filter(objetivoOk);
-    if (!l.length) return `<div class="card ob"><h3>🎯 Tus objetivos</h3><p class="hint" style="font-size:15px;margin:0 0 12px">Ponte metas de páginas, minutos o libros, por día, mes o año.</p><button class="btn primary" data-pr="objetivos">Elegir mis objetivos</button></div>`;
-    return `<div class="card ob"><div class="ob-t"><h3>🎯 Tus objetivos</h3><button class="link" data-pr="objetivos">Editar</button></div>${Object.keys(PER).map(p => { const x = l.filter(o => o.per === p); return x.length ? `<h4>${PER[p][0]}</h4>` + x.map(o => { const v = avance(o), ok = v >= o.n; return `<div class="ob-f${ok ? ' ok' : ''}"><span>${v.toLocaleString('es')} de ${o.n.toLocaleString('es')} ${QUE[o.que][o.n === 1 ? 1 : 0]}${ok ? ' · ¡Lo lograste! 🐥' : ''}</span><div class="bar"><div style="width:${Math.min(100, v / o.n * 100)}%"></div></div></div>`; }).join('') : ''; }).join('')}<button class="btn ghost" data-pr="anotar">📖 Anotar lo que leí</button></div>`;
+    if (!l.length) return `<div class="card ob"><h3>🎯 Tus objetivos</h3><p class="hint" style="font-size:15px;margin:0 0 12px">Ponte metas de páginas, minutos o libros, por día, mes o año.</p><button class="btn primary" data-pr="objetivos">Elegir mis objetivos</button>${atajos()}</div>`;
+    return `<div class="card ob"><div class="ob-t"><h3>🎯 Tus objetivos</h3><button class="link" data-pr="objetivos">Editar</button></div>${Object.keys(PER).map(p => { const x = l.filter(o => o.per === p); return x.length ? `<h4>${PER[p][0]}</h4>` + x.map(o => { const v = avance(o), ok = v >= o.n; return `<div class="ob-f${ok ? ' ok' : ''}"><span>${v.toLocaleString('es')} de ${o.n.toLocaleString('es')} ${QUE[o.que][o.n === 1 ? 1 : 0]}${ok ? ' · ¡Lo lograste! 🐥' : ''}</span><div class="bar"><div style="width:${Math.min(100, v / o.n * 100)}%"></div></div></div>`; }).join('') : ''; }).join('')}<button class="btn ghost" data-pr="anotar">📖 Anotar lo que leí</button>${atajos()}</div>`;
   }
   function hojaObjetivos() {
     const l = (db.objetivos || []).filter(objetivoOk);
@@ -65,26 +65,28 @@
   const cajaAviso = () => `<div class="card av" role="status"><b>💾 ${lee(COPIA, null) ? 'Toca renovar tu copia' : 'Guarda tu primera copia'}</b><p>${textoCopia()} Si cambias de teléfono o se borra el navegador, con ella recuperas todo.</p><div class="settings-row"><button class="btn primary" data-pr="copiar">Guardar copia</button><button class="btn ghost" data-pr="luego">Mañana</button></div></div>`;
   /* Objetivos, lecturas anotadas y Pomodoro que vienen en una copia: se suman sin repetir ni borrar lo que ya hay */
   function sumaExtras(d) {
-    if (!d || Array.isArray(d)) return;
+    porTraer = null; if (!d || Array.isArray(d)) return;
+    porTraer = { plan: d.plan && typeof d.plan === 'object' ? d.plan : {}, reg: new Set() };
     const l = (db.objetivos || []).slice(); (Array.isArray(d.objetivos) ? d.objetivos : []).filter(objetivoOk).forEach(o => { if (!l.some(x => x.per === o.per && x.que === o.que)) l.push({ per: o.per, que: o.que, n: tope(o.n, 1e6) }); }); if (l.length) db.objetivos = l;
-    const r = (db.registro || []).slice(), ya = new Set(r.map(x => x.id)); (Array.isArray(d.registro) ? d.registro : []).filter(registroOk).forEach(x => { if (!ya.has(x.id)) { ya.add(x.id); r.push({ id: x.id, d: x.d, b: String(x.b || '').slice(0, 80), pag: tope(x.pag, 5000), min: tope(x.min, 1440), t: numero(x.t) }); } }); if (r.length) db.registro = r;
+    const r = (db.registro || []).slice(), ya = new Set(r.map(x => x.id)); (Array.isArray(d.registro) ? d.registro : []).filter(registroOk).forEach(x => { if (!ya.has(x.id)) { ya.add(x.id); porTraer.reg.add(x.id); r.push({ id: x.id, d: x.d, b: String(x.b || '').slice(0, 80), pag: tope(x.pag, 5000), min: tope(x.min, 1440), t: numero(x.t) }); } }); if (r.length) db.registro = r;
     const s = sesiones(), hay = new Set(s.map(x => String(x.id))), mas = (Array.isArray(d.pomodoro) ? d.pomodoro : []).filter(x => x && x.id && isFinite(x.date) && x.minutes > 0 && !hay.has(String(x.id))).map(x => ({ id: String(x.id).slice(0, 40), date: +x.date, minutes: tope(x.minutes, 600), book: String(x.book || '').slice(0, 200) }));
     if (mas.length) pon(SESIONES, s.concat(mas).sort((a, b) => b.date - a.date));
   }
 
   /* ---- Tarjeta en Ajustes ---- */
-  const VENTAJAS = [['🎯', 'Hasta 3 objetivos por día, 3 por mes y 3 por año'], ['💾', 'Un aviso cada semana para renovar tu copia de seguridad'], ['🧘', 'La app sin anuncios']];
+  const VENTAJAS = [['🎯', 'Hasta 3 objetivos por día, 3 por mes y 3 por año'], ['📅', 'Tu línea de tiempo, día por día'], ['📊', 'Estadísticas completas: rachas, horarios, autores y más'], ['🗓️', 'Plan de lectura para cada mes'], ['🍅', 'Páginas y minutos sumados desde el Pomodoro'], ['💾', 'Un aviso cada semana para renovar tu copia de seguridad'], ['🧘', 'La app sin anuncios']];
+  const APOYA = '<p class="pr-a serif">¿Te gustaría apoyar a Patito Lector? 💘</p>';
   function cajaPremium() {
     const v = tienda.premium, lista = `<ul class="pr-v">${VENTAJAS.map(([i, t]) => `<li><span aria-hidden="true">${i}</span>${t}</li>`).join('')}</ul>`, code = t => `<button class="link" data-pr="codigo">${t}</button>`;
     if (premium()) return `<div class="card pr"><h3>✨ Patito Premium</h3><p>Activo hasta el <b>${diaLargo(pase.vence * 1000)}</b>.</p>
       <label class="cl-o"><span>Avisarme cada semana para renovar mi copia<small>${textoCopia()}</small></span><input type="checkbox" id="prCopia" ${pase.aviso ? 'checked' : ''}></label>
       <button class="btn ghost" data-pr="copiar">Guardar una copia ahora</button><p style="margin:14px 0 0">${code('Sumar otro código')}</p></div>`;
-    if (pase.codigo) return `<div class="card pr"><h3>✨ Patito Premium</h3><p>${pase.anulado ? 'Tu código fue anulado.' : `Tu pase terminó el ${diaLargo(pase.vence * 1000)}. Tus libros, objetivos y registros siguen guardados.`}</p>${v ? `<a class="btn primary" href="${esc(conOrigen(v.url, 'premium'))}" target="_blank" rel="noopener">Renovar · ${esc(v.precio)} por un año</a>` : ''}<p style="margin:14px 0 0">${code('Escribir un código nuevo')}</p></div>`;
+    if (pase.codigo) return `<div class="card pr">${v ? APOYA : ''}<h3>✨ Patito Premium</h3><p>${pase.anulado ? 'Tu código fue anulado.' : `Tu pase terminó el ${diaLargo(pase.vence * 1000)}. Tus libros, objetivos y registros siguen guardados.`}</p>${v ? `<a class="btn primary" href="${esc(conOrigen(v.url, 'premium'))}" target="_blank" rel="noopener">Renovar · ${esc(v.precio)} por un año</a>` : ''}<p style="margin:14px 0 0">${code('Escribir un código nuevo')}</p></div>`;
     if (!v) return `<div class="card pr chico">${code('¿Tienes un código de Patito Premium?')}</div>`;
-    return `<div class="card pr"><h3>✨ Patito Premium</h3>${lista}${v.frase ? `<p class="pr-f">${esc(v.frase)}</p>` : ''}<a class="btn primary" href="${esc(conOrigen(v.url, 'premium'))}" target="_blank" rel="noopener">Lo quiero · ${esc(v.precio)} por un año</a><p class="hint">Es un solo pago y no se renueva solo.</p><p style="margin:12px 0 0">${code('Ya tengo un código')}</p></div>`;
+    return `<div class="card pr">${APOYA}<h3>✨ Patito Premium</h3>${lista}${v.frase ? `<p class="pr-f">${esc(v.frase)}</p>` : ''}<a class="btn primary" href="${esc(conOrigen(v.url, 'premium'))}" target="_blank" rel="noopener">Lo quiero · ${esc(v.precio)} por un año</a><p class="hint">Es un solo pago y no se renueva solo.</p><p style="margin:12px 0 0">${code('Ya tengo un código')}</p></div>`;
   }
   const hojaCodigo = () => { hoja(`<h2 class="serif">Tu código Premium</h2><p style="font-size:16px;line-height:1.45;margin:0 0 6px">Está en el correo de tu compra. ${premium() ? 'Si es uno nuevo, se suma un año al que ya tienes.' : ''}</p><label class="f" for="prC">Código</label><input class="in" id="prC" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="PATITO-XXXX-XXXX-XXXX"><p class="cl-err" id="prE" role="alert"></p><div class="actions"><button class="btn ghost" data-act="cancel">Cerrar</button><button class="btn primary" data-pr="activar">Activar</button></div>`); };
-  const hojaLista = () => hoja(`<h2 class="serif">¡Premium activado! 🐥</h2><p style="font-size:16px;line-height:1.5">Ya puedes elegir tus objetivos en <b>Leídos</b>, y la app queda sin anuncios.</p><p style="font-size:16px;line-height:1.5">Cada semana te avisaré para que renueves la copia de tu librero. Se guarda como un archivo en tu teléfono, y solo tú la tienes.</p><div class="actions"><button class="btn ghost" data-act="cancel">Listo</button><button class="btn primary" data-pr="objetivos">Elegir objetivos</button></div>`);
+  const hojaLista = () => hoja(`<h2 class="serif">¡Premium activado! 🐥</h2><p style="font-size:16px;line-height:1.5">Ya puedes elegir tus objetivos en <b>Leídos</b>. En <b>Mi año</b> están tus días, tus cifras y tu plan del mes, y la app queda sin anuncios.</p><p style="font-size:16px;line-height:1.5">Cada semana te avisaré para que renueves la copia de tu librero. Se guarda como un archivo en tu teléfono, y solo tú la tienes.</p><div class="actions"><button class="btn ghost" data-act="cancel">Listo</button><button class="btn primary" data-pr="objetivos">Elegir objetivos</button></div>`);
 
   /* ---- Anuncios de la tienda ---- */
   const segura = u => { try { const x = new URL(u); return x.origin === location.origin || (x.protocol === 'https:' && /(^|\.)patitolector\.cl$/.test(x.hostname)); } catch (e) { return false; } };
@@ -97,6 +99,7 @@
   }
   function extras() {
     if (tab === 'more') { const c = main.querySelector('.card'); if (c) c.insertAdjacentHTML('afterend', cajaPremium()); }
+    if (tab === 'stats' && premium()) pintaAno();
     if (query) return;
     if (['read', 'tbr', 'all', 'stats'].includes(tab) && tocaCopia()) main.insertAdjacentHTML('afterbegin', cajaAviso());
     if (tab === 'read' && !allYears && year === thisYear && premium()) { const g = main.querySelector('.goal'); if (g) g.insertAdjacentHTML('afterend', cajaObjetivos()); }
@@ -152,8 +155,9 @@
     else if (a === 'cerrarAn') { tienda.fuera = Object.assign({}, tienda.fuera, { [k]: today() }); pon(TIENDA, tienda); document.querySelectorAll(`.an button[data-k="${k}"]`).forEach(b => b.closest('.an').remove()); }
   });
   setTimeout(() => { traerTienda(); revisarPase(); }, 1500);
+/*ANO*/
   /* Al volver del Pomodoro, los objetivos muestran altiro los minutos nuevos */
-  let vistas = localStorage.getItem(SESIONES);
-  const alVolver = () => { const s = localStorage.getItem(SESIONES); if (s === vistas) return; vistas = s; if (premium() && tab === 'read' && !$('#sheet').classList.contains('open')) render(); };
-  addEventListener('pageshow', alVolver); addEventListener('storage', ev => { if (ev.key === SESIONES) alVolver(); });
+  absorbe(); let vistas = localStorage.getItem(SESIONES);
+  const alVolver = () => { const s = localStorage.getItem(SESIONES); if (!absorbe() && s === vistas) return; vistas = s; if (premium() && (tab === 'read' || tab === 'stats') && !$('#sheet').classList.contains('open')) render(); };
+  addEventListener('pageshow', alVolver); addEventListener('storage', ev => { if (ev.key === SESIONES || ev.key === PAGINAS) alVolver(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { alVolver(); traerTienda(); revisarPase(); } });

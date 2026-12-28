@@ -56,7 +56,7 @@ ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","re
 ('<details class="fold paste">','<p class="hint" style="margin:12px 0 0">Importar acepta la copia de Patito Lector, tu biblioteca de Bookmory (.md) y listas CSV de Goodreads, StoryGraph u otras apps. ¿Te faltan libros? Importa el mismo archivo otra vez: entran los que faltan y no se repite ninguno.</p>\n        <details class="fold paste">'))
 # Premium: lo que se agrega a cada vista, y «hoy» según la hora de la persona y no la de Londres
 ed('lecturas/index.html',("new Blob([JSON.stringify(db, null, 2)]","new Blob([JSON.stringify(paraCopia(), null, 2)]"),("    toast('Copia exportada');","    copiaHecha(); toast('Copia guardada en tu teléfono 💾');"),("const txt = JSON.stringify(db); const box","const txt = JSON.stringify(paraCopia()); const box"),
-("  let tt;\n",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-premium.js')).read()+"\n  let tt;\n"),("stats: viewStats, more: viewMore })[tab]();","stats: viewStats, more: viewMore })[tab]();\n    extras();"),
+("  let tt;\n",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-premium.js')).read().replace('/*ANO*/\n',open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-ano.js')).read())+"\n  let tt;\n"),("stats: viewStats, more: viewMore })[tab]();","stats: viewStats, more: viewMore })[tab]();\n    extras();"),
 ("const today = () => new Date().toISOString().slice(0, 10);","const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };"))
 # stickers y tema claro/oscuro en las tres pantallas
 AQ=os.path.dirname(os.path.abspath(__file__));shutil.copytree(os.path.join(AQ,'stickers'),os.path.join(A,'lecturas/stickers'))
@@ -71,7 +71,25 @@ oscuro('index.html');oscuro('lecturas/index.html')
 SC='<style>:root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}</style>\n'
 ed('index.html',('</head>',SC+TE+'<style>.tema{position:absolute;z-index:3;top:calc(14px + var(--safe-top));right:16px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}</style>\n</head>'),('<div class="glow"','<button class="tema" data-tema-boton aria-label="Cambiar a modo noche">🌙</button>\n<div class="glow"'))
 ed('lecturas/index.html',('</head>',SC+TE+'</head>'))
-ed('pomodoro/index.html',('</head>',TE+'</head>'))
+ed('pomodoro/index.html',('</head>',TE+'</head>'),
+('<input id="book" ','<input id="book" list="misLibros" '),
+('<div class="toast" id="toast"','''<div class="veil" id="vPag"><div class="sheet ask" role="dialog" aria-label="¿Cuántas páginas leíste?">
+  <div class="handle"></div>
+  <h2 class="t">¿Cuántas páginas leíste?</h2>
+  <p id="pagText"></p>
+  <input id="pagN" type="number" inputmode="numeric" min="1" max="5000" placeholder="0" aria-label="Páginas" style="width:130px;text-align:center;font-size:24px">
+  <p id="pagE" role="alert" style="color:var(--rosaD);min-height:22px;margin-top:6px"></p>
+  <div class="ctrls"><button class="btn2 t" data-close="vPag">Ahora no</button><button class="btn t" id="pagOk">Guardar</button></div>
+</div></div>
+<datalist id="misLibros"></datalist>
+
+<div class="toast" id="toast"'''),
+("    addSession(S.focus, ended);\n","    addSession(S.focus, ended); anotaPag(ended);\n"),
+('Toma un descanso.\');\n    }','Toma un descanso.\'); preguntaPag(1600);\n    }'),
+("const close = (id) => $(id).classList.remove('on');","const close = (id) => { const era = $(id).classList.contains('on'); $(id).classList.remove('on'); if (era && id === 'vPrize') preguntaPag(4500); if (era && id === 'vPag') porAnotar = null; };"),
+("  close('vAsk'); persist(); render(); toast('¡Guardado!', 'Buen trabajo leyendo 💛');","  anotaPag(Date.now()); close('vAsk'); persist(); render(); toast('¡Guardado!', 'Buen trabajo leyendo 💛'); preguntaPag(900);"),
+("['vCfg', 'vHist', 'vAsk', 'vPrize']","['vCfg', 'vHist', 'vAsk', 'vPrize', 'vPag']"),
+("if (S.min) { $('panel')",open(os.path.join(AQ,'app-pomodoro.js')).read()+"\nif (S.min) { $('panel')"))
 for r,_,fs in os.walk(A):
     for f in fs:
         if f.endswith('.html'):

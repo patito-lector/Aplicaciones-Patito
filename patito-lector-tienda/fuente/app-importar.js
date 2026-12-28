@@ -144,15 +144,15 @@
   function guardarImportados(libros, metas, sinTitulo) {
     libros = libros.map(b => { const o = limpio(b); delete o.dice; return o; }); let corregidos = 0;
     /* Solo se salta lo que ya estaba guardado; dentro del archivo no se descarta nada */
-    const firma = b => (llano(b.title) || b.title) + '|' + (llano(b.author) || b.author), ids = new Set(db.books.map(b => b.id)), hay = new Map(), puestas = [], antes = JSON.stringify(db);
+    const firma = b => (llano(b.title) || b.title) + '|' + (llano(b.author) || b.author), ids = new Set(db.books.map(b => b.id)), hay = new Map(), puestas = [], cambio = {}, antes = JSON.stringify(db);
     db.books.forEach(b => { const k = firma(b); hay.set(k, (hay.get(k) || []).concat(b)); });
     const nuevos = libros.filter(b => {
-      const ya = (hay.get(firma(b)) || []).shift();
+      const ya = (hay.get(firma(b)) || []).shift(); if (ya) cambio[b.id] = ya.id;
       if (ya) { if (ya.status === 'tbr' && b.status !== 'tbr') { ya.status = b.status; corregidos++; } ['isbn', 'author', 'pages', 'started', 'finished', 'review', 'rating', 'formato'].forEach(k => { if (!ya[k] && b[k]) ya[k] = b[k]; }); if ((!ya.cover || adivinada(ya.cover)) && b.cover && !adivinada(b.cover)) { puestas.push(ya); ya.cover = b.cover; if (b.cv) ya.cv = b.cv; } return false; }
-      if (ids.has(b.id)) b.id = uid(); ids.add(b.id); return true;
+      if (ids.has(b.id)) { const v = b.id; b.id = uid(); cambio[v] = b.id; } ids.add(b.id); return true;
     });
     const sanas = {}; Object.keys(metas).forEach(y => { if (/^\d{4}$/.test(y) && numero(metas[y]) > 0) sanas[y] = Math.round(numero(metas[y])); });
-    db.books = db.books.concat(nuevos); db.goals = Object.assign(sanas, db.goals);
+    db.books = db.books.concat(nuevos); db.goals = Object.assign(sanas, db.goals); cierraExtras(cambio);
     let sinFotos = false;
     try { save(); } catch (e) {
       /* sin espacio en el teléfono: se guardan los libros sin las portadas incrustadas */

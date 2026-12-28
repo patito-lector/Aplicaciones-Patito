@@ -31,3 +31,10 @@ it('ofrece textos, foto y enlace, y omite los espacios sueltos', () => {
   expect(fieldsOf(page[0].children![1]).map((f) => (f.kind === 'text' ? f.id : f.name))).toEqual(['src', 'alt', 't4', 'href']);
   expect(summaryOf(page[0].children![0])).toBe('Sabor a vainilla');
 });
+
+it('resume un botón con íconos solo con su texto', () => {
+  const icon = el('i', 'svg', [el('path', 'path')]);
+  expect(summaryOf(el('b', 'a', [icon, text('t', 'Pedir online'), icon]))).toBe('Pedir online');
+  expect(summaryOf(el('n', 'a', [text('t', 'Inicio'), el('s', 'span', [text('u', '01')])]))).toBe('Inicio 01');
+  expect(summaryOf(el('l', 'a', [icon]))).toBe('Enlace');
+});

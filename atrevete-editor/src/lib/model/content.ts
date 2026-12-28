@@ -47,10 +47,16 @@ export function fieldsOf(node: Node): Field[] {
   return node.tag === 'a' ? [...inner, attribute('href', 'Enlace')] : inner;
 }
 
+const attributeOf = (node: Node, name: string) => node.attributes?.find((a) => a.name === name)?.value;
+
+function plainText(node: Node): string {
+  if (node.kind === 'text') return node.value ?? '';
+  // Cada elemento interno se separa con un espacio; los íconos no aportan texto.
+  return (node.children ?? []).map((child) => (child.kind === 'text' ? plainText(child) : ` ${plainText(child)} `)).join('');
+}
+
 /** Resumen para la lista de contenidos. */
 export function summaryOf(node: Node): string {
-  if (node.kind === 'text') return node.value ?? '';
-  const label = (name: string) => node.attributes?.find((a) => a.name === name)?.value;
-  if (node.tag === 'img') return `Foto: ${label('alt') || 'sin descripción'}`;
-  return (node.children ?? []).map(summaryOf).join('').trim() || label('aria-label') || 'Enlace';
+  if (node.tag === 'img') return `Foto: ${attributeOf(node, 'alt') || 'sin descripción'}`;
+  return plainText(node).replace(/\s+/g, ' ').trim() || attributeOf(node, 'aria-label') || 'Enlace';
 }

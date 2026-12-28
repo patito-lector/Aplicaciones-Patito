@@ -17,7 +17,7 @@
   });
 
   /* ---------- Stickers de Patito y GIF ---------- */
-  const STK = { ame: '¡Lo amé!', llore: 'Lloré', nopare: 'No pude parar', capitulo: 'Un capítulo más', miedo: '¡Qué miedo!', sabia: '¡Lo sabía!', epico: '¡Épico!', suspiro: 'Suspiros', risa: 'Me reí tanto', obra: 'Obra maestra', picante: 'Picante', meh: 'No era para mí' };
+  const STK = { leyendo: 'Modo lectura', destruyo: 'Me destruyó', leanlo: '¡Léanlo ya!', trasnocho: 'Me trasnochó', tension: '¡Qué tensión!', saga: 'Quiero la saga', favorito: 'Mi favorito', final: '¡Ese final!', confort: 'Reconfortante', rabia: '¡Qué rabia!', spoiler: 'Sin spoilers', enamore: 'Me enamoré', ame: '¡Lo amé!', llore: 'Lloré', nopare: 'No pude parar', capitulo: 'Un capítulo más', miedo: '¡Qué miedo!', sabia: '¡Lo sabía!', epico: '¡Épico!', suspiro: 'Suspiros', risa: 'Me reí tanto', obra: 'Obra maestra', picante: 'Picante', meh: 'No era para mí' };
   const MAX_STK = 3, MAX_GIF = 3 * 1024 * 1024;
   const okStk = l => [...new Set(Array.isArray(l) ? l : [])].filter(k => typeof k === 'string' && Object.hasOwn(STK, k)).slice(0, MAX_STK);
   const deGif = u => { u = String(u || ''); if (u.startsWith(location.origin)) u = u.slice(location.origin.length); return /^\/[\w\/.-]*\/patito-gifs\/[a-f0-9]{32}\.gif$/.test(u) ? location.origin + u : ''; };

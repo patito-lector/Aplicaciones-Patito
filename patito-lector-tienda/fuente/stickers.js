@@ -11,7 +11,21 @@ const rayo=(x,y,s,r,c='#a8577f')=>`<svg style="left:${x}px;top:${y}px;width:${s}
 /* Patito de pie, con otros ojos si hace falta */
 const pie=(o,x=62,h=212)=>{const w=h*560/864;return `<div style="left:${x}px;top:4px;width:${w}px;height:${h}px"><img src="${P('patito')}" style="width:100%">${o?`<img src="${P('stand_'+o)}" style="left:29.580%;top:12.060%;width:${o==='happy'?36.110:36.250}%">`:''}</div>`;};
 const tema=(n,x=36,w=188,y=14)=>`<img src="${T(n)}" style="left:${x}px;top:${y}px;width:${w}px">`;
+/* Poses de la lámina, centradas en el espacio sobre la frase */
+const pose=(k,s=1)=>`<div style="left:0;top:${-6}px;width:260px;height:212px;display:flex;align-items:flex-end;justify-content:center"><img src="${u(__dirname+'/poses/'+k+'.webp','image/webp')}" style="position:static;max-width:${246*s}px;max-height:${210*s}px"></div>`;
 const L={
+ leyendo:['Modo lectura','#a8577f',pose('leyendo')],
+ destruyo:['Me destruyó','#2b7fae',pose('destruyo')],
+ leanlo:['¡Léanlo ya!','#c73d17',pose('leanlo')],
+ trasnocho:['Me trasnochó','#4a3a63',pose('trasnocho')+txt(26,28,26,'z','#6d8fc7',-8)+txt(52,4,36,'z','#6d8fc7',8)],
+ tension:['¡Qué tensión!','#6b4d94',pose('tension')],
+ saga:['Quiero la saga','#1f7a5a',pose('saga')],
+ favorito:['Mi favorito','#c93c6b',pose('favorito')+cor(26,40,34,'#e5486f',-14)+cor(204,24,28,'#f07a9b',14)],
+ final:['¡Ese final!','#1f7fae',pose('final')+txt(24,10,46,'?','#d8517f',-16)+txt(58,-8,46,'!','#2f9ccc',4)],
+ confort:['Reconfortante','#7a5ea8',pose('confort')],
+ rabia:['¡Qué rabia!','#b3261e',pose('rabia')+rayo(34,18,13,-40,'#b3261e')+rayo(212,18,13,40,'#b3261e')],
+ spoiler:['Sin spoilers','#1f6f7d',pose('spoiler')],
+ enamore:['Me enamoré','#c93c6b',pose('enamore')],
  ame:['¡Lo amé!','#c93c6b',pie('happy')+cor(14,40,48,'#e5486f',-16)+cor(196,22,40,'#f07a9b',14)+cor(206,92,28,'#e5486f',8)+cor(30,108,26,'#f07a9b',-10)],
  llore:['Lloré','#2b7fae',pie('closed')+gota(92,56,17,6)+gota(144,58,17,-6)+gota(70,92,20,14)+gota(166,96,20,-14)+gota(40,60,16,24)+gota(200,66,16,-24)],
  nopare:['No pude parar','#a8577f',`<img src="${P('hold')}" style="left:72px;top:2px;width:124px">`+rayo(40,40,13,-52)+rayo(30,82,13,-84)+rayo(206,40,13,52)+rayo(216,82,13,84)],

@@ -2,7 +2,7 @@
 // ---------- El Club de Patito: recomendaciones de lectores, con aprobación previa ----------
 const PATITO_CLUB_DB = '2';
 const PATITO_CLUB_AV = 12; // dibujitos disponibles en la app
-const PATITO_STK = array('ame', 'llore', 'nopare', 'capitulo', 'miedo', 'sabia', 'epico', 'suspiro', 'risa', 'obra', 'picante', 'meh');
+const PATITO_STK = array('leyendo', 'destruyo', 'leanlo', 'trasnocho', 'tension', 'saga', 'favorito', 'final', 'confort', 'rabia', 'spoiler', 'enamore', 'ame', 'llore', 'nopare', 'capitulo', 'miedo', 'sabia', 'epico', 'suspiro', 'risa', 'obra', 'picante', 'meh');
 function patito_club_generos() {
     return array('romance' => 'Romance', 'fantasia' => 'Fantasía', 'dark' => 'Dark romance', 'juvenil' => 'Juvenil', 'thriller' => 'Thriller', 'terror' => 'Terror', 'ficcion' => 'Ciencia ficción', 'clasicos' => 'Clásicos', 'historia' => 'Histórica', 'crecimiento' => 'Crecimiento personal', 'comic' => 'Manga y cómic', 'otros' => 'Otros');
 }
@@ -128,7 +128,7 @@ function patito_club_enviar($r) {
     $d = array('clave' => $k, 'duena' => $yo, 'titulo' => $ti, 'autora' => $au, 'portada' => $po, 'estrellas' => $es, 'resena' => $re, 'apodo' => $ap, 'dibujo' => min(PATITO_CLUB_AV - 1, max(0, (int) $r->get_param('dibujo'))),
         'spoiler' => (int) (bool) $r->get_param('spoiler'), 'adulto' => (int) (bool) $r->get_param('adulto'), 'generos' => $ge ? '|' . implode('|', array_slice(array_keys($ge), 0, 3)) . '|' : '', 'estado' => 'revisar', 'fecha' => gmdate('Y-m-d H:i:s'));
     $id = $wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE duena=%s AND clave=%s", $yo, $k));
-    if (is_array($r->get_param('stickers'))) $d['stickers'] = implode('|', array_slice(array_values(array_intersect(PATITO_STK, array_filter($r->get_param('stickers'), 'is_string'))), 0, 3));
+    if (is_array($r->get_param('stickers'))) $d['stickers'] = implode('|', array_slice(array_values(array_unique(array_intersect(array_filter($r->get_param('stickers'), 'is_string'), PATITO_STK))), 0, 3));
     // GIF: sin dato se deja el que había; vacío lo quita; uno nuevo lo reemplaza
     $gi = $r->get_param('gif'); $era = $id ? (string) $wpdb->get_var($wpdb->prepare("SELECT gif FROM $t WHERE id=%d", $id)) : ''; $nu = '';
     if (is_string($gi)) { if ($gi !== '') { $nu = patito_gif_guarda($gi); if (is_wp_error($nu)) return patito_club_no($nu->get_error_message()); } $d['gif'] = $nu; }

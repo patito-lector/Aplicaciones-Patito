@@ -1,0 +1,150 @@
+
+// ---- El rincón de Patito: las manzanas se cambian por adornos (tipo, precio, nombre, Premium) ----
+const RIN = '@patito_rincon_v1', CABEN = { ventana: 1, alfombra: 1, guirnalda: 1, suelo: 2, repisa: 3 };
+const GRUPOS = [['ventana', 'Ventanas'], ['alfombra', 'Alfombras'], ['guirnalda', 'Guirnaldas'], ['suelo', 'Para el suelo'], ['repisa', 'Para la repisa']];
+const COSAS = {
+  v_jardin: ['ventana', 1, 'Al jardín'], v_lluvia: ['ventana', 2, 'Día de lluvia'], v_noche: ['ventana', 3, 'Noche estrellada', 1],
+  a_celeste: ['alfombra', 0, 'Celeste'], a_rosa: ['alfombra', 1, 'Rosada'], a_estrellas: ['alfombra', 3, 'De estrellas', 1],
+  g_banderines: ['guirnalda', 1, 'Banderines'], g_luces: ['guirnalda', 2, 'Lucecitas'],
+  planta: ['suelo', 1, 'Planta'], farol: ['suelo', 2, 'Lámpara'], gato: ['suelo', 3, 'Gatito'], arbol: ['suelo', 3, 'Arbolito'], dragon: ['suelo', 4, 'Dragón', 1],
+  taza: ['repisa', 1, 'Chocolate'], vela: ['repisa', 1, 'Vela'], rosas: ['repisa', 2, 'Rosas'], reloj: ['repisa', 2, 'Reloj'], luna: ['repisa', 3, 'Luna', 1], nieve: ['repisa', 3, 'Bola de nieve', 1], bola: ['repisa', 4, 'Bola mágica', 1],
+};
+const conPuesto = (l, id) => { const t = COSAS[id][0], n = l.filter((i) => i !== id).concat(id), sobra = n.filter((i) => COSAS[i][0] === t).length - CABEN[t]; let q = sobra; return n.filter((i) => !(COSAS[i][0] === t && q-- > 0)); };
+const rin = (() => {
+  const r = load(RIN, null) || {}, ok = (l) => [...new Set(Array.isArray(l) ? l : [])].filter((i) => Object.hasOwn(COSAS, i)), nuevo = !Array.isArray(r.tiene);
+  const tiene = ok(r.tiene); if (!tiene.includes('a_celeste')) tiene.unshift('a_celeste');
+  return { tiene, puestos: nuevo ? ['a_celeste'] : ok(r.puestos).filter((i) => tiene.includes(i)).reduce(conPuesto, []) };
+})();
+const gotas = Array.from({ length: 16 }, (_, i) => `<line class="gota" style="animation-delay:${-(i * 0.37 % 1.1).toFixed(2)}s" x1="${(i * 29) % 92 + 4}" y1="-14" x2="${(i * 29) % 92 + 1}" y2="-3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`).join('');
+const estrella = (x, y, r, c, k) => `<path class="titila" style="animation-delay:${-k}s" fill="${c}" d="M${x} ${y - r}l${r * 0.28} ${r * 0.72} ${r * 0.72} ${r * 0.28}-${r * 0.72} ${r * 0.28}-${r * 0.28} ${r * 0.72}-${r * 0.28}-${r * 0.72}-${r * 0.72}-${r * 0.28} ${r * 0.72}-${r * 0.28}z"/>`;
+const VISTA = {
+  v_jardin: '<rect width="96" height="100" fill="#BFE6F5"/><circle cx="74" cy="22" r="11" fill="#FFD866"/><g fill="#fff"><ellipse cx="26" cy="26" rx="14" ry="6"/><ellipse cx="34" cy="21" rx="9" ry="6"/></g><ellipse cx="22" cy="100" rx="52" ry="34" fill="#9CCB86"/><ellipse cx="82" cy="104" rx="46" ry="32" fill="#7FB86E"/><g fill="#F58FB0"><circle cx="16" cy="80" r="3"/><circle cx="34" cy="86" r="3"/><circle cx="70" cy="88" r="3"/></g><g fill="#FFE9A8"><circle cx="25" cy="90" r="2.6"/><circle cx="84" cy="83" r="2.6"/></g>',
+  v_lluvia: '<rect width="96" height="100" fill="#8FB3C6"/><g fill="#C9DAE3"><ellipse cx="28" cy="16" rx="24" ry="10"/><ellipse cx="66" cy="12" rx="28" ry="11"/></g><ellipse cx="24" cy="104" rx="54" ry="30" fill="#6E9C7C"/><ellipse cx="84" cy="106" rx="46" ry="28" fill="#5B8A6D"/>' + gotas,
+  v_noche: '<rect width="96" height="100" fill="#2C3566"/><circle cx="70" cy="24" r="12" fill="#FFF1C2"/><circle cx="75" cy="20" r="11" fill="#2C3566"/>' + estrella(20, 20, 6, '#FFE9A8', 0) + estrella(42, 38, 4.5, '#fff', 0.7) + estrella(16, 52, 4, '#fff', 1.3) + estrella(80, 54, 5, '#FFE9A8', 1.9) + '<ellipse cx="24" cy="104" rx="54" ry="28" fill="#1E2549"/><ellipse cx="84" cy="106" rx="46" ry="26" fill="#181E3D"/>',
+};
+const ventana = (v) => `<svg viewBox="0 0 120 132"><rect x="6" y="4" width="108" height="114" rx="10" fill="#A9744A"/><svg x="12" y="10" width="96" height="100" viewBox="0 0 96 100">${VISTA[v]}</svg><path d="M60 10v100M12 58h96" stroke="#A9744A" stroke-width="5"/><rect x="0" y="114" width="120" height="12" rx="5" fill="#8A5A3B"/><path d="M12 10h30c0 26-10 42-30 50zM108 10H78c0 26 10 42 30 50z" fill="#FFF6E6" opacity=".93"/></svg>`;
+const TELA = { a_celeste: ['#8CCBE3', '#D8F0F8', '#5FAFD0'], a_rosa: ['#F3A6BD', '#FDE3EA', '#E5608A'], a_estrellas: ['#3E4A86', '#5A68AD', '#2C3566'] };
+const alfombra = (a) => { const [c, d, e] = TELA[a]; return `<svg viewBox="0 0 300 64"><ellipse cx="150" cy="34" rx="148" ry="29" fill="${e}"/><ellipse cx="150" cy="31" rx="146" ry="28" fill="${c}"/><ellipse cx="150" cy="31" rx="128" ry="23" fill="none" stroke="${d}" stroke-width="4" stroke-dasharray="${a === 'a_estrellas' ? '2 9' : '11 7'}" stroke-linecap="round"/>${a === 'a_estrellas' ? [[56, 30], [92, 44], [208, 44], [244, 30], [104, 18], [196, 18]].map(([x, y], i) => estrella(x, y, 7, '#FFE9A8', i * 0.4)).join('') : `<ellipse cx="150" cy="31" rx="92" ry="15" fill="${d}" opacity=".6"/>`}</svg>`; };
+const guirnalda = (g) => {
+  const y = (x) => { const u = (x % 100) / 100; return 8 + 4 * 20 * u * (1 - u); }, xs = Array.from({ length: 12 }, (_, i) => 12.5 + i * 25), C = ['#FFD23F', '#F58FB0', '#8CCBE3', '#A5D08F'];
+  return '<svg viewBox="0 0 300 62"><path d="M0 8Q50 48 100 8T200 8T300 8" fill="none"/>' + [0, 100, 200].map((x) => `<path d="M${x} 8Q${x + 50} 48 ${x + 100} 8" fill="none" stroke="#A9744A" stroke-width="2.2"/>`).join('') + xs.map((x, i) => g === 'g_luces'
+    ? `<g class="titila" style="animation-delay:${-(i * 0.45)}s"><circle cx="${x}" cy="${y(x) + 9}" r="11" fill="${C[i % 4]}" opacity=".3"/><circle cx="${x}" cy="${y(x) + 8}" r="5.6" fill="${C[i % 4]}"/></g><rect x="${x - 2.5}" y="${y(x) - 1}" width="5" height="5" rx="1.5" fill="#8A5A3B"/>`
+    : `<path d="M${x - 10} ${y(x - 10)}L${x + 10} ${y(x + 10)}L${x} ${y(x) + 22}z" fill="${C[i % 4]}"/>`).join('') + '</svg>';
+};
+const foto = (i) => `<img src="../lecturas/adornos/${i}.webp" alt="" draggable="false">`;
+const dibujo = (i) => { const t = COSAS[i][0]; return t === 'ventana' ? ventana(i) : t === 'alfombra' ? alfombra(i) : t === 'guirnalda' ? guirnalda(i) : foto(i); };
+const escena = (l) => {
+  const de = (t) => l.filter((i) => COSAS[i][0] === t), una = (t) => de(t).map((i) => `<div class="r-${t}">${dibujo(i)}</div>`).join(''), rep = de('repisa');
+  return una('ventana') + una('guirnalda') + (rep.length ? `<div class="r-repisa"><div>${rep.map(foto).join('')}</div><i></i></div>` : '') + una('alfombra') + de('suelo').map((i, k) => `<div class="r-suelo r-${k ? 'der' : 'izq'} r-${i}">${foto(i)}</div>`).join('');
+};
+const decorado = () => rin.puestos.some((i) => COSAS[i][0] !== 'alfombra');
+const pintaRin = () => { $('rincon').innerHTML = escena(rin.puestos); sizeDuck(); };
+const guardaRin = () => { save(RIN, rin); pintaRin(); };
+let mira = '';
+const pintaTienda = () => {
+  const pr = esPremium(), m = mira && COSAS[mira], falta = m ? m[1] - S.apples : 0, cerrado = m && m[3] && !pr;
+  $('rinN').textContent = S.apples; $('rinVer').innerHTML = `<div class="rincon">${escena(mira ? conPuesto(rin.puestos, mira) : rin.puestos)}</div><img class="r-pato" src="patito.webp" alt="">`;
+  $('rinL').innerHTML = GRUPOS.map(([g, n]) => `<h3 class="t">${n}</h3><div class="r-g">` + Object.keys(COSAS).filter((i) => COSAS[i][0] === g).map((i) => {
+    const c = COSAS[i], ya = rin.tiene.includes(i), on = rin.puestos.includes(i);
+    return `<button class="r-c${on ? ' on' : ''}${mira === i ? ' mira' : ''}" data-cosa="${i}" aria-pressed="${on}"><span class="r-f">${dibujo(i)}</span><b>${c[2]}</b><small>${on ? '✓ Puesto' : ya ? 'Ponerlo' : c[3] && !pr ? '✨ Premium' : c[1] + ' 🍎'}</small></button>`;
+  }).join('') + '</div>').join('');
+  const b = $('rinOk'); b.disabled = m ? cerrado || falta > 0 : S.apples < 1; b.dataset.que = m ? 'comprar' : 'comer';
+  b.textContent = m ? (cerrado ? 'Es de Patito Premium ✨' : falta > 0 ? 'Te falta' + (falta === 1 ? ' 1 🍎' : 'n ' + falta + ' 🍎') : 'Cambiar por ' + m[1] + ' 🍎') : 'Darle una 🍎 a Patito';
+  $('rinT').textContent = m ? (cerrado ? 'Premium se activa en Lecturas, en Ajustes.' : falta > 0 ? 'Así se vería. Cada 25 minutos de lectura ganas una manzana.' : 'Así se vería en tu rincón.') : 'Lee 25 minutos y gana una manzana. Cámbialas por adornos.';
+};
+$('btnApple').addEventListener('click', () => { mira = ''; pintaTienda(); open('vRin'); $('rinL').scrollTop = 0; });
+$('rinL').addEventListener('click', (e) => {
+  const x = e.target.closest('[data-cosa]'); if (!x) return; const i = x.dataset.cosa;
+  if (rin.tiene.includes(i)) { mira = ''; rin.puestos = rin.puestos.includes(i) ? rin.puestos.filter((y) => y !== i) : conPuesto(rin.puestos, i); guardaRin(); } else mira = mira === i ? '' : i;
+  pintaTienda(); const f = $('rinL').querySelector(`[data-cosa="${i}"]`); if (f) f.focus({ preventScroll: true });
+});
+$('rinOk').addEventListener('click', (e) => {
+  if (e.currentTarget.dataset.que === 'comer') { close('vRin'); setTimeout(() => feed($('btnApple')), 250); return; }
+  const c = COSAS[mira]; if (!c || rin.tiene.includes(mira) || S.apples < c[1] || (c[3] && !esPremium())) return;
+  S.apples -= c[1]; rin.tiene.push(mira); rin.puestos = conPuesto(rin.puestos, mira); mira = '';
+  persist(); guardaRin(); renderApples(true); pintaTienda(); try { navigator.vibrate && navigator.vibrate(15); } catch (err) {}
+  toast('¡Qué lindo quedó!', c[2] + ' ya está en el rincón de Patito 💛');
+});
+
+// ---- Sonidos para leer: se crean en el teléfono, no se descarga nada ----
+const SON = '@patito_sonidos_v1', RUIDOS = { lluvia: ['🌧️', 'Lluvia'], fuego: ['🔥', 'Chimenea'], cafe: ['☕', 'Cafetería', 1], grillos: ['🦗', 'Noche de grillos', 1], olas: ['🌊', 'Olas del mar', 1] };
+const son = (() => { const g = load(SON, null) || {}, o = {}; Object.keys(RUIDOS).forEach((k) => { const x = g[k] || {}; o[k] = { on: x.on === true, v: x.v >= 0 && x.v <= 1 ? +x.v : 0.6 }; }); return o; })();
+/*RUIDO*/
+const creaRuido = (tipo, sr) => {
+  const N = sr * 16, F = sr, T = N + F, y = new Float32Array(T), R = Math.random, tau = Math.PI * 2;
+  const golpe = (t0, dur, f) => { const n = Math.min(T - t0, Math.floor(dur * sr)); for (let i = 0; i < n; i++) y[t0 + i] += f(i / sr, i / n); };
+  if (tipo === 'lluvia') {
+    let a = 0, b = 0; for (let i = 0; i < T; i++) { const w = R() * 2 - 1; a += 0.62 * (w - a); b += 0.12 * (a - b); y[i] = (a - b) * (0.3 + 0.03 * Math.sin(tau * i / N * 2)) + b * 0.25; }
+    for (let k = 0; k < 420; k++) { const f = 900 + R() * 2600, g = 0.03 + R() * R() * 0.13; golpe(Math.floor(R() * T), 0.035, (t) => g * Math.sin(tau * f * t * (1 + t * 6)) * Math.exp(-t * 130)); }
+  } else if (tipo === 'fuego') {
+    let a = 0, b = 0; for (let i = 0; i < T; i++) { a += 0.09 * ((R() * 2 - 1) - a); b += 0.02 * (a - b); y[i] = (a - b) * 0.16 * (1 + 0.35 * Math.sin(tau * i / N * 5) * Math.sin(tau * i / N * 3)); }
+    for (let k = 0; k < 190; k++) { const g = 0.05 + Math.pow(R(), 4) * 0.7, d = 90 + R() * 500; let p = 0; golpe(Math.floor(R() * T), 0.05, (t) => { p += 0.5 * ((R() * 2 - 1) - p); return g * p * Math.exp(-t * d); }); }
+  } else if (tipo === 'olas') {
+    let a = 0, b = 0; for (let i = 0; i < T; i++) { const u = (i % N) / N * 2 % 1, e = u < 0.38 ? Math.pow(Math.sin(u / 0.38 * Math.PI / 2), 2) : Math.pow(Math.cos((u - 0.38) / 0.62 * Math.PI / 2), 2), w = R() * 2 - 1; a += (0.05 + 0.32 * e) * (w - a); b += 0.02 * (w - b); y[i] = a * (0.1 + 0.55 * e) + b * 0.5; }
+  } else if (tipo === 'grillos') {
+    let a = 0; for (let i = 0; i < T; i++) { a += 0.03 * ((R() * 2 - 1) - a); y[i] = a * 0.2; }
+    [[4350, 0.75, 0.05, 0], [3900, 1.13, 0.03, 0.4], [4800, 0.94, 0.018, 0.2]].forEach(([f, cada, g, t0]) => { for (let t = t0; t < 17; t += cada * (0.92 + R() * 0.2)) for (let p = 0; p < 4; p++) golpe(Math.floor((t + p * 0.045) * sr), 0.034, (s, u) => g * Math.sin(tau * f * s) * Math.sin(Math.PI * u)); });
+  } else {
+    for (let v = 0; v < 11; v++) {
+      const base = (v % 2 ? 185 : 112) * (0.9 + R() * 0.25), g = 0.5 + R() * 0.5; let fase = 0, r1 = 0, r2 = 0, s1 = 0, s2 = 0, i = Math.floor(R() * sr);
+      while (i < T) {
+        for (let sil = 0, n = 5 + Math.floor(R() * 14); sil < n && i < T; sil++) {
+          const L = Math.floor(sr * (0.11 + R() * 0.13)), f0 = base * (0.92 + R() * 0.2), w1 = tau * (320 + R() * 430) / sr, w2 = tau * (900 + R() * 900) / sr, q = 0.972, A = 0.6 + R() * 0.4;
+          for (let j = 0; j < L && i < T; j++, i++) { fase = (fase + f0 / sr) % 1; const x = (fase < 0.12 ? 1 : -0.136) + (R() - 0.5) * 0.12; const a = x + 2 * q * Math.cos(w1) * r1 - q * q * r2; r2 = r1; r1 = a; const b = x + 2 * q * Math.cos(w2) * s1 - q * q * s2; s2 = s1; s1 = b; y[i] += (a + b * 0.45) * 0.01 * g * A * Math.pow(Math.sin(Math.PI * j / L), 0.8); }
+        }
+        i += Math.floor(sr * (0.4 + R() * 1.8));
+      }
+    }
+    let l = 0, h = 0; for (let i = 0; i < T; i++) { l += 0.5 * (y[i] - l); h += 0.015 * ((R() * 2 - 1) - h); y[i] = l + h * 0.35; }
+    for (let k = 0; k < 9; k++) { const f = 2300 + R() * 1900, g = 0.02 + R() * 0.03; golpe(Math.floor(R() * N), 0.4, (t) => g * (Math.sin(tau * f * t) + 0.5 * Math.sin(tau * f * 2.32 * t)) * Math.exp(-t * 16)); }
+  }
+  // el final se funde con el comienzo, para que la vuelta no se note
+  const z = y.slice(0, N); for (let i = 0; i < F; i++) { const u = i / F * Math.PI / 2; z[i] = y[i] * Math.sin(u) + y[N + i] * Math.cos(u); }
+  let s = 0, m = 0; for (let i = 0; i < N; i++) s += z[i] * z[i]; let k = 0.085 / Math.sqrt(s / N); for (let i = 0; i < N; i++) m = Math.max(m, Math.abs(z[i] * k)); if (tipo === 'grillos') k *= 0.6;
+  for (let i = 0; i < N; i++) { const v = z[i] * k; z[i] = m > 0.9 ? Math.tanh(v) : v; } return z;
+};
+/*FIN*/
+const listos = {}, tocando = {};
+const sonar = () => {
+  const oye = (S.running && S.mode === 'lectura') || $('vSon').classList.contains('on'), pr = esPremium();
+  Object.keys(RUIDOS).forEach((k) => {
+    const v = oye && son[k].on && (pr || !RUIDOS[k][2]) ? son[k].v * son[k].v * 1.6 : 0, x = tocando[k];
+    if (v > 0 && !x) {
+      if (!ac || ac.state === 'closed') return;
+      if (!listos[k]) { const sr = 22050, d = creaRuido(k, sr), b = ac.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); listos[k] = b; }
+      const f = ac.createBufferSource(), g = ac.createGain(); f.buffer = listos[k]; f.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(v, ac.currentTime, 0.4); f.connect(g).connect(ac.destination); f.start(); tocando[k] = { f, g, v };
+    } else if (v > 0 && x.v !== v) { x.v = v; x.g.gain.setTargetAtTime(v, ac.currentTime, 0.08); }
+    else if (!v && x) { delete tocando[k]; x.g.gain.cancelScheduledValues(ac.currentTime); x.g.gain.setTargetAtTime(0, ac.currentTime, 0.25); x.f.stop(ac.currentTime + 1.6); }
+  });
+  $('btnSon').classList.toggle('on', Object.keys(RUIDOS).some((k) => son[k].on && (pr || !RUIDOS[k][2])));
+};
+const pintaSon = () => { const pr = esPremium(); $('sonL').innerHTML = Object.entries(RUIDOS).map(([k, [e, n, p]]) => { const no = p && !pr, on = son[k].on && !no; return `<div class="so"><button class="so-b${on ? ' on' : ''}" data-son="${k}" aria-pressed="${on}"${no ? ' disabled' : ''}><span aria-hidden="true">${e}</span><b class="t">${n}</b><small>${no ? '✨ Premium' : on ? 'Encendido' : 'Apagado'}</small></button>${on ? `<input type="range" min="0.1" max="1" step="0.05" value="${son[k].v}" data-vol="${k}" aria-label="Volumen de ${n}">` : ''}</div>`; }).join(''); };
+$('btnSon').addEventListener('click', () => { unlockAudio(); pintaSon(); open('vSon'); sonar(); });
+$('sonL').addEventListener('click', (e) => { const b = e.target.closest('[data-son]'); if (!b) return; const k = b.dataset.son; son[k].on = !son[k].on; save(SON, son); unlockAudio(); pintaSon(); sonar(); const f = $('sonL').querySelector(`[data-son="${k}"]`); if (f) f.focus(); });
+$('sonL').addEventListener('input', (e) => { const k = e.target.dataset.vol; if (k) { son[k].v = +e.target.value; save(SON, son); sonar(); } });
+// si la pantalla se recargó en medio de un bloque, el sonido vuelve con el primer toque
+document.addEventListener('pointerdown', () => { if (S.running && !Object.keys(tocando).length && Object.keys(son).some((k) => son[k].on)) { unlockAudio(); sonar(); } });
+
+// ---- Pantalla encendida mientras corre el reloj, para que la alarma alcance a sonar ----
+let cerrojo = null, pidiendo = false, noAntes = 0; const hayLuz = 'wakeLock' in navigator;
+const luz = () => {
+  if (!hayLuz) return; const q = S.running && !S.apagable && !document.hidden && total() - left() < 10800;
+  if (q && !cerrojo && !pidiendo && Date.now() > noAntes) {
+    pidiendo = true; navigator.wakeLock.request('screen').then((w) => { pidiendo = false; cerrojo = w; w.addEventListener('release', () => { if (cerrojo === w) cerrojo = null; }); luz(); }).catch(() => { pidiendo = false; noAntes = Date.now() + 30000; });
+  } else if (!q && cerrojo) { const w = cerrojo; cerrojo = null; w.release().catch(() => {}); }
+};
+document.addEventListener('visibilitychange', luz);
+$('luzL').hidden = !hayLuz; $('luzC').checked = !S.apagable; $('luzC').addEventListener('change', (e) => { S.apagable = !e.target.checked; persist(); luz(); });
+
+// ---- Modos con nombre ----
+const MODOS = [['Capitulito', 15, 5], ['Clásico', 25, 5], ['Maratón', 50, 10], ['Sin reloj', 0, 5]];
+const HTML_MODOS = MODOS.map(([n, f], i) => `<button data-modo="${i}"><b class="t">${n}</b><small>${f ? f + ' min' : 'Libre'}</small></button>`).join('');
+document.querySelectorAll('.modos').forEach((m) => { m.innerHTML = HTML_MODOS; });
+const pintaModos = () => {
+  const no = S.running || (S.mode === 'lectura' && total() - left() >= 1), firma = [no, S.libre, S.focus].join(); if (pintaModos.f === firma) return; pintaModos.f = firma;
+  document.querySelectorAll('[data-modo]').forEach((b) => { const [, f] = MODOS[+b.dataset.modo], on = f ? !S.libre && S.focus === f : S.libre; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = no; });
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-modo]'); if (!b || b.disabled) return; const [, f, d] = MODOS[+b.dataset.modo];
+  S.libre = !f; if (f) S.focus = f; S.brk = d; S.mode = 'lectura'; S.remaining = total(); persist(); renderCfg(); render();
+});

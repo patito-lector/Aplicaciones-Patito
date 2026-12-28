@@ -58,7 +58,15 @@
 
   /* ---- Copia de seguridad: la guarda la persona; la app anota cuándo y avisa cada semana ---- */
   const COPIA = KEY + ':copia', diaLargo = t => new Date(t).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
-  const paraCopia = () => Object.assign({}, db, sesiones().length ? { pomodoro: sesiones() } : {});
+  const RINCON = '@patito_rincon_v1', MANZANAS = '@patito_manzanas_v1', okIds = l => (Array.isArray(l) ? l : []).filter(i => typeof i === 'string' && /^[a-z_]{2,20}$/.test(i)).slice(0, 60);
+  const rinconCopia = () => { const r = lee(RINCON, null), m = lee(MANZANAS, null) || {}; return r || m.apples || m.fed ? { rincon: { tiene: okIds(r && r.tiene), puestos: okIds(r && r.puestos), manzanas: +m.apples || 0, comidas: +m.fed || 0 } } : {}; };
+  const traeRincon = c => {
+    if (!c || typeof c !== 'object') return; const r = lee(RINCON, null), m = lee(MANZANAS, null) || {}, mio = okIds(r && r.tiene), suyo = okIds(c.tiene);
+    if (suyo.length) pon(RINCON, { tiene: [...new Set(mio.concat(suyo))], puestos: mio.length > 1 ? okIds(r.puestos) : okIds(c.puestos) });
+    // las manzanas solo vuelven a un teléfono nuevo: así no se suman dos veces
+    if (!m.apples && !m.fed && mio.length < 2) pon(MANZANAS, { apples: tope(c.manzanas, 1e5), fed: tope(c.comidas, 1e5) });
+  };
+  const paraCopia = () => Object.assign({}, db, sesiones().length ? { pomodoro: sesiones() } : {}, rinconCopia());
   const copiaHecha = () => { pon(COPIA, { cuando: Date.now(), libros: db.books.length }); if (tab !== 'club') render(); };
   const textoCopia = () => { const c = lee(COPIA, null); return c ? `Tu última copia es del ${diaLargo(c.cuando)}, con ${c.libros} libro${c.libros === 1 ? '' : 's'}.` : 'Todavía no has guardado ninguna copia desde este teléfono.'; };
   const tocaCopia = () => premium() && pase.aviso && db.books.length > 0 && pase.luego !== today() && Date.now() - (lee(COPIA, {}).cuando || 0) >= SEMANA;
@@ -71,11 +79,11 @@
     const l = (db.objetivos || []).slice(); (Array.isArray(d.objetivos) ? d.objetivos : []).filter(objetivoOk).forEach(o => { if (!l.some(x => x.per === o.per && x.que === o.que)) l.push({ per: o.per, que: o.que, n: tope(o.n, 1e6) }); }); if (l.length) db.objetivos = l;
     const r = (db.registro || []).slice(), ya = new Set(r.map(x => x.id)); (Array.isArray(d.registro) ? d.registro : []).filter(registroOk).forEach(x => { if (!ya.has(x.id)) { ya.add(x.id); porTraer.reg.add(x.id); r.push({ id: x.id, d: x.d, b: String(x.b || '').slice(0, 80), pag: tope(x.pag, 5000), min: tope(x.min, 1440), t: numero(x.t) }); } }); if (r.length) db.registro = r;
     const s = sesiones(), hay = new Set(s.map(x => String(x.id))), mas = (Array.isArray(d.pomodoro) ? d.pomodoro : []).filter(x => x && x.id && isFinite(x.date) && x.minutes > 0 && !hay.has(String(x.id))).map(x => ({ id: String(x.id).slice(0, 40), date: +x.date, minutes: tope(x.minutes, 600), book: String(x.book || '').slice(0, 200) }));
-    if (mas.length) pon(SESIONES, s.concat(mas).sort((a, b) => b.date - a.date));
+    traeRincon(d.rincon); if (mas.length) pon(SESIONES, s.concat(mas).sort((a, b) => b.date - a.date));
   }
 
   /* ---- Tarjeta en Ajustes ---- */
-  const VENTAJAS = [['🎯', 'Hasta 3 objetivos por día, 3 por mes y 3 por año'], ['📅', 'Tu línea de tiempo, día por día'], ['📊', 'Estadísticas completas: rachas, horarios, autores y más'], ['🗓️', 'Plan de lectura para cada mes'], ['🍅', 'El Pomodoro unido a tu plan: mide el tiempo de cada libro'], ['💾', 'Un aviso cada semana para renovar tu copia de seguridad'], ['🎲', 'Cartones de bingo temáticos cada mes'], ['🧘', 'La app sin anuncios']];
+  const VENTAJAS = [['🎯', 'Hasta 3 objetivos por día, 3 por mes y 3 por año'], ['📅', 'Tu línea de tiempo, día por día'], ['📊', 'Estadísticas completas: rachas, horarios, autores y más'], ['🗓️', 'Plan de lectura para cada mes'], ['🍅', 'El Pomodoro unido a tu plan: mide el tiempo de cada libro'], ['🛋️', 'Más sonidos para leer y adornos especiales para el rincón de Patito'], ['💾', 'Un aviso cada semana para renovar tu copia de seguridad'], ['🎲', 'Cartones de bingo temáticos cada mes'], ['🧘', 'La app sin anuncios']];
   const APOYA = '<p class="pr-a serif">¿Te gustaría apoyar a Patito Lector? 💘</p>';
   function cajaPremium() {
     const v = tienda.premium, lista = `<ul class="pr-v">${VENTAJAS.map(([i, t]) => `<li><span aria-hidden="true">${i}</span>${t}</li>`).join('')}</ul>`, code = t => `<button class="link" data-pr="codigo">${t}</button>`;

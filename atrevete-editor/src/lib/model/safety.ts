@@ -1,6 +1,6 @@
 // Qué partes de un nodo se pueden mostrar en la vista previa.
-// OJO: esto protege solo al editor. El servidor Go debe aplicar sus propias
-// reglas al guardar, porque cualquiera puede enviarle JSON sin pasar por aquí.
+// OJO: esto protege solo al editor. Al guardar, el servidor aplica sus propias
+// reglas, más estrictas: servidor/pagesave/validate.go.
 import type { Attribute } from './page';
 
 const BLOCKED_TAGS = new Set([

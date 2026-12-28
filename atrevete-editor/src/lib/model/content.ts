@@ -1,5 +1,6 @@
 // Qué puede editar un cliente: textos, fotos y enlaces. Nunca la estructura ni
-// los estilos. El servidor Go debe aplicar esta misma regla al guardar.
+// los estilos. El servidor aplica esta misma regla al guardar:
+// isClientEditable, en servidor/pagesave/save.go.
 import type { Node } from './page';
 
 const isText = (node: Node) => node.kind === 'text' && !!node.value?.trim();

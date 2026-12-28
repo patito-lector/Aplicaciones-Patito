@@ -73,7 +73,7 @@ export async function savePage(page: Page) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(page),
   });
-  if (!res.ok) throw new Error(res.statusText);
+  if (!res.ok) throw new Error(await res.text()); // explica qué se rechazó
 }
 ```
 
@@ -116,12 +116,8 @@ bloques, estructura, estilos ni atributos, y el estado bloquea insertar, mover, 
 eliminar. La regla está en `model/content.ts`.
 
 Esto ordena la interfaz, pero **no protege los datos**: cualquiera puede quitar el parámetro o
-llamar a la API. Al guardar, Go debe tomar el rol de la sesión, comparar el árbol recibido con
-el guardado y aceptar de un cliente solo diferencias en:
-
-- `value` de los nodos `text`;
-- `src` y `alt` de `<img>`, y `href` de `<a>`;
-- `title` y `description` de la página.
+llamar a la API. La protección real es `pagesave`, en el servidor. Si cambia la regla, hay que
+actualizar los dos lados: `content.ts` e `isClientEditable` en `servidor/pagesave/save.go`.
 
 ## Tailwind
 
@@ -132,15 +128,39 @@ el guardado y aceptar de un cliente solo diferencias en:
 - **El tema** (`@theme`, `@utility`, variables) se carga con `loadTheme()` según `theme_slug`.
   El servidor debe compilar con ese mismo archivo.
 
-## Qué debe hacer el servidor
+## Guardar en Go: `servidor/pagesave`
 
-1. **Verificar el dueño** de la página en cada lectura y escritura.
-2. **Validar el árbol al guardar.** `safety.ts` solo protege la vista previa. Go tiene que
-   rechazar por su cuenta `<script>`, atributos `on*`, `srcdoc` y URLs `javascript:`, y
-   escapar textos y atributos al renderizar.
-3. **Decidir quién edita** `snippets` (es JavaScript) y el CSS propio. El editor los
-   conserva sin mostrarlos; el servidor debe ignorar los cambios que envíe un cliente.
-4. **Ignorar `site` al guardar**: sale de los ajustes del sitio, no de la página.
+```go
+page, err := pagesave.Apply(role, stored, incoming)
+```
+
+Recibe la página guardada y la que envió el editor, y devuelve la que hay que guardar. Nunca
+guarda lo recibido tal cual: parte de lo guardado y copia solo lo que el rol permite.
+
+| | Cliente | Administrador |
+| --- | --- | --- |
+| Textos, `src` y `alt` de fotos, `href` de enlaces | sí | sí |
+| Título y descripción | sí | sí |
+| Subtítulo, palabras clave, slug y estado | se ignora | sí |
+| Estructura, clases y otros atributos | error | sí, validados |
+| `site`, `snippets`, `styles`, `theme_slug`, `local_styles`, `lang` | se ignora | se ignora |
+
+Lo que un administrador guarda se valida contra listas de etiquetas, protocolos y sitios
+incrustables permitidos, al comienzo de `validate.go`. Ahí se agrega, por ejemplo, otro sitio
+para `<iframe>`.
+
+**Para integrarlo**: copiar `pagesave/` al proyecto, borrar `servidor/models/` (es una copia de
+los structs para que esto compile solo) y corregir el `import`. El handler completo está en
+`example_test.go`. Las pruebas se corren con `cd servidor && go test ./...`.
+
+**Lo que sigue siendo del proyecto:**
+
+1. Tomar el rol de la sesión y **confirmar que la página es de ese usuario**, al leer y al guardar.
+2. Proteger la ruta contra CSRF si la sesión usa cookies.
+3. **Escapar textos y atributos al renderizar.** `pagesave` no escapa: un texto puede contener
+   `<b>` y debe verse como texto.
+4. Si dos personas editan a la vez, gana la última. Para evitarlo hace falta un número de
+   revisión en `Page`.
 
 ## Preguntas abiertas sobre los structs
 
@@ -155,10 +175,9 @@ el guardado y aceptar de un cliente solo diferencias en:
 
 ## Qué falta, en orden sugerido
 
-1. Conectar `api.ts` con Go, con validación en el servidor.
+1. Integrar `pagesave` en el servidor y conectar `api.ts`.
 2. Servir desde Go los temas y las plantillas.
 3. Subir imágenes (hoy se escribe la URL en `src`).
 4. Arrastrar y soltar bloques. `tree.ts` ya separa la lógica; falta una operación
    «mover a otro padre».
-5. Aplicar en Go la regla del modo cliente, con el rol tomado de la sesión.
-6. Estilos por tamaño de pantalla en los controles (hoy, `md:` y `lg:` se escriben a mano).
+5. Estilos por tamaño de pantalla en los controles (hoy, `md:` y `lg:` se escriben a mano).

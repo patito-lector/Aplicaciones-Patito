@@ -1,4 +1,0 @@
-node_modules
-dist
-# Plantillas reales para probar en local: son contenido de clientes y no se suben.
-public/plantillas

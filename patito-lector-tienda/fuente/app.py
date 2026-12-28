@@ -29,7 +29,7 @@ ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","re
 ('<div class="sheet-bg" id="sheetBg">','<div id="portadas" role="status" hidden></div>\n<div class="sheet-bg" id="sheetBg">'),
 ('<div class="actions"><button class="btn ghost" data-act="cancel">Cerrar</button>',"${b.status === 'read' ? '<button class=\"btn ghost\" style=\"width:100%;margin-top:14px\" data-cl=\"recomendar1\">💬 Recomendar en el Club</button>' : ''}\n        <div class=\"actions\"><button class=\"btn ghost\" data-act=\"cancel\">Cerrar</button>"),
 ("tab = b.dataset.tab; query = '';","tab = b.dataset.tab; club.vista = 'muro'; club.libro = null; query = '';"),
-("  nav.tabs {",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.css')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-premium.css')).read()+"  #portadas { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + var(--safe-bottom)); z-index: 5; background: #1f7790; color: #fff8ea; border-radius: 99px; padding: 8px 16px; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18); }\n  #portadas[hidden] { display: none; }\n  nav.tabs {"),
+("  nav.tabs {",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.css')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-premium.css')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-juegos.css')).read()+"  #portadas { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + var(--safe-bottom)); z-index: 5; background: #1f7790; color: #fff8ea; border-radius: 99px; padding: 8px 16px; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18); }\n  #portadas[hidden] { display: none; }\n  nav.tabs {"),
 ("    render();\n    toast(msg);\n","    render();\n    toast(msg);\n    completarPortadas();\n"),("[fromGoogle, fromOpenLibrary]","[fromPatito, fromGoogle, fromOpenLibrary]"),("blocked === 2 ?","blocked === 3 ?"),
 ("    list.sort((a, b) => (b.lang === 'es') - (a.lang === 'es'));\n","    if (!list[0].isbn) list.sort((a, b) => (b.lang === 'es') - (a.lang === 'es'));\n"),
 ("    e.cover = b.cover || e.cover;\n","    e.cover = b.cover || ''; e.isbn = b.isbn || ''; delete e.cv; delete e.auto; e.elegido = true;\n"),("    toast('Datos completados ✨');\n","    elegido(e);\n    toast('Datos completados ✨');\n"),
@@ -44,7 +44,7 @@ ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","re
 ("      <label class=\"f\">Portada</label>\n","      ${s === 'tbr' ? '' : cajaFr(e) + cajaFormato(e)}\n      <label class=\"f\">Portada</label>\n"),
 ("$('#fTitle').focus(); return; }\n","$('#fTitle').focus(); return; }\n    if (sumaFr(e)) $('#frC').outerHTML = cajaFr(e); if (!okFr(e.frases).length) delete e.frases; delete e.gris;\n    let tapaAntes = null; const paraClub = revisaClub(e); if (paraClub === false) return;\n    if (!e.formato) delete e.formato; if (!okStk(e.stickers).length) delete e.stickers;\n"),
 ("    if (b.pages) facts.push(`${b.pages} páginas`);\n","    if (b.pages) facts.push(`${b.pages} páginas`);\n    if (FORMATOS[b.formato]) facts.push(FORMATOS[b.formato].join(' '));\n"),
-("${esc(b.review)}</div>` : ''}\n","${esc(b.review)}</div>` : ''}${okFr(b.frases).length ? `<h4 class=\"fr-h\">Frases que me gustaron</h4>${verFr(b.frases)}` : ''}${verStk(b.stickers)}${verGif(b.gif)}${b.status === 'tbr' || okFr(b.frases).length >= MAX_FR ? '' : '<button class=\"btn ghost\" style=\"width:100%;margin-top:14px\" data-fr=\"abrir\">💬 Agregar una frase</button>'}\n"),
+("${esc(b.review)}</div>` : ''}\n","${esc(b.review)}</div>` : ''}${okFr(b.frases).length ? `<h4 class=\"fr-h\">Frases que me gustaron</h4>${verFr(b.frases, false, b.id)}` : ''}${verStk(b.stickers)}${verGif(b.gif)}${b.status === 'tbr' || okFr(b.frases).length >= MAX_FR ? '' : '<button class=\"btn ghost\" style=\"width:100%;margin-top:14px\" data-fr=\"abrir\">💬 Agregar una frase</button>'}\n"),
 ("  function viewMore() {\n    const total = db.books.length;\n    main.innerHTML = `\n","  function viewMore() {\n    setTimeout(pintaTema);\n    const total = db.books.length;\n    main.innerHTML = `\n      <div class=\"card\"><h3>🌗 Apariencia</h3><div class=\"seg\" role=\"group\" aria-label=\"Apariencia\"><button data-tema=\"light\">☀️ Día</button><button data-tema=\"dark\">🌙 Noche</button><button data-tema=\"auto\">Automático</button></div><p class=\"hint\">Automático usa el mismo modo que tu teléfono.</p></div>\n"),
 ("    if ($('#fPriority')) e.priority","    leerFr(e);\n    if ($('#fCompartir')) e.pf = $('#fCompartir').checked;\n    if ($('#fPriority')) e.priority"),
 ("    if (e.id) {\n      const i = db.books.findIndex(b => b.id === e.id);\n","    if (e.id) {\n      const i = db.books.findIndex(b => b.id === e.id), era = db.books[i]; tapaAntes = era.cover || '';\n      if (era.pc && (!e.pf || !esFoto(e) || e.title !== era.title || e.author !== era.author)) { dejarDeCompartir(era); delete e.pc; }\n"),
@@ -57,11 +57,22 @@ ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","re
 ('<details class="fold paste">','<p class="hint" style="margin:12px 0 0">Importar acepta la copia de Patito Lector, tu biblioteca de Bookmory (.md) y listas CSV de Goodreads, StoryGraph u otras apps. ¿Te faltan libros? Importa el mismo archivo otra vez: entran los que faltan y no se repite ninguno.</p>\n        <details class="fold paste">'))
 # Premium: lo que se agrega a cada vista, y «hoy» según la hora de la persona y no la de Londres
 ed('lecturas/index.html',("new Blob([JSON.stringify(db, null, 2)]","new Blob([JSON.stringify(paraCopia(), null, 2)]"),("    toast('Copia exportada');","    copiaHecha(); toast('Copia guardada en tu teléfono 💾');"),("const txt = JSON.stringify(db); const box","const txt = JSON.stringify(paraCopia()); const box"),
-("  let tt;\n",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-premium.js')).read().replace('/*ANO*/\n',open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-ano.js')).read())+"\n  let tt;\n"),("stats: viewStats, more: viewMore })[tab]();","stats: viewStats, more: viewMore })[tab]();\n    extras();"),
+("  let tt;\n",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-premium.js')).read().replace('/*ANO*/\n',open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-ano.js')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-juegos.js')).read())+"\n  let tt;\n"),("stats: viewStats, more: viewMore })[tab]();","stats: viewStats, more: viewMore })[tab]();\n    extras();"),
 ("const today = () => new Date().toISOString().slice(0, 10);","const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };"))
+# Librero nuevo: reemplaza por completo el código y el estilo del anterior
+LB=lambda n:open(os.path.join(os.path.dirname(os.path.abspath(__file__)),n)).read()
+def corta(t,a,b,x):
+    i=t.index(a);j=t.index(b,i);assert t.count(a)==1,a
+    return t[:i]+x+t[j:]
+def librero(t):
+    t=corta(t,'  // Librero: cada libro es un lomo;','  function viewTbr() {',LB('app-librero.js'))
+    t=corta(t,'  .bookcase {\n','  .finder {',LB('app-librero.css'))
+    t=corta(t,'  .spine.light {','  .shelf-caption {','')
+    return t.replace(' [data-theme=dark] .bookcase .label { background: #8d4a6b; }','')
+p=os.path.join(A,'lecturas/index.html');t=librero(open(p).read());assert 'bookcase' not in t;open(p,'w').write(t)
 # stickers y tema claro/oscuro en las tres pantallas
-AQ=os.path.dirname(os.path.abspath(__file__));shutil.copytree(os.path.join(AQ,'stickers'),os.path.join(A,'lecturas/stickers'))
-ed('sw.js',("'lecturas/bookmory.js',","'lecturas/bookmory.js', "+', '.join("'lecturas/stickers/"+f+"'" for f in sorted(os.listdir(os.path.join(AQ,'stickers'))))+','))
+AQ=os.path.dirname(os.path.abspath(__file__));shutil.copytree(os.path.join(AQ,'stickers'),os.path.join(A,'lecturas/stickers'));shutil.copytree(os.path.join(AQ,'patito'),os.path.join(A,'lecturas/patito'));shutil.copytree(os.path.join(AQ,'adornos'),os.path.join(A,'lecturas/adornos'))
+ed('sw.js',("'lecturas/bookmory.js',","'lecturas/bookmory.js', 'lecturas/patito/feliz.webp', 'lecturas/patito/frase.webp', "+', '.join("'lecturas/adornos/"+f+"'" for f in sorted(os.listdir(os.path.join(AQ,'adornos'))))+', '+', '.join("'lecturas/stickers/"+f+"'" for f in sorted(os.listdir(os.path.join(AQ,'stickers'))))+','))
 TE=open(os.path.join(AQ,'app-tema.html')).read()
 def oscuro(f):
     t=open(os.path.join(A,f)).read()

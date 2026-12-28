@@ -173,7 +173,11 @@ function patito_club_enviar($r) {
     $gi = $r->get_param('gif'); $nu = '';
     if (is_string($gi)) { if ($gi !== '') { $nu = patito_gif_guarda($gi); if (is_wp_error($nu)) return patito_club_no($nu->get_error_message()); } $d['gif'] = $nu; }
     if ($id) { $ok = $wpdb->update($t, $d, array('id' => $id)); $wpdb->delete(patito_club_t(true), array('resena' => $id, 'tipo' => 'reporte')); }
-    else $ok = $wpdb->insert($t, $d);
+    else {
+        $mudo = $wpdb->suppress_errors(true); $ok = $wpdb->insert($t, $d); $wpdb->suppress_errors($mudo);
+        // doble toque: la misma reseña entró por otro lado mientras se buscaba la portada
+        if ($ok === false && ($id = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE duena=%s AND clave=%s", $yo, $k)))) $ok = $wpdb->update($t, $d, array('id' => $id));
+    }
     if ($ok === false) { patito_gif_borra($nu); return patito_club_no('No pude guardar tu reseña. Inténtalo de nuevo en un rato.', 500); }
     if (isset($d['gif']) && $era !== $nu) patito_gif_borra($era);
     return patito_club_da(array('ok' => true, 'gif' => patito_gif_url($d['gif'] ?? $era)));

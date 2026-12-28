@@ -66,7 +66,8 @@
   /* Objetivos, lecturas anotadas y Pomodoro que vienen en una copia: se suman sin repetir ni borrar lo que ya hay */
   function sumaExtras(d) {
     porTraer = null; if (!d || Array.isArray(d)) return;
-    porTraer = { plan: d.plan && typeof d.plan === 'object' ? d.plan : {}, reg: new Set() };
+    porTraer = { plan: d.plan && typeof d.plan === 'object' ? d.plan : {}, reg: new Set(), bingo: d.bingo && typeof d.bingo === 'object' ? d.bingo : {} };
+    const me = Object.assign(okMed(d.medallas), okMed(db.medallas)); if (Object.keys(me).length) db.medallas = me;
     const l = (db.objetivos || []).slice(); (Array.isArray(d.objetivos) ? d.objetivos : []).filter(objetivoOk).forEach(o => { if (!l.some(x => x.per === o.per && x.que === o.que)) l.push({ per: o.per, que: o.que, n: tope(o.n, 1e6) }); }); if (l.length) db.objetivos = l;
     const r = (db.registro || []).slice(), ya = new Set(r.map(x => x.id)); (Array.isArray(d.registro) ? d.registro : []).filter(registroOk).forEach(x => { if (!ya.has(x.id)) { ya.add(x.id); porTraer.reg.add(x.id); r.push({ id: x.id, d: x.d, b: String(x.b || '').slice(0, 80), pag: tope(x.pag, 5000), min: tope(x.min, 1440), t: numero(x.t) }); } }); if (r.length) db.registro = r;
     const s = sesiones(), hay = new Set(s.map(x => String(x.id))), mas = (Array.isArray(d.pomodoro) ? d.pomodoro : []).filter(x => x && x.id && isFinite(x.date) && x.minutes > 0 && !hay.has(String(x.id))).map(x => ({ id: String(x.id).slice(0, 40), date: +x.date, minutes: tope(x.minutes, 600), book: String(x.book || '').slice(0, 200) }));
@@ -74,7 +75,7 @@
   }
 
   /* ---- Tarjeta en Ajustes ---- */
-  const VENTAJAS = [['🎯', 'Hasta 3 objetivos por día, 3 por mes y 3 por año'], ['📅', 'Tu línea de tiempo, día por día'], ['📊', 'Estadísticas completas: rachas, horarios, autores y más'], ['🗓️', 'Plan de lectura para cada mes'], ['🍅', 'El Pomodoro unido a tu plan: mide el tiempo de cada libro'], ['💾', 'Un aviso cada semana para renovar tu copia de seguridad'], ['🧘', 'La app sin anuncios']];
+  const VENTAJAS = [['🎯', 'Hasta 3 objetivos por día, 3 por mes y 3 por año'], ['📅', 'Tu línea de tiempo, día por día'], ['📊', 'Estadísticas completas: rachas, horarios, autores y más'], ['🗓️', 'Plan de lectura para cada mes'], ['🍅', 'El Pomodoro unido a tu plan: mide el tiempo de cada libro'], ['💾', 'Un aviso cada semana para renovar tu copia de seguridad'], ['🎲', 'Cartones de bingo temáticos cada mes'], ['🧘', 'La app sin anuncios']];
   const APOYA = '<p class="pr-a serif">¿Te gustaría apoyar a Patito Lector? 💘</p>';
   function cajaPremium() {
     const v = tienda.premium, lista = `<ul class="pr-v">${VENTAJAS.map(([i, t]) => `<li><span aria-hidden="true">${i}</span>${t}</li>`).join('')}</ul>`, code = t => `<button class="link" data-pr="codigo">${t}</button>`;
@@ -100,6 +101,7 @@
   function extras() {
     if (tab === 'more') { const c = main.querySelector('.card'); if (c) c.insertAdjacentHTML('afterend', cajaPremium()); }
     if (tab === 'stats' && premium()) pintaAno();
+    juegos();
     if (query) return;
     if (['read', 'tbr', 'all', 'stats'].includes(tab) && tocaCopia()) main.insertAdjacentHTML('afterbegin', cajaAviso());
     if (tab === 'read' && !allYears && year === thisYear && premium()) { const g = main.querySelector('.goal'); if (g) g.insertAdjacentHTML('afterend', cajaObjetivos()); }

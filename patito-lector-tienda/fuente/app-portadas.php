@@ -1,6 +1,7 @@
 
 // Portadas automáticas: la app pregunta por título, autor e ISBN y aquí se busca en Google Books y Open Library
 add_action('rest_api_init', function () {
+    register_rest_route('patito-lector/v1', '/tapa', array('methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => 'patito_app_tapa'));
     register_rest_route('patito-lector/v1', '/portada', array(
         'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => 'patito_app_portada',
     ));
@@ -125,6 +126,19 @@ function patito_app_busca($t, $a, $i, $g) {
         if ($mc) return 'https://covers.openlibrary.org/b/id/' . $mc . '-M.jpg';
     }
     return '';
+}
+// Entrega una portada de Google Books u Open Library desde este sitio, para dibujarla en las tarjetas de frases
+function patito_app_tapa($r) {
+    $u = $r->get_param('u'); $u = is_string($u) && strlen($u) <= 300 ? $u : ''; $no = new WP_REST_Response(array('error' => 'portada'), 404);
+    if (preg_match('~^https://books\.google\.com/books/content\?(?:.*&)?(id=[\w-]{8,16}|vid=ISBN[\dXx]{10,13})(?:&|$)~D', $u, $m)) $u = 'https://books.google.com/books/content?' . $m[1] . '&printsec=frontcover&img=1&zoom=1&fife=w400';
+    elseif (preg_match('~^https://covers\.openlibrary\.org/b/(id|isbn)/([\dXx]{1,13})-[SML]\.jpg~', $u, $m)) $u = 'https://covers.openlibrary.org/b/' . $m[1] . '/' . $m[2] . '-L.jpg?default=false';
+    else return $no;
+    if (patito_app_tope()) return new WP_REST_Response(array('error' => 'espera'), 429);
+    $b = patito_app_pide($u); $d = $b !== '' ? @getimagesizefromstring($b) : false;
+    if (!$d || !in_array($d[2], array(IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP), true) || patito_app_gris($b)) return $no;
+    while (ob_get_level()) ob_end_clean();
+    header('Content-Type: ' . image_type_to_mime_type($d[2])); header('X-Content-Type-Options: nosniff'); header('Cache-Control: public, max-age=2592000'); header('Content-Length: ' . strlen($b));
+    echo $b; exit;
 }
 function patito_app_tope() {
     $ip = 'patito_app_n_' . md5(($_SERVER['REMOTE_ADDR'] ?? '') . gmdate('YmdH') . wp_salt()); $n = (int) get_transient($ip);

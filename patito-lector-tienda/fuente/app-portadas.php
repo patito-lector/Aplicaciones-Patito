@@ -23,12 +23,30 @@ function patito_app_pide($url) {
     if (is_wp_error($r) || in_array((int) wp_remote_retrieve_response_code($r), array(403, 429, 500, 502, 503), true)) { $GLOBALS['patito_app_falla'] = true; return ''; }
     return wp_remote_retrieve_response_code($r) == 200 ? wp_remote_retrieve_body($r) : '';
 }
-// Google responde con un dibujo gris cuando no tiene la portada: es un PNG muy liviano
+// Google responde con un dibujo gris cuando no tiene la portada: antes un PNG liviano, ahora un JPEG de 128 x 184
+function patito_app_gris($b) {
+    if (md5($b) === 'd7c21c65fc861fc5128753e9e091b23c') return true;
+    $d = @getimagesizefromstring($b); if (!$d || $d[0] !== 128 || $d[1] !== 184 || !function_exists('imagecreatefromstring') || !($i = @imagecreatefromstring($b))) return false;
+    // por si lo vuelven a guardar con otra compresión: mismo tono gris azulado en los bordes y al centro
+    foreach (array(array(8, 100), array(120, 100), array(64, 12), array(64, 120), array(20, 176)) as $p) {
+        $c = imagecolorsforindex($i, imagecolorat($i, $p[0], $p[1]));
+        if (abs($c['red'] - 137) > 22 || abs($c['green'] - 153) > 22 || abs($c['blue'] - 164) > 22) return false;
+    }
+    return true;
+}
+// Revisa una portada elegida en la app: devuelve la dirección limpia, '' si no sirve o null si no hubo cómo comprobarla
+function patito_app_revisa($u) {
+    $GLOBALS['patito_app_falla'] = false; $r = '';
+    if (preg_match('~^https://books\.google\.com/books/content\?(?:.*&)?(id=[\w-]{8,16}|vid=ISBN[\dXx]{10,13})(?:&|$)~D', $u, $m)) $r = patito_app_google($m[1]);
+    elseif (preg_match('~^https://covers\.openlibrary\.org/b/id/(\d{1,12})-[SML]\.jpg~', $u, $m)) return 'https://covers.openlibrary.org/b/id/' . $m[1] . '-M.jpg';
+    elseif (preg_match('~^https://covers\.openlibrary\.org/b/isbn/([\dXx]{10,13})-[SML]\.jpg~', $u, $m)) $r = patito_app_isbn($m[1]);
+    return $r === '' && $GLOBALS['patito_app_falla'] ? null : $r;
+}
 function patito_app_google($clave) {
     $u = 'https://books.google.com/books/content?' . $clave . '&printsec=frontcover&img=1&zoom=1&fife=w300';
     $b = patito_app_pide($u);
     $d = $b !== '' ? @getimagesizefromstring($b) : false;
-    if (!$d || strlen($b) < 2500 || $d[0] < 60 || $d[1] < $d[0] * 1.05 || $d[1] > $d[0] * 2.2) return '';
+    if (!$d || strlen($b) < 2500 || $d[0] < 60 || $d[1] < $d[0] * 1.05 || $d[1] > $d[0] * 2.2 || patito_app_gris($b)) return '';
     return $u;
 }
 // Open Library redirige a la imagen si la tiene y responde 404 si no
@@ -58,6 +76,8 @@ function patito_app_puntaje($t, $a, $t2, $a2) {
         similar_text($c, patito_app_llano(preg_split('/:|\.\s|\s[-–—|]\s/u', $t2)[0]), $p);
         $mejor -= max($n2[0]) > 1 && max($n2[0]) < 30 && $p > 88 ? .4 : .04;
     }
+    // la adaptación en manga o cómic solo si no aparece el libro
+    $co = '/\b(manga|comic|comics|graphic novel|novela grafica)\b/u'; if (preg_match($co, patito_app_llano($t2)) && !preg_match($co, patito_app_llano($t))) $mejor -= .25;
     if (trim($a) === '') return $mejor >= .92 ? $mejor : 0;
     $pa = array_filter(explode(' ', patito_app_llano($a)), function ($w) { return mb_strlen($w) > 2; });
     $com = array_intersect($pa, explode(' ', patito_app_llano($a2)));
@@ -183,7 +203,7 @@ function patito_app_portada($r) {
     $i = strtoupper(preg_replace('/[^\dXx]/', '', $f('i', 30))); if (!in_array(strlen($i), array(10, 13), true)) $i = '';
     $g = $f('g', 20); if (!preg_match('/^[\w-]{8,16}$/', $g)) $g = '';
     if ($t === '') return new WP_REST_Response(array('error' => 'titulo'), 400);
-    $k = 'patito_app_p1_' . md5("$t|$a|$i|$g"); $u = get_transient($k);
+    $k = 'patito_app_p2_' . md5("$t|$a|$i|$g"); $u = get_transient($k);
     if ($u === false) {
         // tope por visita para que nadie abuse del buscador
         if (patito_app_tope()) return new WP_REST_Response(array('error' => 'espera'), 429);

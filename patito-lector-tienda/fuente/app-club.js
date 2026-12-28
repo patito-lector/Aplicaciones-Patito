@@ -33,10 +33,18 @@
   const portadaClub = x => coverHtml({ title: x.titulo, author: x.autora, cover: okPortada(x.portada) });
   const deQuien = (x, t) => `<div class="cl-q"><span class="cl-a" style="background:${CC[x.dibujo] || CC[0]}">${CA[x.dibujo] || CA[0]}</span><span><b>${esc(x.apodo)}</b> ${t}</span></div>`;
   const enTbr = x => db.books.some(b => llano(b.title) === llano(x.titulo) && (!x.autora || !b.author || llano(b.author) === llano(x.autora)));
+  /* Reseñas largas: se cortan y se abren ahí mismo con «Ver más» */
+  const largas = new Set();
+  const textoLargo = (x, corto) => `<div class="cl-tx${corto && !largas.has(x.id) ? ' corto' : ''}"><p class="cl-x">${esc(x.resena)}</p>${verFr(x.frases)}</div>${corto ? `<button class="cl-mas" data-cl="leermas" data-id0="${x.id}" aria-expanded="${largas.has(x.id)}" ${largas.has(x.id) ? '' : 'hidden'}>${largas.has(x.id) ? 'Ver menos ▴' : 'Ver más ▾'}</button>` : ''}`;
+  function medirClub() {
+    document.querySelectorAll('.cl-tx.corto').forEach(c => { const p = c.firstElementChild, b = c.nextElementSibling; if (b && b.classList.contains('cl-mas')) b.hidden = !(p.scrollHeight > p.clientHeight + 3 || c.querySelectorAll('.fr').length > 1); });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(medirClub);
+  window.addEventListener('resize', medirClub);
   function textoClub(x, corto) {
     if (x.adulto && !yo.adulto) return `<button class="cl-tapa" data-cl="adulto">🌶️ Reseña para mayores de 18<br><b>Tengo 18 o más, mostrar</b></button>`;
     if (x.spoiler && !abiertos.has(x.id)) return `<button class="cl-tapa" data-cl="spoiler" data-id0="${x.id}">🙈 Tiene spoilers<br><b>Toca para leerla</b></button>`;
-    return `<p class="cl-x${corto ? ' corto' : ''}">${esc(x.resena)}</p>${verStk(x.stickers)}${verGif(x.gif)}`;
+    return textoLargo(x, corto) + verStk(x.stickers) + verGif(x.gif);
   }
   const botonLeer = x => { const ya = enTbr(x), n = (x.gestos || {}).leer || 0; return `<button class="cl-b leer" data-cl="leer" data-id0="${x.id}" ${ya ? 'disabled' : ''}>${ya ? '✓ En tu librero' : '🔖 Lo quiero leer'}${n ? ' · ' + n : ''}</button>`; };
   const botones = (x, leer) => `<div class="cl-r">${leer ? botonLeer(x) : ''}${[['amor', '💖', 'Me encantó'], ['llanto', '😭', 'Lloré']].map(([k, e, t]) => { const si = (yo.gestos[x.id] || []).includes(k); return `<button class="cl-b ${si ? 'on' : ''}" data-cl="gesto" data-g="${k}" data-id0="${x.id}" aria-pressed="${si}" aria-label="${t}">${e} ${(x.gestos || {})[k] || 0}</button>`; }).join('')}</div>`;
@@ -44,7 +52,7 @@
   const miaDe = x => club.mias.some(m => m.id === x.id);
   function tarjetaClub(x) {
     return `<article class="cl">${deQuien(x, 'recomienda')}<div class="cl-f"><button class="cl-p" data-cl="libro" data-id0="${x.id}" aria-label="Ver ${esc(x.titulo)}">${portadaClub(x)}</button><div class="cl-c">
-      <button class="cl-t serif" data-cl="libro" data-id0="${x.id}">${esc(x.titulo)}</button><p class="author">${esc(x.autora)}</p>${starsHtml(x.estrellas)}<div>${chipsG(x)}</div></div></div>${textoClub(x, true)}${botones(x, true)}</article>`;
+      <button class="cl-t serif" data-cl="libro" data-id0="${x.id}">${esc(x.titulo)}</button><p class="author">${esc(x.autora)}</p>${starsHtml(x.estrellas)}<div>${chipsG(x)}</div></div></div>${textoClub(x, true)}${botones(x, true)}${miaDe(x) ? `<div class="cl-r"><button class="cl-b" data-cl="tapa" data-id0="${x.id}">🖼 Cambiar portada</button><button class="cl-b" data-cl="editar" data-id0="${x.id}">✏️ Editar</button></div>` : ''}</article>`;
   }
   function viewClub() {
     if (club.vista === 'libro') return viewLibro();
@@ -60,8 +68,8 @@
       + (err ? `<div class="empty"><p>${esc(err)}</p><button class="btn ghost" data-cl="otra">Reintentar</button></div>`
         : club.estado || !club.cuando ? '<div class="empty"><p>Cargando recomendaciones…</p></div>'
         : !club.items.length ? empty('💬', club.q || club.g ? 'No hay recomendaciones con esa búsqueda.' : 'El Club recién comienza.<br>¡Sé la primera persona en recomendar un libro!')
-        : club.mas ? '<button class="btn ghost" style="width:100%" data-cl="mas">Ver más</button>' : '')
-      + '<p class="hint" style="text-align:center;margin-top:18px"><button class="link" data-cl="reglas">Reglas del Club</button></p>';
+        : club.mas ? '<button class="btn ghost" style="width:100%" data-cl="mas">Ver más reseñas</button>' : '')
+      + '<p class="hint" style="text-align:center;margin-top:18px"><button class="link" data-cl="reglas">Reglas del Club</button></p>'; medirClub();
   }
   const volverClub = '<button class="link cl-v" data-cl="volver">‹ Volver al Club</button>';
   function viewLibro() {
@@ -71,9 +79,9 @@
       <h3 class="section-t">Lo que dicen los lectores</h3>${d.items.map(y => `<article class="cl">${deQuien(y, '· ' + cuandoFue(y.fecha))}${starsHtml(y.estrellas)}${textoClub(y)}<div class="cl-pie">${botones(y)}${miaDe(y) ? '' : `<button class="link" data-cl="reportar" data-id0="${y.id}">⚑ Reportar</button>`}</div></article>`).join('')}`);
   }
   function viewMias() {
-    main.innerHTML = volverClub + '<h3 class="section-t">Mis reseñas en el Club</h3>' + (club.mias.map(x => `<article class="cl"><div class="cl-f"><span class="cl-p">${portadaClub(x)}</span><div class="cl-c"><p class="cl-t serif">${esc(x.titulo)}</p><p class="author">${esc(x.autora)}</p>${starsHtml(x.estrellas)}<div><span class="cl-g ${x.estado === 'visible' ? '' : 'esp'}">${x.estado === 'visible' ? '✓ Se ve en el Club' : '⏳ En revisión'}</span></div></div></div><p class="cl-x corto">${esc(x.resena)}</p>${verStk(x.stickers)}${verGif(x.gif)}
-      <div class="cl-r"><button class="cl-b" data-cl="editar" data-id0="${x.id}">✏️ Editar</button><button class="cl-b" data-cl="borrar" data-id0="${x.id}">🗑 Borrar del Club</button></div></article>`).join('') || '<div class="empty"><p>Aún no has recomendado libros.</p></div>')
-      + '<p class="hint">Puedes editarlas o borrarlas solo desde este teléfono y navegador. Borrarlas del Club no toca tu librero.</p>';
+    main.innerHTML = volverClub + '<h3 class="section-t">Mis reseñas en el Club</h3>' + (club.mias.map(x => `<article class="cl"><div class="cl-f"><span class="cl-p">${portadaClub(x)}</span><div class="cl-c"><p class="cl-t serif">${esc(x.titulo)}</p><p class="author">${esc(x.autora)}</p>${starsHtml(x.estrellas)}<div><span class="cl-g ${x.estado === 'visible' ? '' : 'esp'}">${x.estado === 'visible' ? '✓ Se ve en el Club' : '⏳ En revisión'}</span>${x.fotoEspera ? '<span class="cl-g esp">🖼 Portada nueva en revisión</span>' : ''}</div></div></div>${textoLargo(x, true)}${verStk(x.stickers)}${verGif(x.gif)}
+      <div class="cl-r"><button class="cl-b" data-cl="editar" data-id0="${x.id}">✏️ Editar</button><button class="cl-b" data-cl="tapa" data-id0="${x.id}">🖼 Cambiar portada</button><button class="cl-b" data-cl="borrar" data-id0="${x.id}">🗑 Borrar del Club</button></div></article>`).join('') || '<div class="empty"><p>Aún no has recomendado libros.</p></div>')
+      + '<p class="hint">Puedes editarlas o borrarlas solo desde este teléfono y navegador. Borrarlas del Club no toca tu librero.</p>'; medirClub();
   }
   const busca0 = id => [...club.items, ...((club.libro && club.libro.datos) || { items: [] }).items, ...club.mias].filter(x => x.id === id);
   function hoja(h) { viewing = editing = null; $('#sheet').innerHTML = '<div class="grip"></div>' + h; $('#sheet').scrollTop = 0; $('#sheetBg').classList.add('open'); $('#sheet').classList.add('open'); }
@@ -92,22 +100,23 @@
     const m = miaEn(b.title);
     const d = m ? { titulo: m.titulo, autora: m.autora, portada: m.portada, estrellas: m.estrellas, resena: m.resena, generos: m.generos.slice(), spoiler: m.spoiler, adulto: m.adulto, stickers: okStk(m.stickers), gifVer: m.gif, ya: true }
       : { titulo: b.title, autora: b.author || '', portada: okPortada(b.cover) , estrellas: b.rating || 0, resena: b.review || '', generos: TAGS.filter(t => t[1].test(tg)).map(t => t[0]).slice(0, 3), spoiler: false, adulto: false, stickers: okStk(b.stickers), gifVer: b.gif };
-    d.ver = b.cover; d.b = b.id; d.foto = !!b.pf || (esFoto(b) && !!b.id && !!yo.fotos); return d;
+    const s = db.books.find(x => b.id ? x.id === b.id : llano(x.title) === llano(b.title)); d.frases = okFr(b.frases && b.frases.length ? b.frases : s && s.frases || m && m.frases); d.conFr = !m || !!okFr(m.frases).length || !d.frases.length;
+    d.ver = b.cover; d.b = b.id || (s && s.id); d.foto = !!b.pf || (esFoto(b) && !!b.id && !!yo.fotos); return d;
   }
   function recomendar(b) { borrador = borradorDe(b); hojaRecomendar(); }
-  function leerHoja() { const v = id => $(id) ? $(id).value : ''; if (!borrador || !$('#clRes')) return; borrador.resena = v('#clRes'); leerCampos(borrador); borrador.stkAbierto = !!($('#clStk') && $('#clStk').open); if ($('#clFoto')) borrador.foto = $('#clFoto').checked; }
+  function leerHoja() { const v = id => $(id) ? $(id).value : ''; if (!borrador || !$('#clRes')) return; borrador.resena = v('#clRes'); leerFr(borrador); leerCampos(borrador); borrador.stkAbierto = !!($('#clStk') && $('#clStk').open); if ($('#clFoto')) borrador.foto = $('#clFoto').checked; }
   function hojaRecomendar(err) {
     const d = borrador, y = $('#sheet').scrollTop;
     hoja(`<h2 class="serif">${d.ya ? 'Editar mi reseña' : 'Recomendar a otros lectores'}</h2>
       <div class="cl" style="box-shadow:none"><div class="cl-f"><span class="cl-p chica">${coverHtml({ title: d.titulo, author: d.autora, cover: d.ver || okPortada(d.portada) })}</span><div class="cl-c"><p class="cl-t serif">${esc(d.titulo)}</p><p class="author">${esc(d.autora)}</p><div class="cl-e" role="group" aria-label="Estrellas">${[1, 2, 3, 4, 5].map(i => `<button data-cl="estrella" data-n="${i}" aria-label="${i} de 5" class="${d.estrellas >= i ? 'on' : d.estrellas > i - 1 ? 'media' : ''}">★</button>`).join('')}</div></div></div></div>
       <label class="f" for="clRes">Tu reseña</label><textarea class="in serif" id="clRes" style="min-height:110px" placeholder="¿Por qué lo recomiendas?">${esc(d.resena)}</textarea>
-      <div id="clStkC">${cajaStk(d.stickers, d.stkAbierto)}</div>${camposClub(Object.assign(d, { cajaFoto: /^data:/.test(d.ver || '') && d.b ? cajaFoto('clFoto', d.foto) : '' }))}
+      ${cajaFr(d)}<div id="clStkC">${cajaStk(d.stickers, d.stkAbierto)}</div>${camposClub(Object.assign(d, { cajaFoto: /^data:/.test(d.ver || '') && d.b ? cajaFoto('clFoto', d.foto) : '' }))}
       <p class="cl-err" role="alert">${err ? esc(err) : ''}</p>
       <div class="actions"><button class="btn ghost" data-act="cancel">Cancelar</button><button class="btn primary" data-cl="enviar">Enviar al Club</button></div>`);
     $('#sheet').scrollTop = err ? 1e6 : y;
   }
   async function enviarClub(bt) {
-    leerHoja(); const d = borrador, falta = t => { const e = $('.cl-err'); e.textContent = t; e.scrollIntoView({ block: 'nearest' }); };
+    leerHoja(); if (sumaFr(borrador)) $('#frC').outerHTML = cajaFr(borrador); const d = borrador, falta = t => { const e = $('.cl-err'); e.textContent = t; e.scrollIntoView({ block: 'nearest' }); };
     const que = faltaClub(d); if (que) return falta(que);
     bt.disabled = true; bt.textContent = 'Enviando…';
     try {
@@ -139,6 +148,14 @@
       try { L.datos = await pideClub('club/libro', { get: { k: x.clave } }); } catch (err) { L.error = err.message; }
       if (tab === 'club' && club.libro === L) render();
     }
+    else if (a === 'leermas') {
+      const si = !largas.has(id), t = e.previousElementSibling; si ? largas.add(id) : largas.delete(id);
+      t.classList.toggle('corto', !si); e.textContent = si ? 'Ver menos ▴' : 'Ver más ▾'; e.setAttribute('aria-expanded', si);
+      if (!si) { const c = e.closest('.cl'); if (c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); }
+    }
+    else if (a === 'tapa' && x) hojaTapa(x);
+    else if (a === 'tapaBusca') buscaTapas();
+    else if (a === 'tapaElige') eligeTapa({ portada: e.dataset.u }, e);
     else if (a === 'spoiler') { abiertos.add(id); render(); }
     else if (a === 'adulto') { yo.adulto = true; guardaYo(); render(); }
     else if (a === 'gesto') gestoClub(id, e.dataset.g, !(yo.gestos[id] || []).includes(e.dataset.g));

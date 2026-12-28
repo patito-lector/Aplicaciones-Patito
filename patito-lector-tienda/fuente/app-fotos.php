@@ -50,30 +50,55 @@ function patito_foto_nuevas($r) {
 }
 function patito_foto_borra($f) { global $wpdb; if (preg_match('/^[a-f0-9]{32}\.jpg$/', $f->archivo)) wp_delete_file(patito_foto_dir()[0] . '/' . $f->archivo); $wpdb->delete(patito_foto_t(), array('id' => $f->id)); }
 function patito_foto_subir($r) {
-    global $wpdb; $t = patito_foto_t(); $yo = patito_club_quien($r);
+    $yo = patito_club_quien($r);
     if ($yo === '') return patito_club_no('No pude reconocer tu app. Ciérrala y vuelve a abrirla.');
     $ti = patito_club_txt($r, 'titulo', 200); $au = patito_club_txt($r, 'autora', 120); $fo = $r->get_param('foto');
     if ($ti === '') return patito_club_no('Falta el título del libro.');
-    if (!is_string($fo) || strlen($fo) > 700000 || !preg_match('~^data:image/(webp|jpeg|png);base64,([A-Za-z0-9+/=]+)$~D', $fo, $m)) return patito_club_no('No pude leer esa foto.');
+    $ok = patito_foto_pon($yo, $ti, $au, $fo, false);
+    return is_wp_error($ok) ? patito_club_no($ok->get_error_message(), (int) $ok->get_error_data()) : patito_club_da(array('ok' => true) + ($ok === 'ya' ? array('ya' => true) : array()));
+}
+// Deja una foto por revisar. $cambiar: propone otra aunque el libro ya tenga una; la que se ve sigue ahí hasta que la apruebes
+function patito_foto_pon($yo, $ti, $au, $fo, $cambiar) {
+    global $wpdb; $t = patito_foto_t(); $no = function ($m, $c = 400) { return new WP_Error('foto', $m, $c); };
+    if (!is_string($fo) || strlen($fo) > 700000 || !preg_match('~^data:image/(webp|jpeg|png);base64,([A-Za-z0-9+/=]+)$~D', $fo, $m)) return $no('No pude leer esa foto.');
     $k = patito_foto_clave($ti, $au);
-    if ($wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE clave=%s AND estado='visible' LIMIT 1", $k))) return patito_club_da(array('ok' => true, 'ya' => true));
-    if (patito_club_tope('foto', 40, HOUR_IN_SECONDS)) return patito_club_no('Compartiste muchas portadas seguidas. Vuelve a intentarlo en una hora.', 429);
-    if ((int) $wpdb->get_var("SELECT COUNT(*) FROM $t WHERE estado='revisar'") >= 1500) return patito_club_no('Hay muchas portadas en espera. Prueba otro día.', 429);
+    if (!$cambiar && $wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE clave=%s AND estado='visible' LIMIT 1", $k))) return 'ya';
+    if (patito_club_tope('foto', 40, HOUR_IN_SECONDS)) return $no('Compartiste muchas portadas seguidas. Vuelve a intentarlo en una hora.', 429);
+    if ((int) $wpdb->get_var("SELECT COUNT(*) FROM $t WHERE estado='revisar'") >= 1500) return $no('Hay muchas portadas en espera. Prueba otro día.', 429);
     // se mide antes de abrirla y se dibuja de nuevo: así no quedan ubicación ni otros datos ocultos
     $b = base64_decode($m[2], true); $z = $b ? @getimagesizefromstring($b) : false;
-    if (!$z || $z[0] < 60 || $z[1] < 60 || $z[0] > 1600 || $z[1] > 2400 || !function_exists('imagecreatefromstring') || !($im = @imagecreatefromstring($b))) return patito_club_no('No pude leer esa foto.');
-    $w = min(400, $z[0]); $h = max(1, (int) round($z[1] * $w / $z[0])); $n = imagecreatetruecolor($w, $h);
-    imagefill($n, 0, 0, imagecolorallocate($n, 255, 255, 255)); imagecopyresampled($n, $im, 0, 0, 0, 0, $w, $h, $z[0], $z[1]);
-    $dir = patito_foto_dir()[0]; $ar = bin2hex(random_bytes(16)) . '.jpg';
-    if (!wp_mkdir_p($dir) || !imagejpeg($n, $dir . '/' . $ar, 85)) return patito_club_no('No pude guardar la foto. Inténtalo más tarde.', 500);
-    if (!is_file($dir . '/index.html')) @file_put_contents($dir . '/index.html', '');
+    if (!$z || $z[0] < 60 || $z[1] < 60 || $z[0] > 1600 || $z[1] > 2400 || !function_exists('imagecreatefromstring') || !($im = @imagecreatefromstring($b))) return $no('No pude leer esa foto.');
+    $dir = patito_foto_dir()[0]; $ar = patito_foto_archivo($im); if ($ar === '') return $no('No pude guardar la foto. Inténtalo más tarde.', 500);
+    if ($cambiar) $wpdb->query($wpdb->prepare("UPDATE $t SET duena=%s WHERE duena=%s AND clave=%s AND estado='visible'", hash('sha256', $yo . '|vieja'), $yo, $k));
     foreach ($wpdb->get_results($wpdb->prepare("SELECT id,archivo FROM $t WHERE duena=%s AND clave=%s", $yo, $k)) as $f) patito_foto_borra($f);
-    if (!$wpdb->insert($t, array('clave' => $k, 'duena' => $yo, 'titulo' => $ti, 'autora' => $au, 'archivo' => $ar, 'estado' => 'revisar', 'fecha' => gmdate('Y-m-d H:i:s')))) { wp_delete_file($dir . '/' . $ar); return patito_club_no('No pude guardar la foto. Inténtalo más tarde.', 500); }
-    return patito_club_da(array('ok' => true));
+    if (!$wpdb->insert($t, array('clave' => $k, 'duena' => $yo, 'titulo' => $ti, 'autora' => $au, 'archivo' => $ar, 'estado' => 'revisar', 'fecha' => gmdate('Y-m-d H:i:s')))) { wp_delete_file($dir . '/' . $ar); return $no('No pude guardar la foto. Inténtalo más tarde.', 500); }
+    return true;
+}
+function patito_foto_archivo($im) {
+    $a = imagesx($im); $b = imagesy($im); $w = min(400, $a); $h = max(1, (int) round($b * $w / $a)); $n = imagecreatetruecolor($w, $h);
+    imagefill($n, 0, 0, imagecolorallocate($n, 255, 255, 255)); imagecopyresampled($n, $im, 0, 0, 0, 0, $w, $h, $a, $b);
+    $dir = patito_foto_dir()[0]; $ar = bin2hex(random_bytes(16)) . '.jpg';
+    if (!wp_mkdir_p($dir) || !imagejpeg($n, $dir . '/' . $ar, 85)) return '';
+    if (!is_file($dir . '/index.html')) @file_put_contents($dir . '/index.html', '');
+    return $ar;
+}
+// Portada puesta desde el panel: queda al tiro para todos los que tengan ese libro
+function patito_foto_mia($ti, $au, $b) {
+    global $wpdb; $t = patito_foto_t(); wp_raise_memory_limit('image');
+    $z = $b !== '' ? @getimagesizefromstring($b) : false;
+    if (!$z || $z[0] < 60 || $z[1] < 60 || $z[0] * $z[1] > 5e7 || !function_exists('imagecreatefromstring') || !($im = @imagecreatefromstring($b))) return false;
+    // las fotos de teléfono traen el giro anotado aparte
+    $g = $z[2] === IMAGETYPE_JPEG && function_exists('exif_read_data') ? (int) ((@exif_read_data('data://image/jpeg;base64,' . base64_encode($b)) ?: array())['Orientation'] ?? 1) : 1;
+    if (isset(array(3 => 180, 6 => 270, 8 => 90)[$g])) $im = imagerotate($im, array(3 => 180, 6 => 270, 8 => 90)[$g], 0) ?: $im;
+    $ar = patito_foto_archivo($im); if ($ar === '') return false;
+    $k = patito_foto_clave($ti, $au);
+    foreach ($wpdb->get_results($wpdb->prepare("SELECT id,archivo FROM $t WHERE clave=%s", $k)) as $x) patito_foto_borra($x);
+    patito_club_suelta($ti, $au);
+    return (bool) $wpdb->insert($t, array('clave' => $k, 'duena' => hash('sha256', 'panel'), 'titulo' => $ti, 'autora' => $au, 'archivo' => $ar, 'estado' => 'visible', 'fecha' => gmdate('Y-m-d H:i:s')));
 }
 function patito_foto_quitar($r) {
     global $wpdb; $yo = patito_club_quien($r); if ($yo === '') return patito_club_no('No se pudo.');
-    foreach ($wpdb->get_results($wpdb->prepare('SELECT id,archivo FROM ' . patito_foto_t() . ' WHERE duena=%s AND clave=%s', $yo, patito_foto_clave(patito_club_txt($r, 'titulo', 200), patito_club_txt($r, 'autora', 120)))) as $f) patito_foto_borra($f);
+    foreach ($wpdb->get_results($wpdb->prepare('SELECT id,archivo FROM ' . patito_foto_t() . ' WHERE duena IN (%s,%s) AND clave=%s', $yo, hash('sha256', $yo . '|vieja'), patito_foto_clave(patito_club_txt($r, 'titulo', 200), patito_club_txt($r, 'autora', 120)))) as $f) patito_foto_borra($f);
     return patito_club_da(array('ok' => true));
 }
 function patito_foto_cuantas($e = 'revisar') { global $wpdb; return get_option('patito_foto_db') ? (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . patito_foto_t() . ' WHERE estado=%s', $e)) : 0; }
@@ -84,14 +109,14 @@ add_action('admin_post_patito_foto', function () {
     $h = $_POST['hacer'] ?? ''; $f = $wpdb->get_row($wpdb->prepare("SELECT * FROM $t WHERE id=%d", $id));
     if ($f && $h === 'aprobar') {
         foreach ($wpdb->get_results($wpdb->prepare("SELECT id,archivo FROM $t WHERE clave=%s AND id<>%d", $f->clave, $id)) as $x) patito_foto_borra($x); // queda una por libro
-        $wpdb->update($t, array('estado' => 'visible'), array('id' => $id));
+        $wpdb->update($t, array('estado' => 'visible'), array('id' => $id)); patito_club_suelta($f->titulo, $f->autora);
     } elseif ($f && $h === 'borrar') patito_foto_borra($f);
     wp_safe_redirect(admin_url('admin.php?page=patito-club&ver=portadas&listo=' . ($h === 'aprobar' ? 'foto' : 'sinfoto'))); exit;
 });
 function patito_foto_panel() {
     global $wpdb; $t = patito_foto_t(); $d = patito_foto_dir()[1]; $p = max(1, (int) ($_GET['pag'] ?? 1));
     $f = $wpdb->get_results($wpdb->prepare("SELECT * FROM $t ORDER BY estado='revisar' DESC,fecha DESC LIMIT 40 OFFSET %d", ($p - 1) * 40));
-    echo '<p style="clear:both">Fotos que subieron tus lectores para libros sin portada. Al aprobar una, aparece en la app y en el Club para todos los que tengan ese libro. Revisa que sea la portada correcta y que no salgan personas.</p>';
+    echo '<p style="clear:both">Fotos que subieron tus lectores para sus libros. Al aprobar una, aparece en el Club y en la app para todos los que tengan ese libro, y reemplaza a la que hubiera. Para poner tú una portada, ve a «En la app» y toca «Cambiar portada». Revisa que sea la portada correcta y que no salgan personas.</p>';
     if (!$f) echo '<div class="f"><div class="c">Todavía no hay portadas compartidas. 🐥</div></div>';
     foreach ($f as $x) {
         $q = $x->estado === 'revisar';

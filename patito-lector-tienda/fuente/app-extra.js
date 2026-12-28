@@ -34,6 +34,34 @@
   const cajaGif = d => { const u = d.gif !== undefined ? d.gif : deGif(d.gifVer); return `<div id="clGif">${u ? `<img class="cl-gif" src="${esc(u)}" alt="Tu GIF"><button type="button" class="link" data-cl="sinGif">Quitar GIF</button>` : '<label class="btn ghost file-btn gif-b">🎞️ Agregar un GIF<input type="file" id="clGifF" accept="image/gif"></label>'}</div>`; };
   const pintaStk = d => { const c = $('#clStkC'); if (c) c.innerHTML = cajaStk(d.stickers, $('#clStk') && $('#clStk').open); };
 
+  /* ---------- Frases que me gustaron ----------
+     b.frases = [{ t: texto, p: página }]; en el Club se muestran las 3 primeras */
+  const MAX_FR = 40, FR_CLUB = 3, FR_LARGO = 400;
+  const okFr = l => (Array.isArray(l) ? l : []).map(f => { f = typeof f === 'string' ? { t: f } : f || {}; const t = String(f.t || '').trim().slice(0, FR_LARGO), p = Math.round(numero(f.p)); return t ? (p > 0 && p < 1e5 ? { t, p } : { t }) : null; }).filter(Boolean).slice(0, MAX_FR);
+  const sinComillas = t => t.trim().replace(/^[«“"']+|[»”"']+$/g, '').trim();
+  const verFr = (l, quitar) => okFr(l).map((f, i) => `<blockquote class="fr serif"><span>«${esc(f.t)}»${f.p ? `<small>pág. ${f.p}</small>` : ''}</span>${quitar ? `<button type="button" data-fr="quitar" data-n="${i}" aria-label="Quitar esta frase">✕</button>` : ''}</blockquote>`).join('');
+  const escribeFr = d => `<textarea class="in serif" id="frT" maxlength="${FR_LARGO}" placeholder="Escribe aquí una frase del libro" aria-label="Frase del libro">${esc(d.frT || '')}</textarea><div class="fr-m"><input class="in" id="frP" type="number" inputmode="numeric" min="1" max="99999" placeholder="Página" aria-label="Página, si quieres" value="${esc(d.frP || '')}"><button type="button" class="btn ghost" data-fr="mas">＋ Agregar frase</button></div>`;
+  const cajaFr = d => `<div id="frC"><label class="f" for="frT">💬 Frases que me gustaron</label>${verFr(d.frases, true)}${okFr(d.frases).length < MAX_FR ? escribeFr(d) : ''}</div>`;
+  const deFr = () => viewing || ($('#clRes') ? borrador : editing);
+  function leerFr(d) { if (d && $('#frT')) { d.frT = $('#frT').value; d.frP = $('#frP').value; } }
+  /* Suma la frase escrita, aunque no hayan tocado «Agregar» */
+  function sumaFr(d) {
+    leerFr(d); const t = sinComillas(d.frT || ''), p = d.frP; delete d.frT; delete d.frP;
+    if (t && !okFr(d.frases).some(f => f.t === t)) d.frases = okFr(okFr(d.frases).concat({ t, p }));
+    return !!t;
+  }
+  $('#sheet').addEventListener('click', ev => {
+    const e = ev.target.closest('[data-fr]'), d = e && deFr(); if (!d) return;
+    const pinta = () => { const c = $('#frC'); if (c) c.outerHTML = cajaFr(d); };
+    if (e.dataset.fr === 'quitar') { leerFr(d); d.frases = okFr(d.frases).filter((f, i) => i !== +e.dataset.n); return pinta(); }
+    if (e.dataset.fr === 'abrir') { e.outerHTML = `<div id="frC">${escribeFr({})}</div>`; return $('#frT').focus(); }
+    if (!sinComillas($('#frT').value)) { $('#frT').focus(); return toast('Escribe primero la frase'); }
+    if (viewing !== d) { sumaFr(d); return pinta(); }
+    const antes = d.frases; sumaFr(d);
+    try { save(); } catch (err) { d.frases = antes; if (!antes) delete d.frases; return toast('No queda espacio en tu teléfono'); }
+    const y = $('#sheet').scrollTop; openDetail(d); $('#sheet').scrollTop = y; toast('Frase guardada 💬');
+  });
+
   /* ---------- Publicar en el Club al guardar el libro ---------- */
   let formClub = { de: null };
   const enForm = () => !!$('#clForm');
@@ -44,14 +72,14 @@
       <div class="cl-ds">${CA.map((a, i) => `<button type="button" class="cl-a ${i === yo.dibujo ? 'on' : ''}" style="background:${CC[i]}" data-cl="dibujo" data-n="${i}" aria-label="Dibujo ${i + 1}" aria-pressed="${i === yo.dibujo}">${a}</button>`).join('')}</div>`;
     return `${cajaGif(d)}<label class="f">Género <span style="font-weight:400">(hasta 3)</span></label><div class="cl-gs">${Object.keys(CG).map(g => `<button type="button" class="chip ${d.generos.includes(g) ? 'on' : ''}" data-cl="gen" data-g="${g}" aria-pressed="${d.generos.includes(g)}">${CG[g]}</button>`).join('')}</div>
       ${breve && yo.reglas && yo.apodo.length > 1 ? `<details class="fold" id="clQuien" style="margin-top:12px" ${d.quien ? 'open' : ''}><summary>Firmas como ${CA[yo.dibujo]} ${esc(yo.apodo)} · cambiar</summary>${quien}</details>` : quien}
-      ${d.cajaFoto || ''}<label class="cl-o"><span>🙈 Tiene spoilers</span><input type="checkbox" id="clSp" ${d.spoiler ? 'checked' : ''}></label><label class="cl-o"><span>🌶️ Es para mayores de 18</span><input type="checkbox" id="cl18" ${d.adulto ? 'checked' : ''}></label>
+      ${d.cajaFoto || ''}${(n => `<label class="cl-o"><span>💬 Mostrar mis frases<small>${n > FR_CLUB ? `Se ven las ${FR_CLUB} primeras.` : 'Las que agregues a este libro.'}</small></span><input type="checkbox" id="clFr" ${d.conFr === false ? '' : 'checked'}></label>`)(okFr((enForm() && editing ? editing : d).frases).length)}<label class="cl-o"><span>🙈 Tiene spoilers</span><input type="checkbox" id="clSp" ${d.spoiler ? 'checked' : ''}></label><label class="cl-o"><span>🌶️ Es para mayores de 18</span><input type="checkbox" id="cl18" ${d.adulto ? 'checked' : ''}></label>
       ${yo.reglas ? '' : `<details class="fold" style="margin-top:12px"><summary>Reglas del Club</summary>${LAS_REGLAS}</details><label class="cl-o"><span>Tengo ${EDAD_CLUB} años o más y acepto las reglas</span><input type="checkbox" id="clReg" ${d.reglas ? 'checked' : ''}></label>`}
       <p class="hint">Solo se comparte este libro. El resto de tu librero sigue siendo privado. Patito revisa cada reseña antes de mostrarla.</p>`;
   }
   function leerCampos(d) {
     if ($('#clApodo')) yo.apodo = $('#clApodo').value.trim();
     if ($('#clSp')) d.spoiler = $('#clSp').checked; if ($('#cl18')) d.adulto = $('#cl18').checked;
-    if ($('#clReg')) d.reglas = $('#clReg').checked; if ($('#clQuien')) d.quien = $('#clQuien').open;
+    if ($('#clReg')) d.reglas = $('#clReg').checked; if ($('#clQuien')) d.quien = $('#clQuien').open; if ($('#clFr')) d.conFr = $('#clFr').checked;
   }
   function faltaClub(d) {
     const r = d.resena.trim();
@@ -68,7 +96,7 @@
   const pintaClub = () => { if (enForm() && editing) $('#clForm').innerHTML = dentroClub(); };
   async function abreClub(si) {
     const f = formClub, e = editing; collectForm(); leerCampos(f); f.si = si;
-    const llena = () => { const d = borradorDe(e); Object.assign(f, { lleno: e.title, generos: d.generos, spoiler: d.spoiler, adulto: d.adulto, gifVer: d.gifVer }); };
+    const llena = () => { const d = borradorDe(e); Object.assign(f, { lleno: e.title, generos: d.generos, spoiler: d.spoiler, adulto: d.adulto, gifVer: d.gifVer, conFr: d.conFr }); };
     if (si && f.lleno !== e.title) llena();
     pintaClub();
     /* si ya participa, trae lo que tenía puesto en el Club para este libro */
@@ -78,19 +106,20 @@
   function revisaClub(e) {
     const f = formClub; if (!enForm() || f.de !== e || !f.si || e.status !== 'read') return null;
     leerCampos(f);
-    const d = Object.assign(borradorDe(e), { estrellas: e.rating || 0, resena: e.review || '', generos: f.generos, spoiler: f.spoiler, adulto: f.adulto, reglas: f.reglas, stickers: okStk(e.stickers), gif: f.gif, foto: !!e.pf });
+    const d = Object.assign(borradorDe(e), { estrellas: e.rating || 0, resena: e.review || '', generos: f.generos, spoiler: f.spoiler, adulto: f.adulto, reglas: f.reglas, stickers: okStk(e.stickers), gif: f.gif, foto: !!e.pf, frases: okFr(e.frases), conFr: f.conFr });
     const falta = faltaClub(d); if (!falta) return d;
     const er = $('#clForm .cl-err'); er.textContent = falta + ' O desmarca «Publicar también en el Club» para guardarlo solo en tu librero.'; er.scrollIntoView({ block: 'center' }); return false;
   }
   async function mandarAlClub(d) {
     const nueva = !yo.reglas;
-    const r = await pideClub('club/enviar', { titulo: d.titulo, autora: d.autora, portada: d.portada, estrellas: d.estrellas, resena: d.resena.trim(), generos: d.generos, apodo: yo.apodo, dibujo: yo.dibujo, spoiler: d.spoiler, adulto: d.adulto, stickers: okStk(d.stickers), gif: d.gif, reglas: true });
+    const r = await pideClub('club/enviar', { titulo: d.titulo, autora: d.autora, portada: d.portada, estrellas: d.estrellas, resena: d.resena.trim(), generos: d.generos, apodo: yo.apodo, dibujo: yo.dibujo, spoiler: d.spoiler, adulto: d.adulto, stickers: okStk(d.stickers), gif: d.gif, frases: d.conFr === false ? [] : okFr(d.frases).slice(0, FR_CLUB), reglas: true });
     yo.reglas = true; const ok = guardaYo(), suyo = db.books.find(b => b.id === d.b);
     if (suyo) {
       if (esFoto(suyo) && !!suyo.pf !== !!d.foto) { suyo.pf = !!d.foto; if (!d.foto && suyo.pc) { delete suyo.pc; dejarDeCompartir(suyo); } }
       /* lo escrito en el Club también queda en su librero, sin pisar lo que ya tenía */
       if (!suyo.review) suyo.review = d.resena.trim(); if (!suyo.rating) suyo.rating = d.estrellas;
       suyo.stickers = okStk(d.stickers); suyo.gif = deGif(r.gif); if (!suyo.gif) delete suyo.gif;
+      suyo.frases = okFr(d.frases); if (!suyo.frases.length) delete suyo.frases;
       try { save(); } catch (e) {}
     }
     subirFotos(); club.cuando = 0; cargarMias(); if (tab === 'club' || suyo) render();
@@ -108,7 +137,7 @@
   }
   $('#sheet').addEventListener('change', async ev => {
     if (ev.target.id === 'fClub') return abreClub(ev.target.checked);
-    if (['clSp', 'cl18'].includes(ev.target.id) && enForm()) formClub.tocado = true;
+    if (['clSp', 'cl18', 'clFr'].includes(ev.target.id) && enForm()) formClub.tocado = true;
     if (ev.target.id !== 'clGifF' || !ev.target.files[0]) return;
     const f = ev.target.files[0], d = delClub(); ev.target.value = '';
     const n = new Uint8Array(await f.slice(0, 4).arrayBuffer());

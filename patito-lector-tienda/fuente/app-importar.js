@@ -59,6 +59,7 @@
     if (!o.isbn) delete o.isbn;
     o.formato = formatoDe(b.formato || ''); if (!o.formato) delete o.formato;
     o.stickers = okStk(b.stickers); if (!o.stickers.length) delete o.stickers;
+    o.frases = okFr(b.frases); if (!o.frases.length) delete o.frases;
     o.gif = deGif(b.gif); if (!o.gif) delete o.gif;
     if (!/^#[0-9a-f]{6}$/i.test(o.spine || '')) { delete o.spine; delete o.spineOf; }
     if (/^data:/.test(o.spineOf || '')) o.spineOf = coverKey(o.spineOf);
@@ -148,7 +149,7 @@
     db.books.forEach(b => { const k = firma(b); hay.set(k, (hay.get(k) || []).concat(b)); });
     const nuevos = libros.filter(b => {
       const ya = (hay.get(firma(b)) || []).shift(); if (ya) cambio[b.id] = ya.id;
-      if (ya) { if (ya.status === 'tbr' && b.status !== 'tbr') { ya.status = b.status; corregidos++; } ['isbn', 'author', 'pages', 'started', 'finished', 'review', 'rating', 'formato'].forEach(k => { if (!ya[k] && b[k]) ya[k] = b[k]; }); if ((!ya.cover || adivinada(ya.cover)) && b.cover && !adivinada(b.cover)) { puestas.push(ya); ya.cover = b.cover; if (b.cv) ya.cv = b.cv; } return false; }
+      if (ya) { if (ya.status === 'tbr' && b.status !== 'tbr') { ya.status = b.status; corregidos++; } ['isbn', 'author', 'pages', 'started', 'finished', 'review', 'rating', 'formato', 'frases'].forEach(k => { if (!ya[k] && b[k]) ya[k] = b[k]; }); if ((!ya.cover || adivinada(ya.cover)) && b.cover && !adivinada(b.cover)) { puestas.push(ya); ya.cover = b.cover; if (b.cv) ya.cv = b.cv; } return false; }
       if (ids.has(b.id)) { const v = b.id; b.id = uid(); cambio[v] = b.id; } ids.add(b.id); return true;
     });
     const sanas = {}; Object.keys(metas).forEach(y => { if (/^\d{4}$/.test(y) && numero(metas[y]) > 0) sanas[y] = Math.round(numero(metas[y])); });

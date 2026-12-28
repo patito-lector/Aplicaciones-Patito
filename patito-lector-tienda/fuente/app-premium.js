@@ -1,8 +1,8 @@
-  /* ---------- Patito Premium, copias semanales y anuncios de la tienda ---------- */
+  /* ---------- Patito Premium, aviso semanal de copia y anuncios de la tienda ---------- */
   const PASE = KEY + ':premium', TIENDA = KEY + ':tienda', SESIONES = '@lectura_sesiones_v1', SEMANA = 6048e5;
   const lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-  const pase = Object.assign({ aparato: '', codigo: '', vence: 0, activo: false, permiso: false, copias: [], visto: 0 }, lee(PASE, {}));
+  const pase = Object.assign({ aparato: '', codigo: '', vence: 0, activo: false, aviso: true, visto: 0 }, lee(PASE, {}));
   if (!/^[a-f0-9]{48}$/.test(pase.aparato)) { pase.aparato = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, '0')).join(''); pon(PASE, pase); }
   let tienda = lee(TIENDA, { cuando: 0, premium: null, anuncios: [], fuera: {} });
   const premium = () => !!pase.codigo && pase.activo && pase.vence * 1000 > Date.now();
@@ -12,10 +12,10 @@
     catch (e) { throw new Error('No hay conexión. Revisa tu internet e inténtalo de nuevo.'); }
     try { d = await r.json(); } catch (e) {}
     if (r.ok && d) return d;
-    if (d && d.fuera) { pase.activo = false; pase.codigo = ''; pase.copias = []; pon(PASE, pase); }
+    if (d && d.fuera) { pase.activo = false; pase.codigo = ''; pon(PASE, pase); }
     throw new Error(d && typeof d.error === 'string' ? d.error : 'Patito Premium no responde en este momento. Inténtalo en un rato.');
   }
-  function ponPase(d) { pase.codigo = d.codigo; pase.vence = d.vence; pase.activo = d.activo; pase.anulado = d.anulado; pase.copias = d.copias || []; pase.visto = Date.now(); pon(PASE, pase); }
+  function ponPase(d) { pase.codigo = d.codigo; pase.vence = d.vence; pase.activo = d.activo; pase.anulado = d.anulado; pase.visto = Date.now(); pon(PASE, pase); }
 
   /* ---- Objetivos ---- */
   const PER = { dia: ['Hoy', 'al día'], mes: ['Este mes', 'al mes'], ano: ['Este año', 'al año'] }, QUE = { pag: ['páginas', 'página'], min: ['minutos', 'minuto'], lib: ['libros', 'libro'] };
@@ -56,27 +56,13 @@
       ${u.length ? `<h3 class="section-t" style="margin-top:22px">Lo último que anotaste</h3>${u.map(x => `<div class="ob-l"><span><b>${esc(nom(x))}</b><br><small>${fmtDate(x.d)} · ${[x.pag ? x.pag + ' pág.' : '', x.min ? x.min + ' min' : ''].filter(Boolean).join(' · ')}</small></span><button class="link" data-pr="borrarAnota" data-k="${esc(x.id)}">Borrar</button></div>`).join('')}` : ''}`);
   }
 
-  /* ---- Copias ---- */
-  const cuandoCopia = c => new Date(c.fecha * 1000).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }), nLibros = n => `${n} libro${n === 1 ? '' : 's'}`;
-  let copiando = false;
-  async function guardarCopia(sola) {
-    if (copiando || !premium() || !pase.permiso) return;
-    const u = pase.copias[0], n = db.books.length;
-    if (sola) {
-      if (navigator.onLine === false || !n || (u && Date.now() - u.fecha * 1000 < SEMANA) || Date.now() - (pase.intento || 0) < 36e5) return;
-      /* Si de pronto hay menos de la mitad de los libros, no se pisa nada sin preguntar */
-      if (u && n < u.libros / 2) return;
-    } else if (u && n < u.libros && !confirm(`Tu última copia tiene ${nLibros(u.libros)} y ahora tienes ${n}. ¿Guardar igual? Se conservan las copias anteriores, hasta 4.`)) return;
-    copiando = true; pase.intento = Date.now(); pon(PASE, pase); if (!sola) toast('Guardando tu copia…');
-    try { ponPase(await pidePase('copiar', { permiso: true, datos: JSON.stringify(Object.assign({}, db, { pomodoro: sesiones() })) })); if (tab === 'more') render(); toast(sola ? 'Copia semanal guardada 💾' : 'Copia guardada 💾'); }
-    catch (e) { if (sola) { pase.falla = e.message; pon(PASE, pase); } else aviso('No se guardó la copia', esc(e.message)); if (tab === 'more') render(); return; }
-    finally { copiando = false; }
-    delete pase.falla; pon(PASE, pase);
-  }
-  async function recuperarCopia(id) {
-    toast('Trayendo tu copia…');
-    try { importText((await pidePase('bajar', { id })).datos); } catch (e) { aviso('No pude traer tu copia', esc(e.message)); }
-  }
+  /* ---- Copia de seguridad: la guarda la persona; la app anota cuándo y avisa cada semana ---- */
+  const COPIA = KEY + ':copia', diaLargo = t => new Date(t).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+  const paraCopia = () => Object.assign({}, db, sesiones().length ? { pomodoro: sesiones() } : {});
+  const copiaHecha = () => { pon(COPIA, { cuando: Date.now(), libros: db.books.length }); if (tab !== 'club') render(); };
+  const textoCopia = () => { const c = lee(COPIA, null); return c ? `Tu última copia es del ${diaLargo(c.cuando)}, con ${c.libros} libro${c.libros === 1 ? '' : 's'}.` : 'Todavía no has guardado ninguna copia desde este teléfono.'; };
+  const tocaCopia = () => premium() && pase.aviso && db.books.length > 0 && pase.luego !== today() && Date.now() - (lee(COPIA, {}).cuando || 0) >= SEMANA;
+  const cajaAviso = () => `<div class="card av" role="status"><b>💾 ${lee(COPIA, null) ? 'Toca renovar tu copia' : 'Guarda tu primera copia'}</b><p>${textoCopia()} Si cambias de teléfono o se borra el navegador, con ella recuperas todo.</p><div class="settings-row"><button class="btn primary" data-pr="copiar">Guardar copia</button><button class="btn ghost" data-pr="luego">Mañana</button></div></div>`;
   /* Objetivos, lecturas anotadas y Pomodoro que vienen en una copia: se suman sin repetir ni borrar lo que ya hay */
   function sumaExtras(d) {
     if (!d || Array.isArray(d)) return;
@@ -87,19 +73,18 @@
   }
 
   /* ---- Tarjeta en Ajustes ---- */
-  const VENTAJAS = [['🎯', 'Hasta 3 objetivos por día, 3 por mes y 3 por año'], ['💾', 'Copia de seguridad automática cada semana'], ['🧘', 'La app sin anuncios']];
+  const VENTAJAS = [['🎯', 'Hasta 3 objetivos por día, 3 por mes y 3 por año'], ['💾', 'Un aviso cada semana para renovar tu copia de seguridad'], ['🧘', 'La app sin anuncios']];
   function cajaPremium() {
     const v = tienda.premium, lista = `<ul class="pr-v">${VENTAJAS.map(([i, t]) => `<li><span aria-hidden="true">${i}</span>${t}</li>`).join('')}</ul>`, code = t => `<button class="link" data-pr="codigo">${t}</button>`;
-    const copias = pase.codigo && pase.copias.length ? `<details class="fold"><summary>Copias guardadas · ${pase.copias.length}</summary>${pase.copias.map(c => `<div class="ob-l"><span><b>${cuandoCopia(c)}</b><br><small>${nLibros(c.libros)}</small></span><button class="link" data-pr="recuperar" data-k="${c.id}">Recuperar</button></div>`).join('')}<button class="link rojo" data-pr="borrarCopias">Borrar todas mis copias</button></details>` : '';
-    if (premium()) return `<div class="card pr"><h3>✨ Patito Premium</h3><p>Activo hasta el <b>${cuandoCopia({ fecha: pase.vence })}</b>.</p>
-      <label class="cl-o"><span>Copia automática cada semana<small>Se guarda en patitolector.cl cuando abres la app.</small></span><input type="checkbox" id="prCopia" ${pase.permiso ? 'checked' : ''}></label>
-      ${pase.permiso ? `<p class="hint" style="font-size:14px">${pase.falla ? '⚠️ La última no se pudo guardar: ' + esc(pase.falla) : pase.copias[0] ? (db.books.length < pase.copias[0].libros / 2 ? `⚠️ Tienes muchos menos libros que en tu última copia, así que no la reemplazo sola. Puedes recuperarla abajo.` : `Última copia: ${cuandoCopia(pase.copias[0])}, ${nLibros(pase.copias[0].libros)}.`) : 'Todavía no hay copias.'}</p><button class="btn ghost" data-pr="copiar">Guardar una copia ahora</button>` : ''}${copias}<p style="margin:14px 0 0">${code('Sumar otro código')}</p></div>`;
-    if (pase.codigo) return `<div class="card pr"><h3>✨ Patito Premium</h3><p>${pase.anulado ? 'Tu código fue anulado.' : `Tu pase terminó el ${cuandoCopia({ fecha: pase.vence })}. Tus libros, objetivos y registros siguen guardados.`}</p>${v ? `<a class="btn primary" href="${esc(conOrigen(v.url, 'premium'))}" target="_blank" rel="noopener">Renovar · ${esc(v.precio)} por un año</a>` : ''}${copias}<p style="margin:14px 0 0">${code('Escribir un código nuevo')}</p></div>`;
+    if (premium()) return `<div class="card pr"><h3>✨ Patito Premium</h3><p>Activo hasta el <b>${diaLargo(pase.vence * 1000)}</b>.</p>
+      <label class="cl-o"><span>Avisarme cada semana para renovar mi copia<small>${textoCopia()}</small></span><input type="checkbox" id="prCopia" ${pase.aviso ? 'checked' : ''}></label>
+      <button class="btn ghost" data-pr="copiar">Guardar una copia ahora</button><p style="margin:14px 0 0">${code('Sumar otro código')}</p></div>`;
+    if (pase.codigo) return `<div class="card pr"><h3>✨ Patito Premium</h3><p>${pase.anulado ? 'Tu código fue anulado.' : `Tu pase terminó el ${diaLargo(pase.vence * 1000)}. Tus libros, objetivos y registros siguen guardados.`}</p>${v ? `<a class="btn primary" href="${esc(conOrigen(v.url, 'premium'))}" target="_blank" rel="noopener">Renovar · ${esc(v.precio)} por un año</a>` : ''}<p style="margin:14px 0 0">${code('Escribir un código nuevo')}</p></div>`;
     if (!v) return `<div class="card pr chico">${code('¿Tienes un código de Patito Premium?')}</div>`;
     return `<div class="card pr"><h3>✨ Patito Premium</h3>${lista}<a class="btn primary" href="${esc(conOrigen(v.url, 'premium'))}" target="_blank" rel="noopener">Lo quiero · ${esc(v.precio)} por un año</a><p class="hint">Es un solo pago y no se renueva solo.</p><p style="margin:12px 0 0">${code('Ya tengo un código')}</p></div>`;
   }
   const hojaCodigo = () => { hoja(`<h2 class="serif">Tu código Premium</h2><p style="font-size:16px;line-height:1.45;margin:0 0 6px">Está en el correo de tu compra. ${premium() ? 'Si es uno nuevo, se suma un año al que ya tienes.' : ''}</p><label class="f" for="prC">Código</label><input class="in" id="prC" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="PATITO-XXXX-XXXX-XXXX"><p class="cl-err" id="prE" role="alert"></p><div class="actions"><button class="btn ghost" data-act="cancel">Cerrar</button><button class="btn primary" data-pr="activar">Activar</button></div>`); };
-  const hojaPermiso = () => hoja(`<h2 class="serif">¡Premium activado! 🐥</h2><p style="font-size:16px;line-height:1.5">¿Quieres que Patito guarde una copia de tu librero cada semana?</p><p class="hint" style="font-size:15px;line-height:1.45">Tus libros, reseñas, notas, objetivos y registros se guardarían en patitolector.cl, unidos a tu código. Se conservan las últimas 4 copias. Puedes apagarla y borrarlas cuando quieras en Ajustes.</p>${pase.copias.length ? `<p style="font-size:16px">Ya tienes una copia del <b>${cuandoCopia(pase.copias[0])}</b> con ${nLibros(pase.copias[0].libros)}. La puedes recuperar en Ajustes.</p>` : ''}<div class="actions"><button class="btn ghost" data-act="cancel">Ahora no</button><button class="btn primary" data-pr="permiso">Sí, guardar</button></div>`);
+  const hojaLista = () => hoja(`<h2 class="serif">¡Premium activado! 🐥</h2><p style="font-size:16px;line-height:1.5">Ya puedes elegir tus objetivos en <b>Leídos</b>, y la app queda sin anuncios.</p><p style="font-size:16px;line-height:1.5">Cada semana te avisaré para que renueves la copia de tu librero. Se guarda como un archivo en tu teléfono, y solo tú la tienes.</p><div class="actions"><button class="btn ghost" data-act="cancel">Listo</button><button class="btn primary" data-pr="objetivos">Elegir objetivos</button></div>`);
 
   /* ---- Anuncios de la tienda ---- */
   const segura = u => { try { const x = new URL(u); return x.origin === location.origin || (x.protocol === 'https:' && /(^|\.)patitolector\.cl$/.test(x.hostname)); } catch (e) { return false; } };
@@ -113,6 +98,7 @@
   function extras() {
     if (tab === 'more') { const c = main.querySelector('.card'); if (c) c.insertAdjacentHTML('afterend', cajaPremium()); }
     if (query) return;
+    if (['read', 'tbr', 'all', 'stats'].includes(tab) && tocaCopia()) main.insertAdjacentHTML('afterbegin', cajaAviso());
     if (tab === 'read' && !allYears && year === thisYear && premium()) { const g = main.querySelector('.goal'); if (g) g.insertAdjacentHTML('afterend', cajaObjetivos()); }
     if (premium()) return;
     if (tab === 'read') main.querySelector('.viewtoggle')?.insertAdjacentHTML('beforebegin', anuncio('leidos', 0));
@@ -127,12 +113,11 @@
   async function revisarPase() {
     if (!pase.codigo || navigator.onLine === false) return;
     if (Date.now() - pase.visto > 864e5) { const era = premium(); try { ponPase(await pidePase('estado')); } catch (e) {} if (era !== premium() || tab === 'more') render(); }
-    guardarCopia(true);
+    else if (tocaCopia() && !main.querySelector('.av') && !$('#sheet').classList.contains('open') && tab !== 'club') render();
   }
   document.addEventListener('change', ev => {
     if (ev.target.id !== 'prCopia') return;
-    if (ev.target.checked) { ev.target.checked = false; hojaPermiso(); $('#sheet h2').textContent = 'Copia automática'; }
-    else { pase.permiso = false; pon(PASE, pase); render(); toast('Copia automática apagada'); }
+    pase.aviso = ev.target.checked; pon(PASE, pase); toast(pase.aviso ? 'Te avisaré cada semana 💾' : 'Aviso semanal apagado');
   });
   document.addEventListener('click', async ev => {
     const e = ev.target.closest('[data-pr]'); if (!e) return; const a = e.dataset.pr, k = e.dataset.k;
@@ -159,13 +144,11 @@
     else if (a === 'activar') {
       const c = $('#prC').value.trim(); if (!c) { $('#prE').textContent = 'Escribe tu código.'; return; }
       e.disabled = true; $('#prE').textContent = '';
-      try { const sumo = premium(); ponPase(await pidePase('activar', { codigo: c, anterior: pase.codigo || undefined })); if (!premium()) { closeForm(); render(); aviso('Ese código ya terminó', 'Puedes recuperar tus copias en Ajustes.'); return; } render(); if (pase.permiso) { closeForm(); toast(sumo ? 'Listo, tu Premium se actualizó ✨' : 'Premium activado ✨'); guardarCopia(true); } else hojaPermiso(); }
+      try { const sumo = premium(); ponPase(await pidePase('activar', { codigo: c, anterior: pase.codigo || undefined })); if (!premium()) { closeForm(); render(); aviso('Ese código ya terminó', 'Tus libros, objetivos y registros siguen guardados en tu teléfono.'); return; } render(); if (sumo) { closeForm(); toast('Listo, tu Premium se actualizó ✨'); } else hojaLista(); }
       catch (err) { const m = $('#prE'); if (m) { m.textContent = err.message; e.disabled = false; } }
     }
-    else if (a === 'permiso') { pase.permiso = true; delete pase.intento; pon(PASE, pase); closeForm(); render(); guardarCopia(!!pase.copias.length); }
-    else if (a === 'copiar') guardarCopia();
-    else if (a === 'recuperar') recuperarCopia(+k);
-    else if (a === 'borrarCopias') { if (!confirm('¿Borrar para siempre tus copias guardadas en patitolector.cl? También se apaga la copia automática. Los libros de este teléfono no se tocan.')) return; try { ponPase(await pidePase('borrar')); pase.permiso = false; pon(PASE, pase); render(); toast('Copias borradas'); } catch (err) { aviso('No pude borrar tus copias', esc(err.message)); } }
+    else if (a === 'copiar') exportData();
+    else if (a === 'luego') { pase.luego = today(); pon(PASE, pase); render(); }
     else if (a === 'cerrarAn') { tienda.fuera = Object.assign({}, tienda.fuera, { [k]: today() }); pon(TIENDA, tienda); document.querySelectorAll(`.an button[data-k="${k}"]`).forEach(b => b.closest('.an').remove()); }
   });
   setTimeout(() => { traerTienda(); revisarPase(); }, 1500);

@@ -1,13 +1,11 @@
-// ---------- Patito Premium: pase anual con código, copias semanales y anuncios de la tienda ----------
+// ---------- Patito Premium: pase anual con código y anuncios de la tienda ----------
 const PATITO_PASE_DB = '1';
 const PATITO_PASE_DIAS = 365;
 const PATITO_PASE_APARATOS = 5;
-const PATITO_COPIAS = 4;
-const PATITO_COPIA_MAX = 6000000;
-function patito_pase_t($c = false) { global $wpdb; return $wpdb->prefix . ($c ? 'patito_copias' : 'patito_pases'); }
+function patito_pase_t() { global $wpdb; return $wpdb->prefix . 'patito_pases'; }
 function patito_pase_tablas() {
     if (get_option('patito_pase_db') === PATITO_PASE_DB) return;
-    global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php'; $c = $wpdb->get_charset_collate(); $t = patito_pase_t(); $k = patito_pase_t(true);
+    global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php'; $c = $wpdb->get_charset_collate(); $t = patito_pase_t();
     dbDelta("CREATE TABLE $t (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   codigo char(12) NOT NULL,
@@ -23,23 +21,14 @@ function patito_pase_tablas() {
   UNIQUE KEY codigo (codigo),
   UNIQUE KEY compra (pedido,n)
 ) $c;");
-    dbDelta("CREATE TABLE $k (
-  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  pase bigint(20) unsigned NOT NULL,
-  fecha datetime NOT NULL,
-  libros int(10) unsigned NOT NULL,
-  datos longblob NOT NULL,
-  PRIMARY KEY  (id),
-  KEY pase (pase,fecha)
-) $c;");
-    foreach (array($t, $k) as $x) if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($x))) !== $x) return;
+    if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($t))) !== $t) return;
     update_option('patito_pase_db', PATITO_PASE_DB, true);
 }
 add_action('admin_init', 'patito_pase_tablas');
 add_action('rest_api_init', function () {
     patito_pase_tablas();
     register_rest_route('patito-lector/v1', '/tienda', array('methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => 'patito_tienda'));
-    foreach (array('activar', 'estado', 'copiar', 'bajar', 'borrar') as $x) register_rest_route('patito-lector/v1', '/premium/' . $x, array('methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => 'patito_pase_' . $x));
+    foreach (array('activar', 'estado') as $x) register_rest_route('patito-lector/v1', '/premium/' . $x, array('methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => 'patito_pase_' . $x));
 });
 function patito_pase_ajustes() { return array_merge(array('producto' => 0, 'anuncios' => 1, 'categorias' => array()), (array) get_option('patito_premium', array())); }
 
@@ -109,16 +98,12 @@ function patito_pase_busca($r, $que = 'codigo') {
 }
 function patito_pase_aparato($r) { $a = $r->get_param('aparato'); return is_string($a) && preg_match('/^[a-f0-9]{48}$/', $a) ? substr(hash('sha256', $a), 0, 32) : ''; }
 function patito_pase_vivo($p) { return $p->estado === 'activo' && $p->vence && strtotime($p->vence . ' UTC') > time(); }
-function patito_pase_resumen($p) {
-    global $wpdb; $l = array();
-    foreach ($wpdb->get_results($wpdb->prepare('SELECT id,fecha,libros FROM ' . patito_pase_t(true) . ' WHERE pase=%d ORDER BY fecha DESC,id DESC', $p->id)) as $c) $l[] = array('id' => (int) $c->id, 'fecha' => strtotime($c->fecha . ' UTC'), 'libros' => (int) $c->libros);
-    return array('activo' => patito_pase_vivo($p), 'anulado' => $p->estado !== 'activo', 'vence' => $p->vence ? strtotime($p->vence . ' UTC') : 0, 'codigo' => patito_pase_bonito($p->codigo), 'copias' => $l);
-}
+function patito_pase_resumen($p) { return array('activo' => patito_pase_vivo($p), 'anulado' => $p->estado !== 'activo', 'vence' => $p->vence ? strtotime($p->vence . ' UTC') : 0, 'codigo' => patito_pase_bonito($p->codigo)); }
 function patito_pase_activar($r) {
     global $wpdb; $t = patito_pase_t(); $ap = patito_pase_aparato($r); if ($ap === '') return patito_club_no('No pude reconocer tu app. Ciérrala y vuelve a abrirla.');
     $x = patito_pase_busca($r); if (!is_array($x)) return $x; list($p, $m) = $x;
     if ($p->estado !== 'activo' || $m->estado !== 'activo') return patito_club_no('Ese código está anulado. Si crees que es un error, escríbenos.', 403);
-    // Código nuevo en una app que ya tenía pase: se suma un año al que había, y las copias siguen juntas
+    // Código nuevo en una app que ya tenía pase: se suma un año al que había
     if (!$p->sumado && !$p->vence && $r->get_param('anterior')) {
         $y = patito_pase_busca($r, 'anterior');
         if (is_array($y) && $y[1]->id !== $p->id && $y[1]->estado === 'activo' && $y[1]->vence && in_array($ap, explode('|', $y[1]->aparatos), true)
@@ -141,28 +126,6 @@ function patito_pase_mio($r) {
     return $x[1];
 }
 function patito_pase_estado($r) { $p = patito_pase_mio($r); return isset($p->codigo) ? patito_club_da(patito_pase_resumen($p)) : $p; }
-function patito_pase_copiar($r) {
-    global $wpdb; $k = patito_pase_t(true); $p = patito_pase_mio($r); if (!isset($p->codigo)) return $p;
-    if (!patito_pase_vivo($p)) return patito_club_no('Tu pase terminó, así que no se guardan copias nuevas. Las que ya tenías siguen aquí.', 403);
-    if ($r->get_param('permiso') !== true) return patito_club_no('Falta tu permiso para guardar la copia.');
-    $d = $r->get_param('datos'); if (!is_string($d) || $d === '') return patito_club_no('No llegó tu copia. Inténtalo de nuevo.');
-    if (strlen($d) > PATITO_COPIA_MAX) return patito_club_no('Tu librero es muy pesado para guardarlo aquí. Usa Exportar para tener tu copia.', 413);
-    $j = json_decode($d, true); if (!is_array($j) || !isset($j['books']) || !is_array($j['books'])) return patito_club_no('No pude leer tu copia. Inténtalo de nuevo.');
-    if (patito_club_tope('copia' . $p->id, 20, HOUR_IN_SECONDS)) return patito_club_no('Guardaste muchas copias seguidas. Prueba en una hora.', 429);
-    $n = count($j['books']); $z = gzcompress($d, 6); $hoy = gmdate('Y-m-d H:i:s'); $u = $wpdb->get_row($wpdb->prepare("SELECT id,fecha,libros FROM $k WHERE pase=%d ORDER BY fecha DESC,id DESC LIMIT 1", $p->id));
-    // El mismo día se actualiza la copia de hoy, salvo que traiga menos libros: ahí se conservan las dos
-    if ($u && substr($u->fecha, 0, 10) === substr($hoy, 0, 10) && $n >= (int) $u->libros) $ok = $wpdb->update($k, array('fecha' => $hoy, 'libros' => $n, 'datos' => $z), array('id' => $u->id));
-    else $ok = $wpdb->insert($k, array('pase' => $p->id, 'fecha' => $hoy, 'libros' => $n, 'datos' => $z));
-    if ($ok === false) return patito_club_no('No pude guardar tu copia. Inténtalo más tarde.', 500);
-    foreach (array_slice($wpdb->get_col($wpdb->prepare("SELECT id FROM $k WHERE pase=%d ORDER BY fecha DESC,id DESC", $p->id)), PATITO_COPIAS) as $i) $wpdb->delete($k, array('id' => $i));
-    return patito_club_da(patito_pase_resumen($p));
-}
-function patito_pase_bajar($r) {
-    global $wpdb; $p = patito_pase_mio($r); if (!isset($p->codigo)) return $p;
-    $z = $wpdb->get_var($wpdb->prepare('SELECT datos FROM ' . patito_pase_t(true) . ' WHERE pase=%d AND id=%d', $p->id, (int) $r->get_param('id'))); $d = $z ? @gzuncompress($z) : false;
-    return $d === false ? patito_club_no('Esa copia ya no está.', 404) : patito_club_da(array('datos' => $d));
-}
-function patito_pase_borrar($r) { global $wpdb; $p = patito_pase_mio($r); if (!isset($p->codigo)) return $p; $wpdb->delete(patito_pase_t(true), array('pase' => $p->id)); return patito_club_da(patito_pase_resumen($p)); }
 
 /* ---- Productos de la tienda para mostrar en la app gratuita ---- */
 function patito_tienda_precio($p) { return html_entity_decode(trim(wp_strip_all_tags(wc_price(wc_get_price_to_display($p)))), ENT_QUOTES, 'UTF-8'); }
@@ -192,19 +155,18 @@ add_action('admin_post_patito_premium', function () {
     if ($h === 'ajustes') { $a['producto'] = (int) ($_POST['producto'] ?? 0); $a['anuncios'] = empty($_POST['anuncios']) ? 0 : 1; $a['categorias'] = array_values(array_filter(array_map('intval', (array) ($_POST['categorias'] ?? array())))); update_option('patito_premium', $a, false); $l = 'ajustes'; }
     elseif ($h === 'producto' && class_exists('WC_Product_Simple') && !$a['producto']) {
         $p = new WC_Product_Simple(); $p->set_name('Patito Premium · 1 año'); $p->set_status('draft'); $p->set_virtual(true); $p->set_reviews_allowed(false);
-        $p->set_short_description('Un año de extras para tu app de Patito Lector: objetivos de lectura por día, mes y año, copia de seguridad semanal de tu librero y la app sin anuncios. No se renueva solo.');
+        $p->set_short_description('Un año de extras para tu app de Patito Lector: objetivos de lectura por día, mes y año, aviso semanal para renovar la copia de tu librero y la app sin anuncios. No se renueva solo.');
         $p->set_description('Al confirmarse tu pago recibes un código por correo. Escríbelo en la app, en Lecturas → Ajustes → Patito Premium. Tu año empieza el día que lo actives y puedes usarlo en hasta ' . PATITO_PASE_APARATOS . ' aparatos. Cuando termina, conservas todos tus libros, reseñas y registros.');
         $a['producto'] = $p->save(); update_option('patito_premium', $a, false); $l = 'producto';
     }
     elseif ($h === 'regalo') { $c = patito_pase_crea(0, 0, sanitize_text_field(mb_substr(wp_unslash((string) ($_POST['nota'] ?? '')), 0, 80))); $l = $c ? 'regalo' : 'error'; }
     elseif ($h === 'anular' || $h === 'reactivar') { $wpdb->update(patito_pase_t(), array('estado' => $h === 'anular' ? 'anulado' : 'activo'), array('id' => $id)); $l = $h; }
-    elseif ($h === 'copias') { $wpdb->delete(patito_pase_t(true), array('pase' => $id)); $l = 'copias'; }
     wp_safe_redirect(admin_url('admin.php?page=patito-premium&listo=' . $l)); exit;
 });
 function patito_pase_panel() {
-    global $wpdb; patito_pase_tablas(); $a = patito_pase_ajustes(); $t = patito_pase_t(); $k = patito_pase_t(true); $woo = function_exists('wc_get_product');
+    global $wpdb; patito_pase_tablas(); $a = patito_pase_ajustes(); $t = patito_pase_t(); $woo = function_exists('wc_get_product');
     $f = function ($h, $dentro, $id = 0) { return '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="patito_premium"><input type="hidden" name="id" value="' . (int) $id . '">' . wp_nonce_field('patito_premium', '_wpnonce', true, false) . ($h ? '<input type="hidden" name="hacer" value="' . esc_attr($h) . '">' : '') . $dentro . '</form>'; };
-    $av = array('ajustes' => 'Cambios guardados.', 'producto' => 'Creé el producto como borrador. Ponle precio e imagen, y publícalo cuando quieras empezar a vender.', 'regalo' => 'Código creado. Está primero en la lista.', 'anular' => 'Código anulado.', 'reactivar' => 'El código vuelve a funcionar.', 'copias' => 'Copias borradas.', 'error' => 'No pude crear el código. Inténtalo de nuevo.');
+    $av = array('ajustes' => 'Cambios guardados.', 'producto' => 'Creé el producto como borrador. Ponle precio e imagen, y publícalo cuando quieras empezar a vender.', 'regalo' => 'Código creado. Está primero en la lista.', 'anular' => 'Código anulado.', 'reactivar' => 'El código vuelve a funcionar.', 'error' => 'No pude crear el código. Inténtalo de nuevo.');
     echo '<div class="wrap"><h1>Premium y anuncios</h1>'; $l = $_GET['listo'] ?? ''; if (is_string($l) && isset($av[$l])) echo '<div class="notice notice-' . ($l === 'error' ? 'error' : 'success') . ' is-dismissible"><p>' . esc_html($av[$l]) . '</p></div>';
     echo '<style>.pp{max-width:1000px}.pp section{background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:6px 20px 18px;margin:16px 0}.pp .cs{columns:3 200px;max-height:220px;overflow:auto;border:1px solid #dcdcde;border-radius:6px;padding:10px}.pp .cs label{display:block;margin-bottom:6px}.pp td form{display:inline}.pp code{font-size:14px;white-space:nowrap}.pp .tb{overflow-x:auto}</style><div class="pp">';
     if (!$woo) echo '<div class="notice notice-warning inline"><p>WooCommerce está apagado. Sin él no se puede vender Premium ni mostrar anuncios.</p></div>';
@@ -219,21 +181,17 @@ function patito_pase_panel() {
         echo '</section><section><h2>Anuncios y ajustes</h2>' . $f('ajustes', '<p><label><input type="checkbox" name="anuncios" value="1"' . checked($a['anuncios'], 1, false) . '> <strong>Mostrar productos de la tienda en la app gratuita</strong></label></p><p>Quienes tienen Premium no los ven. Solo salen productos con foto, precio y stock.</p><p>¿De qué categorías? Si no marcas ninguna, salen de toda la tienda.</p><div class="cs">' . $cs . '</div><p><label>Producto que entrega códigos Premium: <select name="producto">' . $op . '</select></label></p><button class="button button-primary">Guardar</button>') . '</section>';
     }
     echo '<section><h2>Códigos</h2><p>Se crean solos cuando se paga un pedido, y le llegan a la persona en el correo de su compra.</p>' . $f('regalo', '<input type="text" name="nota" maxlength="80" placeholder="Para quién o para qué (opcional)" size="34"> <button class="button">Crear código de regalo</button>');
-    $q = max(1, (int) ($_GET['pag'] ?? 1)); $n = (int) $wpdb->get_var("SELECT COUNT(*) FROM $t"); $fs = $wpdb->get_results($wpdb->prepare("SELECT p.*,(SELECT COUNT(*) FROM $k WHERE pase=p.id) c FROM $t p ORDER BY id DESC LIMIT 50 OFFSET %d", ($q - 1) * 50));
+    $q = max(1, (int) ($_GET['pag'] ?? 1)); $n = (int) $wpdb->get_var("SELECT COUNT(*) FROM $t"); $fs = $wpdb->get_results($wpdb->prepare("SELECT * FROM $t ORDER BY id DESC LIMIT 50 OFFSET %d", ($q - 1) * 50));
     if ($fs) {
-        echo '<div class="tb"><table class="widefat striped" style="margin-top:14px"><thead><tr><th>Código</th><th>Origen</th><th>Estado</th><th>Copias</th><th></th></tr></thead><tbody>';
+        echo '<div class="tb"><table class="widefat striped" style="margin-top:14px"><thead><tr><th>Código</th><th>Origen</th><th>Estado</th><th></th></tr></thead><tbody>';
         foreach ($fs as $x) {
             $o = $x->pedido && $woo ? wc_get_order($x->pedido) : null;
             $e = $x->estado !== 'activo' ? 'Anulado' : ($x->sumado ? 'Sumó un año a otro código' : (!$x->vence ? 'Sin activar' : (patito_pase_vivo($x) ? 'Activo hasta el ' : 'Terminó el ') . get_date_from_gmt($x->vence, 'j/m/Y')));
-            echo '<tr><td><code>' . esc_html(patito_pase_bonito($x->codigo)) . '</code></td><td>' . ($o ? '<a href="' . esc_url($o->get_edit_order_url()) . '">Pedido ' . esc_html($o->get_order_number()) . '</a>' : ($x->pedido ? 'Pedido ' . (int) $x->pedido : 'Regalo')) . ($x->nota ? '<br>' . esc_html($x->nota) : '') . '</td><td>' . esc_html($e) . '</td><td>' . (int) $x->c . '</td><td>'
-                . $f($x->estado === 'activo' ? 'anular' : 'reactivar', '<button class="button button-small"' . ($x->estado === 'activo' ? ' onclick="return confirm(\'¿Anular este código? Dejará de funcionar en la app.\')"' : '') . '>' . ($x->estado === 'activo' ? 'Anular' : 'Reactivar') . '</button>', $x->id) . ($x->c ? ' ' . $f('copias', '<button class="button button-small" onclick="return confirm(\'¿Borrar para siempre las copias guardadas con este código?\')">Borrar copias</button>', $x->id) : '') . '</td></tr>';
+            echo '<tr><td><code>' . esc_html(patito_pase_bonito($x->codigo)) . '</code></td><td>' . ($o ? '<a href="' . esc_url($o->get_edit_order_url()) . '">Pedido ' . esc_html($o->get_order_number()) . '</a>' : ($x->pedido ? 'Pedido ' . (int) $x->pedido : 'Regalo')) . ($x->nota ? '<br>' . esc_html($x->nota) : '') . '</td><td>' . esc_html($e) . '</td><td>'
+                . $f($x->estado === 'activo' ? 'anular' : 'reactivar', '<button class="button button-small"' . ($x->estado === 'activo' ? ' onclick="return confirm(\'¿Anular este código? Dejará de funcionar en la app.\')"' : '') . '>' . ($x->estado === 'activo' ? 'Anular' : 'Reactivar') . '</button>', $x->id) . '</td></tr>';
         }
         echo '</tbody></table></div>'; $u = admin_url('admin.php?page=patito-premium&pag=');
         if ($q > 1) echo '<p><a class="button" href="' . esc_url($u . ($q - 1)) . '">‹ Anteriores</a></p>'; if ($n > $q * 50) echo '<p><a class="button" href="' . esc_url($u . ($q + 1)) . '">Siguientes ›</a></p>';
     }
     echo '</section></div></div>';
 }
-// Texto sugerido para la política de privacidad (Ajustes → Privacidad → Guía)
-add_action('admin_init', function () {
-    if (function_exists('wp_add_privacy_policy_content')) wp_add_privacy_policy_content('Patito Lector App', '<p>La app de Patito Lector guarda tus libros y reseñas en tu propio aparato. Si tienes Patito Premium y activas la copia semanal, guardamos en este sitio hasta ' . PATITO_COPIAS . ' copias de tu librero (libros, reseñas, notas, fotos que agregaste, objetivos y registros de lectura), unidas a tu código Premium, para que puedas recuperarlas. Puedes apagar la copia y borrar las que ya están guardadas cuando quieras, en Lecturas → Ajustes.</p>');
-});

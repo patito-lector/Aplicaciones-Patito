@@ -36,7 +36,7 @@
   const leidosEn = m => db.books.filter(b => b.status === 'read' && (b.finished || '').startsWith(m)).sort((a, b) => b.finished.localeCompare(a.finished));
   const premioDe = m => Object.keys(STK_P)[+m.slice(5) - 1];
   const cartonesGuardados = () => Object.keys(db.bingo || {}).filter(mesOk).flatMap(m => Object.keys(db.bingo[m] || {}).filter(c => Object.hasOwn(CARTONES, c)).map(c => [m, c, carton(m, c)]));
-  const stkGanados = () => [...new Set(cartonesGuardados().filter(c => c[1] === 'base' && c[2].lineas.length).map(c => premioDe(c[0])))];
+  const stkGanados = () => [...new Set(cartonesGuardados().filter(c => c[1] === 'base' && c[2].lleno).map(c => premioDe(c[0])))];
   const hayTemas = () => premium() || !!tienda.premium;
   function hojaBingo() {
     const hoy = today().slice(0, 7); if (!mesBingo) mesBingo = hoy; if (!premium() && !((db.bingo || {})[mesBingo] || {})[cartonB]) cartonB = 'base';
@@ -45,18 +45,18 @@
       ${hayTemas() ? `<div class="chips">${Object.keys(CARTONES).map(k => `<button class="chip ${k === cartonB ? 'on' : ''}" data-ju="carton" data-k="${k}" aria-pressed="${k === cartonB}">${CARTONES[k][0]} ${CARTONES[k][1]}${k !== 'base' && !premium() ? ' 🔒' : ''}</button>`).join('')}</div>` : ''}
       <div class="bi">${c.cas.map((x, i) => x.patito ? `<div class="bi-c pa${en.has(i) ? ' li' : ''}"><img src="patito/feliz.webp" alt="Patito: casilla de regalo"></div>` : `<button class="bi-c${x.ok ? ' ok' : ''}${en.has(i) ? ' li' : ''}" data-ju="casilla" data-k="${i}" aria-label="${esc(RETOS[x.k][1])}${x.ok ? ', cumplido con ' + esc(x.b.title) : ''}">${x.ok ? `<span class="bi-p">${coverHtml(x.b)}</span><em>✓</em>` : `<i aria-hidden="true">${RETOS[x.k][0]}</i>${RETOS[x.k][2] && libres.some(b => RETOS[x.k][2](b)) ? '<u aria-hidden="true">✨</u>' : ''}`}<small>${RETOS[x.k][1]}</small></button>`).join('')}</div>
       <p class="hint" style="font-size:15px">${c.lleno ? '¡Cartón lleno! 🎉 Eres leyenda.' : gano ? `¡Bingo! Llevas ${c.lineas.length} línea${c.lineas.length === 1 ? '' : 's'}. ¿Vas por el cartón lleno?` : `Toca una casilla y elige el libro que la cumple. Cada libro vale para una sola casilla, y con tres seguidas haces bingo.${c.cas.some(x => x.k && !x.ok) && libres.length ? ' Las que tienen ✨ ya las puedes marcar.' : ''}`}</p>
-      ${cartonB === 'base' ? `<div class="bi-r${gano ? ' si' : ''}">${gano ? imgStk(premioDe(mesBingo)) : '<span class="rega" aria-hidden="true">🎁<i>?</i></span>'}<span><b>${gano ? '¡Sticker ganado!' : 'Sticker sorpresa del mes'}</b><small>${gano ? 'Ya lo puedes usar en tus reseñas.' : 'Haz una línea para descubrir cuál es. Solo se consigue en el bingo.'}</small></span></div>` : ''}
+      ${cartonB === 'base' ? `<div class="bi-r${c.lleno ? ' si' : ''}">${c.lleno ? imgStk(premioDe(mesBingo)) : '<span class="rega" aria-hidden="true">🎁<i>?</i></span>'}<span><b>${c.lleno ? '¡Sticker ganado!' : 'Sticker sorpresa del mes'}</b><small>${c.lleno ? 'Ya lo puedes usar en tus reseñas.' : `Completa las 8 casillas para descubrir cuál es. ${c.van ? `Llevas ${c.van} de 8.` : 'Solo se consigue en el bingo.'}`}</small></span></div>` : ''}
       <div class="actions"><button class="btn ghost" data-act="cancel">Cerrar</button></div>`);
     if (seguia) $('#sheet').scrollTop = y;
   }
-  /* Primera línea del mes: el regalo se abre y recién ahí se ve el sticker */
+  /* Cartón lleno: el regalo se abre y recién ahí se ve el sticker */
   function hojaPremio(m) {
-    const k = premioDe(m); hoja(`<div class="pre"><h2 class="serif">¡Bingo!</h2><p>Ganaste el sticker sorpresa de ${nombreMes(m)}</p><button class="pre-r" data-ju="abrir" data-k="${m}" aria-label="Abrir el regalo">🎁</button><p class="hint">Toca el regalo para abrirlo</p></div>`);
+    const k = premioDe(m); hoja(`<div class="pre"><h2 class="serif">¡Cartón lleno!</h2><p>Ganaste el sticker sorpresa de ${nombreMes(m)}</p><button class="pre-r" data-ju="abrir" data-k="${m}" aria-label="Abrir el regalo">🎁</button><p class="hint">Toca el regalo para abrirlo</p></div>`);
     new Image().src = `stickers/${k}.webp`;
     document.querySelectorAll('.toast.show').forEach(e => e.classList.remove('show'));
   }
   function abrePremio(m) {
-    const k = premioDe(m); if (!carton(m, 'base').lineas.length) return hojaBingo(); fiesta();
+    const k = premioDe(m); if (!carton(m, 'base').lleno) return hojaBingo(); fiesta();
     $('.pre').innerHTML = `<h2 class="serif">¡Es tuyo!</h2><div class="pre-s" role="status">${imgStk(k)}</div><p><b>${STK[k]}</b></p><p class="hint">Ya lo puedes usar en tus reseñas.</p><div class="actions"><button class="btn primary" data-ju="bingo">Volver al cartón</button></div>`;
   }
   function hojaCasilla(i) {
@@ -70,7 +70,7 @@
     if (id) k.m[i] = id; else delete k.m[i];
     db.bingo = g; try { save(); } catch (e) { db.bingo = JSON.parse(b0); return toast('No queda espacio en tu teléfono'); }
     const ya = carton(mesBingo, cartonB); render(); hojaBingo(); $('#sheet').scrollTop = 0;
-    if (ya.lleno && !antes.lleno) { fiesta(); toast('¡Cartón lleno! 🎉'); } else if (ya.lineas.length > antes.lineas.length && antes.lineas.length) { fiesta(); toast('¡Otra línea! 🐥'); } else if (ya.lineas.length > antes.lineas.length) { if (cartonB === 'base') hojaPremio(mesBingo); else { fiesta(); toast('¡Bingo! 🐥'); } } else if (id) toast('Casilla marcada ✓');
+    if (ya.lleno && !antes.lleno) { if (cartonB === 'base') hojaPremio(mesBingo); else { fiesta(); toast('¡Cartón lleno! 🎉'); } } else if (ya.lineas.length > antes.lineas.length) { fiesta(); toast(antes.lineas.length ? '¡Otra línea! 🐥' : '¡Bingo! 🐥'); } else if (id) toast('Casilla marcada ✓');
   }
   const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   function fiesta() {

@@ -74,7 +74,7 @@
   }
 
   /* ---- Tarjeta en Ajustes ---- */
-  const VENTAJAS = [['🎯', 'Hasta 3 objetivos por día, 3 por mes y 3 por año'], ['📅', 'Tu línea de tiempo, día por día'], ['📊', 'Estadísticas completas: rachas, horarios, autores y más'], ['🗓️', 'Plan de lectura para cada mes'], ['🍅', 'Páginas y minutos sumados desde el Pomodoro'], ['💾', 'Un aviso cada semana para renovar tu copia de seguridad'], ['🧘', 'La app sin anuncios']];
+  const VENTAJAS = [['🎯', 'Hasta 3 objetivos por día, 3 por mes y 3 por año'], ['📅', 'Tu línea de tiempo, día por día'], ['📊', 'Estadísticas completas: rachas, horarios, autores y más'], ['🗓️', 'Plan de lectura para cada mes'], ['🍅', 'El Pomodoro unido a tu plan: mide el tiempo de cada libro'], ['💾', 'Un aviso cada semana para renovar tu copia de seguridad'], ['🧘', 'La app sin anuncios']];
   const APOYA = '<p class="pr-a serif">¿Te gustaría apoyar a Patito Lector? 💘</p>';
   function cajaPremium() {
     const v = tienda.premium, lista = `<ul class="pr-v">${VENTAJAS.map(([i, t]) => `<li><span aria-hidden="true">${i}</span>${t}</li>`).join('')}</ul>`, code = t => `<button class="link" data-pr="codigo">${t}</button>`;
@@ -158,6 +158,6 @@
 /*ANO*/
   /* Al volver del Pomodoro, los objetivos muestran altiro los minutos nuevos */
   absorbe(); let vistas = localStorage.getItem(SESIONES);
-  const alVolver = () => { const s = localStorage.getItem(SESIONES); if (!absorbe() && s === vistas) return; vistas = s; if (premium() && (tab === 'read' || tab === 'stats') && !$('#sheet').classList.contains('open')) render(); };
-  addEventListener('pageshow', alVolver); addEventListener('storage', ev => { if (ev.key === SESIONES || ev.key === PAGINAS) alVolver(); });
+  const alVolver = () => { const s = localStorage.getItem(SESIONES); const ab = absorbe(); if (!ab && s === vistas) return; vistas = s; if ((ab || premium()) && ['read', 'stats', 'tbr', 'all'].includes(tab) && !$('#sheet').classList.contains('open')) render(); };
+  addEventListener('pageshow', alVolver); addEventListener('storage', ev => { if (ev.key === SESIONES || ev.key === PAGINAS || ev.key === EMPEZADOS) alVolver(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { alVolver(); traerTienda(); revisarPase(); } });

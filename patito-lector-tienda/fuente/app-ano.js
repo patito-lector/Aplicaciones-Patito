@@ -4,13 +4,19 @@
   const mil = n => Math.round(n).toLocaleString('es'), horas = m => m < 60 ? `${mil(m)} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
   const nLib = n => `${mil(n)} libro${n === 1 ? '' : 's'}`, mover = (dia, n) => { const d = new Date(dia + 'T12:00:00'); d.setDate(d.getDate() + n); return diaDe(d); };
 
-  /* Páginas que se anotaron al terminar un Pomodoro: esperan en su propia lista hasta que se abre Lecturas */
+  /* Lo que deja el Pomodoro (páginas anotadas y libros que se empezaron) espera en su propia lista hasta que se abre Lecturas */
+  const EMPEZADOS = KEY + ':empezados';
   function absorbe() {
-    const l = lee(PAGINAS, []); if (!Array.isArray(l) || !l.length) return false;
-    const r = (db.registro || []).slice(), ya = new Set(r.map(x => x.id)), antes = db.registro;
-    l.filter(registroOk).forEach(x => { if (!ya.has(x.id)) { ya.add(x.id); r.push({ id: x.id, d: x.d, b: String(x.b || '').slice(0, 80), pag: tope(x.pag, 5000), min: 0, t: numero(x.t) }); } });
-    db.registro = r; try { save(); localStorage.removeItem(PAGINAS); return true; } catch (e) { db.registro = antes; return false; }
+    const l = lee(PAGINAS, []), em = lee(EMPEZADOS, []), hayP = Array.isArray(l) && l.length, hayE = Array.isArray(em) && em.length; if (!hayP && !hayE) return false;
+    const antes = JSON.stringify(db), nuevos = [];
+    if (hayP) { const r = (db.registro || []).slice(), ya = new Set(r.map(x => x.id)); l.filter(registroOk).forEach(x => { if (!ya.has(x.id)) { ya.add(x.id); r.push({ id: x.id, d: x.d, b: String(x.b || '').slice(0, 80), pag: tope(x.pag, 5000), min: 0, t: numero(x.t) }); } }); db.registro = r; }
+    if (hayE) em.forEach(x => { const b = x && db.books.find(y => y.id === x.id); if (b && (b.status === 'tbr' || b.status === 'paused') && /^\d{4}-\d\d-\d\d$/.test(x.d || '')) { b.status = 'reading'; if (!b.started) b.started = x.d; nuevos.push(b.title); } });
+    try { save(); } catch (e) { db = Object.assign({ goals: {} }, JSON.parse(antes)); return false; }
+    localStorage.removeItem(PAGINAS); localStorage.removeItem(EMPEZADOS);
+    if (nuevos.length) setTimeout(() => toast(nuevos.length === 1 ? `«${nuevos[0].slice(0, 40)}» pasó a Leyendo 📖` : `${nuevos.length} libros pasaron a Leyendo 📖`), 400);
+    return true;
   }
+  const tiempos = pre => { const T = new Map(); porDia().forEach((x, d) => { if (d.startsWith(pre)) x.lib.forEach((o, k) => { if (o.min) { const v = T.get(k) || [o.b ? o.b.title : o.nombre, 0]; v[1] += o.min; T.set(k, v); } }); }); return T; };
 
   /* ---- Qué pasó cada día: lo anotado, el Pomodoro y los libros que empiezan o terminan ---- */
   function porDia() {
@@ -62,6 +68,7 @@
     else { const p = Array(12).fill(0); l.forEach(b => p[+b.finished.slice(5, 7) - 1] += +b.pages || 0); if (p.some(Boolean)) h += caja('Páginas por mes', columnas(p, MONTHS, MONTH_NAMES, 'páginas'), 'Cuenta las páginas de los libros que terminaste cada mes.'); }
     if (min) { const w = Array(7).fill(0); dias.forEach(([d, x]) => w[(new Date(d + 'T12:00:00').getDay() + 6) % 7] += x.min); h += caja('Minutos por día de la semana', columnas(w, ['L', 'M', 'M', 'J', 'V', 'S', 'D'], ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'], 'minutos')); }
     if (S2.length) { const f = [['Mañana · 6 a 12 h', 0], ['Tarde · 12 a 20 h', 0], ['Noche · 20 a 24 h', 0], ['Madrugada · 0 a 6 h', 0]]; S2.forEach(s => { const x = new Date(s.date).getHours(); f[x < 6 ? 3 : x < 12 ? 0 : x < 20 ? 1 : 2][1] += s.minutes; }); h += caja('A qué hora lees', filas(f, horas), 'Según la hora en que terminas cada Pomodoro.'); }
+    const ti = [...tiempos(pre).values()].sort((a, b) => b[1] - a[1]).slice(0, 10); if (ti.length) h += caja('Tiempo por libro', filas(ti, horas), 'Suma el Pomodoro y los minutos que anotas.');
     const au = cuenta(l, b => b.author), ge = cuenta(l, b => b.tags || []), fo = cuenta(l, b => FORMATOS[b.formato] ? FORMATOS[b.formato][1] : ''), pg = l.filter(b => +b.pages > 0).sort((a, b) => a.pages - b.pages);
     if (au.length) h += caja('Autores', filas(au.slice(0, 10), nLib), au.length > 1 ? `Leíste a ${mil(au.length)} autores distintos.` : '');
     if (ge.length) h += caja('Etiquetas y géneros', filas(ge.slice(0, 10), nLib));
@@ -84,10 +91,10 @@
   }
   const pendientes = m => { const ya = new Set(delPlan(m).map(b => b.id)); return delPlan(mesMas(m, -1)).filter(b => !ya.has(b.id) && b.status !== 'read' && b.status !== 'dnf'); };
   function viewPlan() {
-    const m = mesPlan, l = delPlan(m), ok = l.filter(b => b.status === 'read').length, r = ritmo(m), hoy = today().slice(0, 7), pe = m >= hoy ? pendientes(m) : [];
+    const m = mesPlan, l = delPlan(m), ok = l.filter(b => b.status === 'read').length, r = ritmo(m), hoy = today().slice(0, 7), pe = m >= hoy ? pendientes(m) : [], T = tiempos(''), Tm = tiempos(m), tm = l.reduce((a, b) => a + (Tm.get(b.id) || [0, 0])[1], 0);
     return `<div class="plan-m"><button data-pr="mes" data-k="-1" aria-label="Mes anterior">‹</button><h2 class="serif">${MONTH_NAMES[+m.slice(5) - 1]} ${m.slice(0, 4)}</h2><button data-pr="mes" data-k="1" aria-label="Mes siguiente">›</button></div>`
-      + (l.length ? `<div class="card"><p style="margin:0 0 6px;font-size:16px"><b>${ok} de ${nLib(l.length)}</b>${ok === l.length ? ' · ¡Plan cumplido! 🎉' : ''}</p><div class="bar"><div style="width:${ok / l.length * 100}%"></div></div>${r ? `<p style="margin:12px 0 0;font-size:16px;line-height:1.4">Para completarlo, lee unas <b>${mil(r.n)} páginas al día</b>. Quedan ${mil(r.pag)} páginas y ${mil(r.dias)} día${r.dias === 1 ? '' : 's'}.${r.sin ? ` <small class="hint">${r.sin === 1 ? 'Un libro no tiene' : `${r.sin} libros no tienen`} páginas anotadas, así que no ${r.sin === 1 ? 'está contado' : 'están contados'}.</small>` : ''}</p>${m === hoy ? `<button class="link plan-o" data-pr="usarRitmo">Usarlo como objetivo diario</button>` : ''}` : ''}</div>
-        <div class="card plan">${l.map(b => `<div class="plan-l${b.status === 'read' ? ' ok' : ''}"><button class="plan-b" data-pr="libro" data-k="${esc(b.id)}">${coverHtml(b)}<span><b>${esc(b.title)}</b><small>${b.status === 'read' ? '✓ Leído' : STATUS_LABEL[b.status]}${b.pages ? ` · ${mil(+b.pages)} pág.` : ''}</small></span></button><button class="plan-x" data-pr="sacar" data-k="${esc(b.id)}" aria-label="Sacar ${esc(b.title)} del plan">✕</button></div>`).join('')}</div>`
+      + (l.length ? `<div class="card"><p style="margin:0 0 6px;font-size:16px"><b>${ok} de ${nLib(l.length)}</b>${ok === l.length ? ' · ¡Plan cumplido! 🎉' : ''}</p><div class="bar"><div style="width:${ok / l.length * 100}%"></div></div>${tm ? `<p style="margin:12px 0 0;font-size:16px">⏱️ Llevas <b>${horas(tm)}</b> con estos libros en ${nombreMes(m)}.</p>` : ''}${r ? `<p style="margin:12px 0 0;font-size:16px;line-height:1.4">Para completarlo, lee unas <b>${mil(r.n)} páginas al día</b>. Quedan ${mil(r.pag)} páginas y ${mil(r.dias)} día${r.dias === 1 ? '' : 's'}.${r.sin ? ` <small class="hint">${r.sin === 1 ? 'Un libro no tiene' : `${r.sin} libros no tienen`} páginas anotadas, así que no ${r.sin === 1 ? 'está contado' : 'están contados'}.</small>` : ''}</p>${m === hoy ? `<button class="link plan-o" data-pr="usarRitmo">Usarlo como objetivo diario</button>` : ''}` : ''}</div>
+        <div class="card plan">${l.map(b => `<div class="plan-l${b.status === 'read' ? ' ok' : ''}"><div class="plan-c"><button class="plan-b" data-pr="libro" data-k="${esc(b.id)}">${coverHtml(b)}<span><b>${esc(b.title)}</b><small>${b.status === 'read' ? '✓ Leído' : STATUS_LABEL[b.status]}${b.pages ? ` · ${mil(+b.pages)} pág.` : ''}${T.has(b.id) ? ` · <i class="nb">⏱️ ${horas(T.get(b.id)[1])}</i>` : ''}</small></span></button>${b.status === 'read' || b.status === 'dnf' ? '' : `<a class="plan-t" href="../pomodoro/index.html#libro=${encodeURIComponent(b.id)}">🍅 Leer con Pomodoro</a>`}</div><button class="plan-x" data-pr="sacar" data-k="${esc(b.id)}" aria-label="Sacar ${esc(b.title)} del plan">✕</button></div>`).join('')}</div>`
         : empty('🗓️', `Elige qué libros quieres leer en ${nombreMes(m)} y Patito te dice cuántas páginas leer al día.`))
       + (pe.length ? `<button class="btn ghost ancho" data-pr="traer">Traer ${pe.length === 1 ? 'el libro pendiente' : `los ${pe.length} pendientes`} de ${nombreMes(mesMas(m, -1))}</button>` : '')
       + `<button class="btn primary ancho" data-pr="elegir">${l.length ? 'Agregar o quitar libros' : 'Elegir libros'}</button>`;

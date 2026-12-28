@@ -81,15 +81,26 @@ ed('pomodoro/index.html',('</head>',TE+'</head>'),
   <p id="pagE" role="alert" style="color:var(--rosaD);min-height:22px;margin-top:6px"></p>
   <div class="ctrls"><button class="btn2 t" data-close="vPag">Ahora no</button><button class="btn t" id="pagOk">Guardar</button></div>
 </div></div>
+<div class="veil" id="vLib"><div class="sheet" role="dialog" aria-label="Elegir de mis libros">
+  <div class="handle"></div>
+  <h2 class="t">¿Qué vas a leer?</h2>
+  <input id="libQ" type="search" placeholder="Buscar en mis libros" autocomplete="off" aria-label="Buscar en mis libros">
+  <div id="libL"></div>
+  <div class="ctrls"><button class="btn2 t" data-close="vLib">Cerrar</button></div>
+</div></div>
 <datalist id="misLibros"></datalist>
 
 <div class="toast" id="toast"'''),
-("    addSession(S.focus, ended);\n","    addSession(S.focus, ended); anotaPag(ended);\n"),
+("    addSession(S.focus, ended);\n","    addSession(S.focus, ended); empezo(ended); anotaPag(ended);\n"),
 ('Toma un descanso.\');\n    }','Toma un descanso.\'); preguntaPag(1600);\n    }'),
 ("const close = (id) => $(id).classList.remove('on');","const close = (id) => { const era = $(id).classList.contains('on'); $(id).classList.remove('on'); if (era && id === 'vPrize') preguntaPag(4500); if (era && id === 'vPag') porAnotar = null; };"),
-("  close('vAsk'); persist(); render(); toast('¡Guardado!', 'Buen trabajo leyendo 💛');","  anotaPag(Date.now()); close('vAsk'); persist(); render(); toast('¡Guardado!', 'Buen trabajo leyendo 💛'); preguntaPag(900);"),
-("['vCfg', 'vHist', 'vAsk', 'vPrize']","['vCfg', 'vHist', 'vAsk', 'vPrize', 'vPag']"),
-("if (S.min) { $('panel')",open(os.path.join(AQ,'app-pomodoro.js')).read()+"\nif (S.min) { $('panel')"))
+("  close('vAsk'); persist(); render(); toast('¡Guardado!', 'Buen trabajo leyendo 💛');","  if (S.sessions.length && S.sessions[0].minutes) empezo(Date.now()); anotaPag(Date.now()); close('vAsk'); persist(); render(); toast('¡Guardado!', 'Buen trabajo leyendo 💛'); preguntaPag(900);"),
+("['vCfg', 'vHist', 'vAsk', 'vPrize']","['vCfg', 'vHist', 'vAsk', 'vPrize', 'vPag', 'vLib']"),
+("if (S.min) { $('panel')",open(os.path.join(AQ,'app-pomodoro.js')).read()+"\nif (S.min) { $('panel')"),
+("sizeDuck(); render(); renderApples();\n}","hayLibros(); sizeDuck(); render(); renderApples(); desdePlan();\n}"),
+("  $('book').disabled = S.running;\n","  $('book').disabled = $('btnLib').disabled = S.running;\n"),
+('  <div class="clockrow">','  <button class="btnlib" id="btnLib" hidden>🔖 Elegir de mis libros</button>\n  <div class="clockrow">'),
+('</head>','<style>.btnlib{display:block;color:var(--azulD);font:800 15px Nunito,sans-serif;padding:11px 6px 7px;min-height:42px}.btnlib[hidden],#libQ[hidden]{display:none}.btnlib:disabled{opacity:.45}:root[data-theme=dark] .btnlib{color:var(--azul)}#vLib .sheet{display:flex;flex-direction:column}#libL{overflow:auto;-webkit-overflow-scrolling:touch;min-height:120px;margin-top:4px}#libQ{flex:none;width:100%}#libL h3{margin:14px 0 6px}.lib{width:100%;text-align:left;font:inherit;color:inherit;min-height:54px}.lib.on span{color:var(--azulD);font-weight:800}:root[data-theme=dark] .lib.on span{color:var(--azul)}#vLib .ctrls{flex:none}</style></head>'))
 for r,_,fs in os.walk(A):
     for f in fs:
         if f.endswith('.html'):

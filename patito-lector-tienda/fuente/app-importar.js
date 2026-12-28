@@ -57,6 +57,9 @@
     });
     if (o.cv !== 1 && !/^\d{4}-\d\d-\d\d$/.test(o.cv || '')) delete o.cv;
     if (!o.isbn) delete o.isbn;
+    o.formato = formatoDe(b.formato || ''); if (!o.formato) delete o.formato;
+    o.stickers = okStk(b.stickers); if (!o.stickers.length) delete o.stickers;
+    o.gif = deGif(b.gif); if (!o.gif) delete o.gif;
     if (!/^#[0-9a-f]{6}$/i.test(o.spine || '')) { delete o.spine; delete o.spineOf; }
     if (/^data:/.test(o.spineOf || '')) o.spineOf = coverKey(o.spineOf);
     return o;
@@ -96,7 +99,7 @@
     const C = { title: col('title', 'titulo', 'book title', 'libro', 'nombre', 'book'), author: col('author', 'authors', 'autor', 'autora', 'autor a', 'autores'), isbn13: col('isbn13'), isbn: col('isbn', 'isbn uid', 'isbn 10', 'isbn 13'),
       rating: col('my rating', 'star rating', 'rating', 'valoracion', 'puntuacion', 'calificacion', 'nota', 'estrellas'), pages: col('number of pages', 'pages', 'page count', 'total pages', 'paginas', 'numero de paginas'),
       finished: col('date read', 'last date read', 'date finished', 'finished', 'finish date', 'end date', 'fecha de termino', 'fecha de lectura', 'fecha de fin', 'fecha fin', 'fin', 'terminado', 'termino', 'fecha'), started: col('date started', 'started', 'start date', 'fecha de inicio', 'fecha inicio', 'inicio'),
-      added: col('date added', 'fecha agregado', 'fecha'), status: col('exclusive shelf', 'read status', 'status', 'reading status', 'estado', 'shelf'), review: col('my review', 'review', 'resena', 'comentario', 'comentarios', 'opinion', 'notes', 'notas'), tags: col('bookshelves', 'tags', 'etiquetas', 'generos', 'genero', 'genre'), cover: col('cover', 'cover url', 'portada', 'image') };
+      added: col('date added', 'fecha agregado', 'fecha'), status: col('exclusive shelf', 'read status', 'status', 'reading status', 'estado', 'shelf'), review: col('my review', 'review', 'resena', 'comentario', 'comentarios', 'opinion', 'notes', 'notas'), tags: col('bookshelves', 'tags', 'etiquetas', 'generos', 'genero', 'genre'), formato: col('binding', 'format', 'formato', 'encuadernacion'), cover: col('cover', 'cover url', 'portada', 'image') };
     if (C.title < 0) return null;
     if (C.status < 0) C.status = cab.findIndex(h => /estado|status|estante|situacion|\bshelf\b/.test(h));
     C.si = col('leido', 'leida', 'read', 'terminado', 'finished', 'completado', 'finalizado'); C.veces = col('read count', 'times read', 'veces leido', 'lecturas'); C.avance = cab.findIndex(h => /progres|porcentaje|percent/.test(h));
@@ -104,7 +107,7 @@
       const g = k => C[k] < 0 ? '' : (r[C[k]] || '').trim(), fin = fecha(g('finished')), nota = numero(g('rating'));
       const si = llano(g('si')), siNo = /^(si|yes|true|verdadero|x|1|✓|✔)$/.test(si) || /^[✓✔☑✅]/.test(g('si')) ? 'read' : /^(no|false|falso|0)$/.test(si) ? 'tbr' : '';
       const st = estado(g('status')) || siNo || (fin || nota || g('review') || numero(g('veces')) > 0 || numero(g('avance')) >= 100 ? 'read' : '') || estado(g('tags').split(/[,;]/).find(x => ESTANTE.test(llano(x)))) || '';
-      return { id: uid(), title: g('title'), author: g('author'), pages: g('pages'), isbn: g('isbn13').replace(/[="]/g, '') || g('isbn').replace(/[="]/g, ''), cover: g('cover') || portada(g('isbn13').replace(/[="]/g, '') || g('isbn').replace(/[="]/g, '')), status: st, dice: g('status'), rating: nota, started: fecha(g('started')),
+      return { id: uid(), title: g('title'), author: g('author'), pages: g('pages'), isbn: g('isbn13').replace(/[="]/g, '') || g('isbn').replace(/[="]/g, ''), cover: g('cover') || portada(g('isbn13').replace(/[="]/g, '') || g('isbn').replace(/[="]/g, '')), status: st, dice: g('status'), formato: g('formato'), rating: nota, started: fecha(g('started')),
         finished: st === 'read' || st === 'dnf' || !st ? fin : '', added: fecha(g('added')), review: g('review').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ''), tags: g('tags').split(/[,;]/).map(x => x.trim()).filter(x => x && !ESTANTE.test(llano(x))).slice(0, 5) };
     });
   }
@@ -145,7 +148,7 @@
     db.books.forEach(b => { const k = firma(b); hay.set(k, (hay.get(k) || []).concat(b)); });
     const nuevos = libros.filter(b => {
       const ya = (hay.get(firma(b)) || []).shift();
-      if (ya) { if (ya.status === 'tbr' && b.status !== 'tbr') { ya.status = b.status; corregidos++; } ['isbn', 'author', 'pages', 'started', 'finished', 'review', 'rating'].forEach(k => { if (!ya[k] && b[k]) ya[k] = b[k]; }); if ((!ya.cover || adivinada(ya.cover)) && b.cover && !adivinada(b.cover)) { puestas.push(ya); ya.cover = b.cover; if (b.cv) ya.cv = b.cv; } return false; }
+      if (ya) { if (ya.status === 'tbr' && b.status !== 'tbr') { ya.status = b.status; corregidos++; } ['isbn', 'author', 'pages', 'started', 'finished', 'review', 'rating', 'formato'].forEach(k => { if (!ya[k] && b[k]) ya[k] = b[k]; }); if ((!ya.cover || adivinada(ya.cover)) && b.cover && !adivinada(b.cover)) { puestas.push(ya); ya.cover = b.cover; if (b.cv) ya.cv = b.cv; } return false; }
       if (ids.has(b.id)) b.id = uid(); ids.add(b.id); return true;
     });
     const sanas = {}; Object.keys(metas).forEach(y => { if (/^\d{4}$/.test(y) && numero(metas[y]) > 0) sanas[y] = Math.round(numero(metas[y])); });

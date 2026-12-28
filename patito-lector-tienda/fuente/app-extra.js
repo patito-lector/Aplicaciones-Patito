@@ -1,0 +1,114 @@
+  /* ---------- Formato en que se leyó ---------- */
+  const FORMATOS = { ebook: ['📱', 'Ebook'], dura: ['📕', 'Tapa dura'], blanda: ['📖', 'Tapa blanda'], especial: ['✨', 'Edición especial'] };
+  const cajaFormato = e => `<label class="f">Formato</label><div class="cl-gs" id="fFormato" role="group" aria-label="Formato">${Object.keys(FORMATOS).map(k => `<button type="button" class="chip ${e.formato === k ? 'on' : ''}" data-formato="${k}" aria-pressed="${e.formato === k}">${FORMATOS[k].join(' ')}</button>`).join('')}</div>`;
+  /* Lo que dicen Goodreads (Binding) y StoryGraph (Format) */
+  function formatoDe(s) {
+    if (FORMATOS[s]) return s; s = llano(s);
+    if (/especial|special|collector|coleccionista|deluxe|limited|limitada/.test(s)) return 'especial';
+    if (/kindle|ebook|e book|digital|epub|electronic/.test(s) && !/audio/.test(s)) return 'ebook';
+    if (/hardcover|hardback|tapa dura|library binding/.test(s)) return 'dura';
+    if (/paperback|softcover|tapa blanda|bolsillo|rustica/.test(s)) return 'blanda';
+    return '';
+  }
+  $('#sheet').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-formato]'); if (!b || !editing) return;
+    editing.formato = editing.formato === b.dataset.formato ? '' : b.dataset.formato;
+    document.querySelectorAll('#fFormato button').forEach(x => { const si = x.dataset.formato === editing.formato; x.classList.toggle('on', si); x.setAttribute('aria-pressed', si); });
+  });
+
+  /* ---------- Stickers de Patito y GIF ---------- */
+  const STK = { ame: '¡Lo amé!', llore: 'Lloré', nopare: 'No pude parar', capitulo: 'Un capítulo más', miedo: '¡Qué miedo!', sabia: '¡Lo sabía!', epico: '¡Épico!', suspiro: 'Suspiros', risa: 'Me reí tanto', obra: 'Obra maestra', picante: 'Picante', meh: 'No era para mí' };
+  const MAX_STK = 3, MAX_GIF = 3 * 1024 * 1024;
+  const okStk = l => [...new Set(Array.isArray(l) ? l : [])].filter(k => typeof k === 'string' && Object.hasOwn(STK, k)).slice(0, MAX_STK);
+  const deGif = u => { u = String(u || ''); if (u.startsWith(location.origin)) u = u.slice(location.origin.length); return /^\/[\w\/.-]*\/patito-gifs\/[a-f0-9]{32}\.gif$/.test(u) ? location.origin + u : ''; };
+  const imgStk = k => `<img class="stk stk-${k}" src="stickers/${k}.webp" alt="${STK[k]}" width="260" height="260" loading="lazy">`;
+  const verStk = l => { l = okStk(l); return l.length ? `<div class="stks">${l.map(imgStk).join('')}</div>` : ''; };
+  const verGif = u => { u = deGif(u); return u ? `<img class="cl-gif" src="${esc(u)}" alt="GIF de la reseña" loading="lazy" onerror="this.remove()">` : ''; };
+  const cajaStk = (l, abierta) => { l = okStk(l); return `<details class="fold stk-c" id="clStk" ${abierta ? 'open' : ''}><summary>🐥 Agregar stickers${l.length ? ` · ${l.length} de ${MAX_STK}` : ''}</summary><div class="stk-g">${Object.keys(STK).map(k => `<button type="button" class="${l.includes(k) ? 'on' : ''}" data-cl="stk" data-k="${k}" aria-pressed="${l.includes(k)}">${imgStk(k)}</button>`).join('')}</div></details>${verStk(l)}`; };
+  /* d.gif: un GIF nuevo (data:), '' si se quitó, o nada si no cambió; d.gifVer: el que ya estaba en el Club */
+  const cajaGif = d => { const u = d.gif !== undefined ? d.gif : deGif(d.gifVer); return `<div id="clGif">${u ? `<img class="cl-gif" src="${esc(u)}" alt="Tu GIF"><button type="button" class="link" data-cl="sinGif">Quitar GIF</button>` : '<label class="btn ghost file-btn gif-b">🎞️ Agregar un GIF<input type="file" id="clGifF" accept="image/gif"></label>'}</div>`; };
+  const pintaStk = d => { const c = $('#clStkC'); if (c) c.innerHTML = cajaStk(d.stickers, $('#clStk') && $('#clStk').open); };
+
+  /* ---------- Publicar en el Club al guardar el libro ---------- */
+  let formClub = { de: null };
+  const enForm = () => !!$('#clForm');
+  const delClub = () => enForm() ? formClub : borrador;
+  const miaEn = t => club.mias.find(x => llano(x.titulo) === llano(t));
+  function camposClub(d, breve) {
+    const quien = `<label class="f" for="clApodo">Tu apodo</label><div class="cl-ap"><span class="cl-a" style="background:${CC[yo.dibujo]}">${CA[yo.dibujo]}</span><input class="in" id="clApodo" maxlength="20" value="${esc(yo.apodo)}" placeholder="Ej. LunaLectora" autocomplete="off"></div>
+      <div class="cl-ds">${CA.map((a, i) => `<button type="button" class="cl-a ${i === yo.dibujo ? 'on' : ''}" style="background:${CC[i]}" data-cl="dibujo" data-n="${i}" aria-label="Dibujo ${i + 1}" aria-pressed="${i === yo.dibujo}">${a}</button>`).join('')}</div>`;
+    return `${cajaGif(d)}<label class="f">Género <span style="font-weight:400">(hasta 3)</span></label><div class="cl-gs">${Object.keys(CG).map(g => `<button type="button" class="chip ${d.generos.includes(g) ? 'on' : ''}" data-cl="gen" data-g="${g}" aria-pressed="${d.generos.includes(g)}">${CG[g]}</button>`).join('')}</div>
+      ${breve && yo.reglas && yo.apodo.length > 1 ? `<details class="fold" id="clQuien" style="margin-top:12px" ${d.quien ? 'open' : ''}><summary>Firmas como ${CA[yo.dibujo]} ${esc(yo.apodo)} · cambiar</summary>${quien}</details>` : quien}
+      ${d.cajaFoto || ''}<label class="cl-o"><span>🙈 Tiene spoilers</span><input type="checkbox" id="clSp" ${d.spoiler ? 'checked' : ''}></label><label class="cl-o"><span>🌶️ Es para mayores de 18</span><input type="checkbox" id="cl18" ${d.adulto ? 'checked' : ''}></label>
+      ${yo.reglas ? '' : `<details class="fold" style="margin-top:12px"><summary>Reglas del Club</summary>${LAS_REGLAS}</details><label class="cl-o"><span>Tengo ${EDAD_CLUB} años o más y acepto las reglas</span><input type="checkbox" id="clReg" ${d.reglas ? 'checked' : ''}></label>`}
+      <p class="hint">Solo se comparte este libro. El resto de tu librero sigue siendo privado. Patito revisa cada reseña antes de mostrarla.</p>`;
+  }
+  function leerCampos(d) {
+    if ($('#clApodo')) yo.apodo = $('#clApodo').value.trim();
+    if ($('#clSp')) d.spoiler = $('#clSp').checked; if ($('#cl18')) d.adulto = $('#cl18').checked;
+    if ($('#clReg')) d.reglas = $('#clReg').checked; if ($('#clQuien')) d.quien = $('#clQuien').open;
+  }
+  function faltaClub(d) {
+    const r = d.resena.trim();
+    return !d.estrellas ? 'Elige cuántas estrellas le das.' : r.length < 10 ? 'Cuéntanos un poquito más en tu reseña.' : r.length > 1500 ? `En el Club la reseña puede tener hasta 1500 letras y la tuya tiene ${r.length}. Acórtala un poco.` : yo.apodo.length < 2 ? 'Escribe un apodo.' : !yo.reglas && !d.reglas ? 'Para participar, acepta las reglas del Club.' : '';
+  }
+  function dentroClub() {
+    const f = formClub, m = miaEn(editing.title);
+    return `<label class="cl-o" style="border:0"><span><b>💬 ${m ? 'Actualizar también en el Club' : 'Publicar también en el Club'}</b><small>Tu reseña y tus estrellas, para otros lectores.</small></span><input type="checkbox" id="fClub" ${f.si ? 'checked' : ''}></label>${f.si ? camposClub(f, true) : ''}<p class="cl-err" role="alert"></p>`;
+  }
+  function cajaClub(e) {
+    if (formClub.de !== e) formClub = { de: e, si: false, generos: [], spoiler: false, adulto: false };
+    return `<div id="clStkC">${cajaStk(e.stickers)}</div>${e.status === 'read' ? `<div class="cl cl-form" id="clForm">${dentroClub()}</div>` : ''}`;
+  }
+  const pintaClub = () => { if (enForm() && editing) $('#clForm').innerHTML = dentroClub(); };
+  async function abreClub(si) {
+    const f = formClub, e = editing; collectForm(); leerCampos(f); f.si = si;
+    const llena = () => { const d = borradorDe(e); Object.assign(f, { lleno: e.title, generos: d.generos, spoiler: d.spoiler, adulto: d.adulto, gifVer: d.gifVer }); };
+    if (si && f.lleno !== e.title) llena();
+    pintaClub();
+    /* si ya participa, trae lo que tenía puesto en el Club para este libro */
+    if (si && yo.reglas && !club.miasOk) { await cargarMias(); if (editing === e && formClub === f && f.si && miaEn(e.title) && !f.tocado) { leerCampos(f); llena(); pintaClub(); } }
+  }
+  /* Al guardar: false si falta algo, null si no se publica, o los datos listos para enviar */
+  function revisaClub(e) {
+    const f = formClub; if (!enForm() || f.de !== e || !f.si || e.status !== 'read') return null;
+    leerCampos(f);
+    const d = Object.assign(borradorDe(e), { estrellas: e.rating || 0, resena: e.review || '', generos: f.generos, spoiler: f.spoiler, adulto: f.adulto, reglas: f.reglas, stickers: okStk(e.stickers), gif: f.gif, foto: !!e.pf });
+    const falta = faltaClub(d); if (!falta) return d;
+    const er = $('#clForm .cl-err'); er.textContent = falta + ' O desmarca «Publicar también en el Club» para guardarlo solo en tu librero.'; er.scrollIntoView({ block: 'center' }); return false;
+  }
+  async function mandarAlClub(d) {
+    const nueva = !yo.reglas;
+    const r = await pideClub('club/enviar', { titulo: d.titulo, autora: d.autora, portada: d.portada, estrellas: d.estrellas, resena: d.resena.trim(), generos: d.generos, apodo: yo.apodo, dibujo: yo.dibujo, spoiler: d.spoiler, adulto: d.adulto, stickers: okStk(d.stickers), gif: d.gif, reglas: true });
+    yo.reglas = true; const ok = guardaYo(), suyo = db.books.find(b => b.id === d.b);
+    if (suyo) {
+      if (esFoto(suyo) && !!suyo.pf !== !!d.foto) { suyo.pf = !!d.foto; if (!d.foto && suyo.pc) { delete suyo.pc; dejarDeCompartir(suyo); } }
+      /* lo escrito en el Club también queda en su librero, sin pisar lo que ya tenía */
+      if (!suyo.review) suyo.review = d.resena.trim(); if (!suyo.rating) suyo.rating = d.estrellas;
+      suyo.stickers = okStk(d.stickers); suyo.gif = deGif(r.gif); if (!suyo.gif) delete suyo.gif;
+      try { save(); } catch (e) {}
+    }
+    subirFotos(); club.cuando = 0; cargarMias(); if (tab === 'club' || suyo) render();
+    return { nueva, ok };
+  }
+  async function publicarGuardado(d, id) {
+    d.b = id;
+    try {
+      const { nueva } = await mandarAlClub(d);
+      if (nueva && !$('#sheet').classList.contains('open')) aviso('¡Gracias por recomendar! 🐥', 'Tu libro quedó guardado. Patito revisará tu reseña y después aparecerá en el <b>Club</b>.'); else toast('Reseña enviada al Club 🐥');
+    } catch (e) {
+      if ($('#sheet').classList.contains('open')) return toast('Tu reseña no llegó al Club: ' + e.message);
+      borrador = d; hojaRecomendar('Tu libro quedó guardado, pero la reseña no llegó al Club. ' + e.message);
+    }
+  }
+  $('#sheet').addEventListener('change', async ev => {
+    if (ev.target.id === 'fClub') return abreClub(ev.target.checked);
+    if (['clSp', 'cl18'].includes(ev.target.id) && enForm()) formClub.tocado = true;
+    if (ev.target.id !== 'clGifF' || !ev.target.files[0]) return;
+    const f = ev.target.files[0], d = delClub(); ev.target.value = '';
+    const n = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+    if (String.fromCharCode(...n) !== 'GIF8') return toast('Ese archivo no es un GIF');
+    if (f.size > MAX_GIF) return toast('Ese GIF es muy pesado. Máximo 3 MB');
+    const r = new FileReader(); r.onload = () => { d.gif = r.result.replace(/^data:[^;,]*/, 'data:image/gif'); if ($('#clGif') && delClub() === d) $('#clGif').outerHTML = cajaGif(d); }; r.onerror = () => toast('No pude leer ese GIF'); r.readAsDataURL(f);
+  });
+

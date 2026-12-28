@@ -1,7 +1,8 @@
 
 // ---------- El Club de Patito: recomendaciones de lectores, con aprobación previa ----------
-const PATITO_CLUB_DB = '1';
+const PATITO_CLUB_DB = '2';
 const PATITO_CLUB_AV = 12; // dibujitos disponibles en la app
+const PATITO_STK = array('ame', 'llore', 'nopare', 'capitulo', 'miedo', 'sabia', 'epico', 'suspiro', 'risa', 'obra', 'picante', 'meh');
 function patito_club_generos() {
     return array('romance' => 'Romance', 'fantasia' => 'Fantasía', 'dark' => 'Dark romance', 'juvenil' => 'Juvenil', 'thriller' => 'Thriller', 'terror' => 'Terror', 'ficcion' => 'Ciencia ficción', 'clasicos' => 'Clásicos', 'historia' => 'Histórica', 'crecimiento' => 'Crecimiento personal', 'comic' => 'Manga y cómic', 'otros' => 'Otros');
 }
@@ -24,6 +25,8 @@ function patito_club_tablas() {
   spoiler tinyint(1) NOT NULL,
   adulto tinyint(1) NOT NULL,
   generos varchar(80) NOT NULL,
+  stickers varchar(60) NOT NULL DEFAULT '',
+  gif varchar(40) NOT NULL DEFAULT '',
   estado varchar(10) NOT NULL,
   fecha datetime NOT NULL,
   PRIMARY KEY  (id),
@@ -37,7 +40,7 @@ function patito_club_tablas() {
   tipo varchar(8) NOT NULL,
   PRIMARY KEY  (resena,quien,tipo)
 ) $c;");
-    if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($r))) === $r) update_option('patito_club_db', PATITO_CLUB_DB, true);
+    if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($r))) === $r && $wpdb->get_var("SHOW COLUMNS FROM $t LIKE 'gif'")) update_option('patito_club_db', PATITO_CLUB_DB, true);
 }
 add_action('admin_init', 'patito_club_tablas');
 add_action('rest_api_init', function () {
@@ -78,7 +81,8 @@ function patito_club_items($filas, $mia = false) {
     foreach (patito_fotos($fo) as $i => $u) $filas[$i]->portada = $u;
     return array_map(function ($f) use ($n, $mia) {
         $o = array('id' => (int) $f->id, 'clave' => $f->clave, 'titulo' => $f->titulo, 'autora' => $f->autora, 'portada' => $f->portada, 'estrellas' => (float) $f->estrellas, 'resena' => $f->resena, 'apodo' => $f->apodo, 'dibujo' => (int) $f->dibujo,
-            'spoiler' => (bool) $f->spoiler, 'adulto' => (bool) $f->adulto, 'generos' => array_values(array_filter(explode('|', $f->generos))), 'fecha' => strtotime($f->fecha . ' UTC'), 'gestos' => (object) ($n[$f->id] ?? array()));
+            'spoiler' => (bool) $f->spoiler, 'adulto' => (bool) $f->adulto, 'generos' => array_values(array_filter(explode('|', $f->generos))), 'fecha' => strtotime($f->fecha . ' UTC'), 'gestos' => (object) ($n[$f->id] ?? array()),
+            'stickers' => array_values(array_filter(explode('|', $f->stickers ?? ''))), 'gif' => patito_gif_url($f->gif ?? ''));
         if ($mia) $o['estado'] = $f->estado;
         return $o;
     }, $filas);
@@ -88,7 +92,9 @@ function patito_club($r) {
     $g = $r->get_param('g'); if (is_string($g) && isset(patito_club_generos()[$g])) { $w .= ' AND generos LIKE %s'; $v[] = '%|' . $g . '|%'; }
     $q = patito_club_txt($r, 'q', 60); if ($q !== '') { $l = '%' . $wpdb->esc_like($q) . '%'; $w .= ' AND (titulo LIKE %s OR autora LIKE %s OR apodo LIKE %s)'; array_push($v, $l, $l, $l); }
     $p = min(200, max(0, (int) $r->get_param('p'))); array_push($v, $por + 1, $p * $por);
-    $f = $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE $w ORDER BY fecha DESC,id DESC LIMIT %d OFFSET %d", $v));
+    // «Portadas»: un solo resultado por libro
+    if ($r->get_param('modo') === 'libros') { $por = 60; array_splice($v, -2, 2, array($por + 1, $p * $por)); $f = $wpdb->get_results($wpdb->prepare("SELECT t.* FROM $t t JOIN (SELECT MAX(id) id,MAX(fecha) f FROM $t WHERE $w GROUP BY clave) x ON x.id=t.id ORDER BY x.f DESC,t.id DESC LIMIT %d OFFSET %d", $v)); }
+    else $f = $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE $w ORDER BY fecha DESC,id DESC LIMIT %d OFFSET %d", $v));
     $mas = count($f) > $por; $gs = array();
     if (!$p) foreach ($wpdb->get_col("SELECT DISTINCT generos FROM $t WHERE estado='visible' LIMIT 500") as $x) foreach (array_filter(explode('|', (string) $x)) as $y) $gs[$y] = 1;
     return patito_club_da(array('items' => patito_club_items(array_slice($f, 0, $por)), 'mas' => $mas, 'generos' => array_keys($gs)));
@@ -122,9 +128,49 @@ function patito_club_enviar($r) {
     $d = array('clave' => $k, 'duena' => $yo, 'titulo' => $ti, 'autora' => $au, 'portada' => $po, 'estrellas' => $es, 'resena' => $re, 'apodo' => $ap, 'dibujo' => min(PATITO_CLUB_AV - 1, max(0, (int) $r->get_param('dibujo'))),
         'spoiler' => (int) (bool) $r->get_param('spoiler'), 'adulto' => (int) (bool) $r->get_param('adulto'), 'generos' => $ge ? '|' . implode('|', array_slice(array_keys($ge), 0, 3)) . '|' : '', 'estado' => 'revisar', 'fecha' => gmdate('Y-m-d H:i:s'));
     $id = $wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE duena=%s AND clave=%s", $yo, $k));
+    if (is_array($r->get_param('stickers'))) $d['stickers'] = implode('|', array_slice(array_values(array_intersect(PATITO_STK, array_filter($r->get_param('stickers'), 'is_string'))), 0, 3));
+    // GIF: sin dato se deja el que había; vacío lo quita; uno nuevo lo reemplaza
+    $gi = $r->get_param('gif'); $era = $id ? (string) $wpdb->get_var($wpdb->prepare("SELECT gif FROM $t WHERE id=%d", $id)) : ''; $nu = '';
+    if (is_string($gi)) { if ($gi !== '') { $nu = patito_gif_guarda($gi); if (is_wp_error($nu)) return patito_club_no($nu->get_error_message()); } $d['gif'] = $nu; }
     if ($id) { $ok = $wpdb->update($t, $d, array('id' => $id)); $wpdb->delete(patito_club_t(true), array('resena' => $id, 'tipo' => 'reporte')); }
     else $ok = $wpdb->insert($t, $d);
-    return $ok === false ? patito_club_no('No pude guardar tu reseña. Inténtalo de nuevo en un rato.', 500) : patito_club_da(array('ok' => true));
+    if ($ok === false) { patito_gif_borra($nu); return patito_club_no('No pude guardar tu reseña. Inténtalo de nuevo en un rato.', 500); }
+    if (isset($d['gif']) && $era !== $nu) patito_gif_borra($era);
+    return patito_club_da(array('ok' => true, 'gif' => patito_gif_url($d['gif'] ?? $era)));
+}
+function patito_gif_dir() { $u = wp_upload_dir(null, false); return array($u['basedir'] . '/patito-gifs', rtrim((string) wp_parse_url($u['baseurl'], PHP_URL_PATH), '/') . '/patito-gifs'); }
+function patito_gif_url($a) { return preg_match('/^[a-f0-9]{32}\.gif$/D', $a) ? patito_gif_dir()[1] . '/' . $a : ''; }
+function patito_gif_borra($a) { if (preg_match('/^[a-f0-9]{32}\.gif$/D', (string) $a)) wp_delete_file(patito_gif_dir()[0] . '/' . $a); }
+// Rearma el GIF bloque por bloque: solo pasan los cuadros y la repetición. Comentarios, datos ocultos y lo que venga después del final quedan fuera
+function patito_gif_limpia($b) {
+    $n = strlen($b); if ($n < 20 || !preg_match('/^GIF8[79]a/', $b)) return '';
+    $w = unpack('v', $b, 6)[1]; $h = unpack('v', $b, 8)[1]; if ($w < 1 || $h < 1 || $w > 1200 || $h > 1200) return '';
+    $f = ord($b[10]); $p = 13 + ($f & 128 ? 3 * (2 << ($f & 7)) : 0); if ($p >= $n) return ''; $o = substr($b, 0, $p); $c = 0;
+    $datos = function ($p) use ($b, $n) { while ($p < $n) { $l = ord($b[$p++]); if (!$l) return $p; $p += $l; } return 0; };
+    while ($p < $n) {
+        $t = $b[$p];
+        if ($t === ';') return $c ? $o . ';' : '';
+        if ($t === '!') {
+            if ($p + 2 >= $n) return ''; $e = $datos($p + 2); if (!$e || $e > $n) return ''; $s = substr($b, $p, $e - $p); $q = ord($b[$p + 1]);
+            if (($q === 0xF9 && strlen($s) === 8) || ($q === 0xFF && strlen($s) === 19 && substr($s, 3, 11) === 'NETSCAPE2.0')) $o .= $s;
+            $p = $e;
+        } elseif ($t === ',') {
+            if ($p + 11 >= $n) return ''; $f = ord($b[$p + 9]); $e = $datos($p + 11 + ($f & 128 ? 3 * (2 << ($f & 7)) : 0)); if (!$e || $e > $n || ++$c > 400) return '';
+            $o .= substr($b, $p, $e - $p); $p = $e;
+        } else return '';
+    }
+    return $c ? $o . ';' : ''; // le faltaba el final
+}
+function patito_gif_guarda($d) {
+    $no = new WP_Error('gif', 'No pude leer ese GIF. Prueba con otro.');
+    if (strlen($d) > 4300000) return new WP_Error('gif', 'Ese GIF es muy pesado. Máximo 3 MB.');
+    if (strpos($d, 'data:image/gif;base64,') !== 0) return $no;
+    $b = base64_decode(substr($d, 22), true); $b = $b ? patito_gif_limpia($b) : ''; if ($b === '' || !@getimagesizefromstring($b)) return $no;
+    if (patito_club_tope('gif', 15, HOUR_IN_SECONDS)) return new WP_Error('gif', 'Subiste muchos GIF seguidos. Vuelve a intentarlo en una hora.');
+    $dir = patito_gif_dir()[0]; $a = bin2hex(random_bytes(16)) . '.gif';
+    if (!wp_mkdir_p($dir) || @file_put_contents($dir . '/' . $a, $b) !== strlen($b)) return new WP_Error('gif', 'No pude guardar el GIF. Envía tu reseña sin él o inténtalo más tarde.');
+    if (!is_file($dir . '/index.html')) @file_put_contents($dir . '/index.html', '');
+    return $a;
 }
 function patito_club_gesto($r) {
     global $wpdb; $yo = patito_club_quien($r); $id = (int) $r->get_param('id'); $q = $r->get_param('tipo'); $g = patito_club_t(true); $t = patito_club_t();
@@ -143,7 +189,7 @@ function patito_club_mias($r) {
     global $wpdb; $yo = patito_club_quien($r); if ($yo === '') return patito_club_da(array('items' => array()));
     return patito_club_da(array('items' => patito_club_items($wpdb->get_results($wpdb->prepare('SELECT * FROM ' . patito_club_t() . ' WHERE duena=%s ORDER BY fecha DESC LIMIT 200', $yo)), true)));
 }
-function patito_club_quita($id) { global $wpdb; $wpdb->delete(patito_club_t(true), array('resena' => $id)); return $wpdb->delete(patito_club_t(), array('id' => $id)); }
+function patito_club_quita($id) { global $wpdb; patito_gif_borra($wpdb->get_var($wpdb->prepare('SELECT gif FROM ' . patito_club_t() . ' WHERE id=%d', $id))); $wpdb->delete(patito_club_t(true), array('resena' => $id)); return $wpdb->delete(patito_club_t(), array('id' => $id)); }
 function patito_club_borrar($r) {
     global $wpdb; $yo = patito_club_quien($r);
     $id = $yo === '' ? 0 : (int) $wpdb->get_var($wpdb->prepare('SELECT id FROM ' . patito_club_t() . ' WHERE id=%d AND duena=%s', (int) $r->get_param('id'), $yo));
@@ -175,12 +221,15 @@ function patito_club_panel() {
     echo '<div class="wrap"><h1>Club de Patito</h1><p>Nada se muestra en la app hasta que lo apruebes.</p>';
     if (isset($av[$_GET['listo'] ?? ''])) echo '<div class="notice notice-success is-dismissible"><p>' . esc_html($av[$_GET['listo']]) . '</p></div>';
     echo '<ul class="subsubsub"><li><a href="' . esc_url(admin_url('admin.php?page=patito-club')) . '"' . ($ver === 'revisar' ? ' class="current"' : '') . '>Por revisar <span class="count">(' . $n['revisar'] . ')</span></a> | </li><li><a href="' . esc_url(admin_url('admin.php?page=patito-club&ver=visible')) . '"' . ($ver === 'visible' ? ' class="current"' : '') . '>En la app <span class="count">(' . $n['visible'] . ')</span></a> | </li><li><a href="' . esc_url(admin_url('admin.php?page=patito-club&ver=portadas')) . '"' . ($ver === 'portadas' ? ' class="current"' : '') . '>Portadas <span class="count">(' . patito_foto_cuantas() . ' por revisar)</span></a></li></ul>';
-    echo '<style>.pcl{clear:both;max-width:1000px}.pcl .f{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:14px;margin:0 0 10px}.pcl img,.pcl .s{width:62px;height:93px;object-fit:cover;border-radius:5px;background:#f6e4ec;flex:none}.pcl .c{flex:1;min-width:0;overflow-wrap:anywhere}.pcl .e{color:#b8860b;letter-spacing:1px}.pcl .m{display:inline-block;background:#f6e4ec;color:#8a3f64;border-radius:99px;padding:1px 9px;font-size:12px;margin:6px 4px 0 0}.pcl .m.r{background:#fbeaea;color:#a02c2c;font-weight:600}.pcl p{margin:6px 0;white-space:pre-line}.pcl form{display:flex;gap:6px;flex-wrap:wrap}.pcl .b{color:#a02c2c!important;border-color:#d9a3a3!important}@media(max-width:700px){.pcl .f{flex-wrap:wrap}.pcl form{width:100%}.pcl form button{flex:1}}</style><div class="pcl">';
+    echo '<style>.pcl{clear:both;max-width:1000px}.pcl .f{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:14px;margin:0 0 10px}.pcl img,.pcl .s{width:62px;height:93px;object-fit:cover;border-radius:5px;background:#f6e4ec;flex:none}.pcl img.k{width:80px;height:80px;background:none;margin-right:4px}.pcl img.g{width:auto;height:150px;max-width:100%;object-fit:contain}.pcl .c{flex:1;min-width:0;overflow-wrap:anywhere}.pcl .e{color:#b8860b;letter-spacing:1px}.pcl .m{display:inline-block;background:#f6e4ec;color:#8a3f64;border-radius:99px;padding:1px 9px;font-size:12px;margin:6px 4px 0 0}.pcl .m.r{background:#fbeaea;color:#a02c2c;font-weight:600}.pcl p{margin:6px 0;white-space:pre-line}.pcl form{display:flex;gap:6px;flex-wrap:wrap}.pcl .b{color:#a02c2c!important;border-color:#d9a3a3!important}@media(max-width:700px){.pcl .f{flex-wrap:wrap}.pcl form{width:100%}.pcl form button{flex:1}}</style><div class="pcl">';
     if ($ver === 'portadas') { patito_foto_panel(); echo '</div></div>'; return; }
     if (!$f) echo '<div class="f"><div class="c">' . ($ver === 'revisar' ? 'No hay reseñas por revisar. 🐥' : 'Todavía no hay reseñas en la app.') . '</div></div>';
     foreach ($f as $x) {
         $m = array(); if ($x->spoiler) $m[] = 'Spoiler'; if ($x->adulto) $m[] = '+18'; foreach (array_filter(explode('|', $x->generos)) as $k) if (isset($gen[$k])) $m[] = $gen[$k];
         echo '<div class="f">' . ($x->portada ? '<img src="' . esc_url($x->portada) . '" alt="" loading="lazy">' : '<div class="s"></div>') . '<div class="c"><strong>' . esc_html($x->titulo) . '</strong> · ' . esc_html($x->autora) . '<br><span class="e">' . str_repeat('★', (int) $x->estrellas) . (fmod($x->estrellas, 1) ? '½' : '') . '</span> por <strong>' . esc_html($x->apodo) . '</strong> · ' . esc_html(get_date_from_gmt($x->fecha, 'j M Y, H:i')) . '<p>' . esc_html($x->resena) . '</p>';
+        foreach (array_intersect(PATITO_STK, explode('|', $x->stickers)) as $k) echo '<img class="k" src="' . esc_url(plugins_url('app/lecturas/stickers/' . $k . '.webp', __FILE__)) . '" alt="">';
+        if ($x->gif) echo '<img class="k g" src="' . esc_url(patito_gif_url($x->gif)) . '" alt="GIF" loading="lazy">';
+        if ($x->stickers || $x->gif) echo '<br>';
         if ($x->rep) echo '<span class="m r">' . (int) $x->rep . ((int) $x->rep === 1 ? ' reporte' : ' reportes') . '</span>';
         foreach ($m as $y) echo '<span class="m">' . esc_html($y) . '</span>';
         echo '</div><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="patito_club"><input type="hidden" name="id" value="' . (int) $x->id . '"><input type="hidden" name="ver" value="' . esc_attr($ver) . '">' . wp_nonce_field('patito_club_' . $x->id, '_wpnonce', true, false);

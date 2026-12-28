@@ -1,0 +1,17 @@
+<script>
+/* Tema claro, oscuro o igual al teléfono. Va en las tres pantallas, antes de pintar */
+(function () {
+  var K = 'patito-lector:tema', h = document.documentElement, m = matchMedia('(prefers-color-scheme: dark)'), mem = '';
+  function lee() { var t = mem; try { t = localStorage.getItem(K) || t; } catch (e) {} return t === 'light' || t === 'dark' ? t : 'auto'; }
+  function pon() {
+    var t = lee(), o = t === 'dark' || (t === 'auto' && m.matches); h.dataset.theme = o ? 'dark' : 'light';
+    var c = document.querySelector('meta[name=theme-color]'); if (c) { if (!c.dataset.c) c.dataset.c = c.content; c.content = o ? (document.getElementById('fab') || /lecturas/.test(location.pathname) ? '#6d3d56' : '#221d20') : c.dataset.c; }
+    document.querySelectorAll('[data-tema-boton]').forEach(function (b) { b.textContent = o ? '☀️' : '🌙'; b.setAttribute('aria-label', o ? 'Cambiar a modo día' : 'Cambiar a modo noche'); });
+    document.querySelectorAll('[data-tema]').forEach(function (b) { b.classList.toggle('on', b.dataset.tema === t); b.setAttribute('aria-pressed', b.dataset.tema === t); });
+  }
+  function elige(t) { mem = t; try { localStorage.setItem(K, t); } catch (e) {} pon(); }
+  window.pintaTema = pon; pon();
+  if (m.addEventListener) m.addEventListener('change', pon); addEventListener('storage', pon); addEventListener('pageshow', pon); addEventListener('DOMContentLoaded', pon);
+  document.addEventListener('click', function (ev) { var b = ev.target.closest('[data-tema-boton],[data-tema]'); if (b) elige(b.dataset.tema || (h.dataset.theme === 'dark' ? 'light' : 'dark')); });
+})();
+</script>

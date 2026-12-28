@@ -18,7 +18,7 @@ ed('sw.js',("url.origin !== location.origin) return;","url.origin !== location.o
 # importar desde otras apps y mostrar los leídos sin fecha
 t=open(os.path.join(A,'lecturas/index.html')).read()
 i=t.index("  $('#importFile').addEventListener('change'");j=t.index('  let tt;\n',i)
-open(os.path.join(A,'lecturas/index.html'),'w').write(t[:i]+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-importar.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-fotos.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-mover.js')).read()+'\n'+t[j:])
+open(os.path.join(A,'lecturas/index.html'),'w').write(t[:i]+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-importar.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-extra.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-fotos.js')).read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-mover.js')).read()+'\n'+t[j:])
 ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","reading.length && (allYears || year === thisYear)"),
 ('<button data-tab="stats">','<button data-tab="club"><span class="ic">💬</span>Club</button>\n  <button data-tab="all"><span class="ic">📖</span>Todos</button>\n  <button data-tab="stats">'),
 ("tbr: 'Por leer', stats:","tbr: 'Por leer', all: 'Todos', club: 'Club', stats:"),
@@ -39,16 +39,35 @@ ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","re
 (' accept="application/json,.json"',''),
 ("esperando en tu pila</div>`;","esperando en tu pila${all.length ? ' · <button class=\"link\" data-mover>¿Ya leíste algunos?</button>' : ''}</div>`;"),
 ("editing.cover = d; drawForm(); toast('Portada lista 📷');","editing.cover = d; delete editing.pc; preguntaFoto(editing); drawForm(); toast('Portada lista 📷');"),
-("          </details>\n        </div>\n      </div>\n      <div class=\"actions\">","          </details>\n        </div>\n      </div>\n      ${esFoto(e) ? cajaFoto('fCompartir', e.pf) : ''}\n      <div class=\"actions\">"),
+("          </details>\n        </div>\n      </div>\n      <div class=\"actions\">","          </details>\n        </div>\n      </div>\n      ${esFoto(e) ? cajaFoto('fCompartir', e.pf) : ''}\n      ${s === 'read' || s === 'dnf' ? cajaClub(e) : ''}\n      <div class=\"actions\">"),
+("      <label class=\"f\">Portada</label>\n","      ${s === 'tbr' ? '' : cajaFormato(e)}\n      <label class=\"f\">Portada</label>\n"),
+("$('#fTitle').focus(); return; }\n","$('#fTitle').focus(); return; }\n    const paraClub = revisaClub(e); if (paraClub === false) return;\n    if (!e.formato) delete e.formato; if (!okStk(e.stickers).length) delete e.stickers;\n"),
+("    if (b.pages) facts.push(`${b.pages} páginas`);\n","    if (b.pages) facts.push(`${b.pages} páginas`);\n    if (FORMATOS[b.formato]) facts.push(FORMATOS[b.formato].join(' '));\n"),
+("${esc(b.review)}</div>` : ''}\n","${esc(b.review)}</div>` : ''}${verStk(b.stickers)}${verGif(b.gif)}\n"),
+("  function viewMore() {\n    const total = db.books.length;\n    main.innerHTML = `\n","  function viewMore() {\n    setTimeout(pintaTema);\n    const total = db.books.length;\n    main.innerHTML = `\n      <div class=\"card\"><h3>🌗 Apariencia</h3><div class=\"seg\" role=\"group\" aria-label=\"Apariencia\"><button data-tema=\"light\">☀️ Día</button><button data-tema=\"dark\">🌙 Noche</button><button data-tema=\"auto\">Automático</button></div><p class=\"hint\">Automático usa el mismo modo que tu teléfono.</p></div>\n"),
 ("    if ($('#fPriority')) e.priority","    if ($('#fCompartir')) e.pf = $('#fCompartir').checked;\n    if ($('#fPriority')) e.priority"),
 ("    if (e.id) {\n      const i = db.books.findIndex(b => b.id === e.id);\n","    if (e.id) {\n      const i = db.books.findIndex(b => b.id === e.id), era = db.books[i];\n      if (era.pc && (!e.pf || !esFoto(e) || e.title !== era.title || e.author !== era.author)) { dejarDeCompartir(era); delete e.pc; }\n"),
-("    toast(msg);\n    completarPortadas();\n","    toast(msg);\n    completarPortadas(); subirFotos();\n"),
+("    toast(msg);\n    completarPortadas();\n","    toast(msg);\n    completarPortadas(); subirFotos(); if (paraClub) publicarGuardado(paraClub, e.id);\n"),
 ("b.status === 'read' && b.finished) : readIn(year)","b.status === 'read') : readIn(year)"),
 ("list.sort((a, b) => b.finished.localeCompare(a.finished))","list.sort((a, b) => (b.finished || '').localeCompare(a.finished || ''))"),
 ("const k = b.finished.slice(0, 7);","const k = (b.finished || '').slice(0, 7);"),
 ("${MONTH_NAMES[+g.k.slice(5, 7) - 1]}${allYears ? ' ' + g.k.slice(0, 4) : ''}","${g.k ? MONTH_NAMES[+g.k.slice(5, 7) - 1] + (allYears ? ' ' + g.k.slice(0, 4) : '') : 'Sin fecha de término'}"),
 ('<span class="label">Librero ${year}</span>',"<span class=\"label\">Librero${allYears ? '' : ' ' + year}</span>"),
 ('<details class="fold paste">','<p class="hint" style="margin:12px 0 0">Importar acepta la copia de Patito Lector, tu biblioteca de Bookmory (.md) y listas CSV de Goodreads, StoryGraph u otras apps. ¿Te faltan libros? Importa el mismo archivo otra vez: entran los que faltan y no se repite ninguno.</p>\n        <details class="fold paste">'))
+# stickers y tema claro/oscuro en las tres pantallas
+AQ=os.path.dirname(os.path.abspath(__file__));shutil.copytree(os.path.join(AQ,'stickers'),os.path.join(A,'lecturas/stickers'))
+ed('sw.js',("'lecturas/bookmory.js',","'lecturas/bookmory.js', "+', '.join("'lecturas/stickers/"+f+"'" for f in sorted(os.listdir(os.path.join(AQ,'stickers'))))+','))
+TE=open(os.path.join(AQ,'app-tema.html')).read()
+def oscuro(f):
+    t=open(os.path.join(A,f)).read()
+    t,n=re.subn(r'  @media \(prefers-color-scheme: dark\) \{\n    (:root|\.bookcase) (\{.*?\})\n  \}\n',lambda m:'  '+(':root[data-theme=dark]' if m[1]==':root' else '[data-theme=dark] '+m[1])+' '+m[2]+'\n',t,flags=re.S)
+    assert n and 'prefers-color-scheme: dark)' not in t,f
+    open(os.path.join(A,f),'w').write(t)
+oscuro('index.html');oscuro('lecturas/index.html')
+SC='<style>:root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}</style>\n'
+ed('index.html',('</head>',SC+TE+'<style>.tema{position:absolute;z-index:3;top:calc(14px + var(--safe-top));right:16px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}</style>\n</head>'),('<div class="glow"','<button class="tema" data-tema-boton aria-label="Cambiar a modo noche">🌙</button>\n<div class="glow"'))
+ed('lecturas/index.html',('</head>',SC+TE+'</head>'))
+ed('pomodoro/index.html',('</head>',TE+'</head>'))
 for r,_,fs in os.walk(A):
     for f in fs:
         if f.endswith('.html'):

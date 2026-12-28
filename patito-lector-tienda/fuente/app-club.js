@@ -78,7 +78,7 @@
   const busca0 = id => [...club.items, ...((club.libro && club.libro.datos) || { items: [] }).items, ...club.mias].filter(x => x.id === id);
   function hoja(h) { viewing = editing = null; $('#sheet').innerHTML = '<div class="grip"></div>' + h; $('#sheet').scrollTop = 0; $('#sheetBg').classList.add('open'); $('#sheet').classList.add('open'); }
   const LAS_REGLAS = `<ul class="cl-l"><li>El Club es para personas de ${EDAD_CLUB} años o más.</li><li>Habla del libro con respeto. Puede no gustarte, sin atacar a nadie.</li><li>Avisa si cuentas partes importantes o si es para mayores de 18.</li><li>No pongas tu nombre completo, dirección, teléfono ni enlaces.</li><li>Escribe con tus palabras: no copies reseñas ajenas.</li></ul>
-    <p class="hint">Patito revisa cada reseña antes de mostrarla. Se guardan en patitolector.cl tu reseña, tus estrellas, tu apodo y los datos del libro. El resto de tu librero sigue solo en tu teléfono. Puedes borrar tu reseña cuando quieras.</p>`;
+    <p class="hint">Patito revisa cada reseña antes de mostrarla. Se guardan en patitolector.cl tu reseña, tus estrellas, tu apodo y los datos del libro. El resto de tu librero no se comparte con nadie. Puedes borrar tu reseña cuando quieras.</p>`;
   const verReglas = () => hoja(`<h2 class="serif">Reglas del Club</h2>${LAS_REGLAS}<div class="actions"><button class="btn primary" data-act="cancel">Entendido</button></div>`);
   function elegirLibro() {
     const l = db.books.filter(b => b.status === 'read').sort((a, b) => !!b.review - !!a.review || (b.finished || '').localeCompare(a.finished || ''));

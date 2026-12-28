@@ -28,7 +28,7 @@ ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","re
 ('<div class="sheet-bg" id="sheetBg">','<div id="portadas" role="status" hidden></div>\n<div class="sheet-bg" id="sheetBg">'),
 ('<div class="actions"><button class="btn ghost" data-act="cancel">Cerrar</button>',"${b.status === 'read' ? '<button class=\"btn ghost\" style=\"width:100%;margin-top:14px\" data-cl=\"recomendar1\">💬 Recomendar en el Club</button>' : ''}\n        <div class=\"actions\"><button class=\"btn ghost\" data-act=\"cancel\">Cerrar</button>"),
 ("tab = b.dataset.tab; query = '';","tab = b.dataset.tab; club.vista = 'muro'; club.libro = null; query = '';"),
-("  nav.tabs {",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.css')).read()+"  #portadas { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + var(--safe-bottom)); z-index: 5; background: #1f7790; color: #fff8ea; border-radius: 99px; padding: 8px 16px; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18); }\n  #portadas[hidden] { display: none; }\n  nav.tabs {"),
+("  nav.tabs {",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.css')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-premium.css')).read()+"  #portadas { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + var(--safe-bottom)); z-index: 5; background: #1f7790; color: #fff8ea; border-radius: 99px; padding: 8px 16px; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18); }\n  #portadas[hidden] { display: none; }\n  nav.tabs {"),
 ("    render();\n    toast(msg);\n","    render();\n    toast(msg);\n    completarPortadas();\n"),("[fromGoogle, fromOpenLibrary]","[fromPatito, fromGoogle, fromOpenLibrary]"),("blocked === 2 ?","blocked === 3 ?"),
 ("    list.sort((a, b) => (b.lang === 'es') - (a.lang === 'es'));\n","    if (!list[0].isbn) list.sort((a, b) => (b.lang === 'es') - (a.lang === 'es'));\n"),
 ("    e.cover = b.cover || e.cover;\n","    e.cover = b.cover || ''; e.isbn = b.isbn || ''; delete e.cv; delete e.auto; e.elegido = true;\n"),("    toast('Datos completados ✨');\n","    elegido(e);\n    toast('Datos completados ✨');\n"),
@@ -54,6 +54,9 @@ ed('lecturas/index.html',("reading.length && year === thisYear && !allYears","re
 ("${MONTH_NAMES[+g.k.slice(5, 7) - 1]}${allYears ? ' ' + g.k.slice(0, 4) : ''}","${g.k ? MONTH_NAMES[+g.k.slice(5, 7) - 1] + (allYears ? ' ' + g.k.slice(0, 4) : '') : 'Sin fecha de término'}"),
 ('<span class="label">Librero ${year}</span>',"<span class=\"label\">Librero${allYears ? '' : ' ' + year}</span>"),
 ('<details class="fold paste">','<p class="hint" style="margin:12px 0 0">Importar acepta la copia de Patito Lector, tu biblioteca de Bookmory (.md) y listas CSV de Goodreads, StoryGraph u otras apps. ¿Te faltan libros? Importa el mismo archivo otra vez: entran los que faltan y no se repite ninguno.</p>\n        <details class="fold paste">'))
+# Premium: lo que se agrega a cada vista, y «hoy» según la hora de la persona y no la de Londres
+ed('lecturas/index.html',("Tus datos se guardan solo en este dispositivo.","${premium() && pase.permiso ? 'Tus datos se guardan en este dispositivo y en tu copia semanal.' : 'Tus datos se guardan solo en este dispositivo.'}"),("  let tt;\n",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-premium.js')).read()+"\n  let tt;\n"),("stats: viewStats, more: viewMore })[tab]();","stats: viewStats, more: viewMore })[tab]();\n    extras();"),
+("const today = () => new Date().toISOString().slice(0, 10);","const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };"))
 # stickers y tema claro/oscuro en las tres pantallas
 AQ=os.path.dirname(os.path.abspath(__file__));shutil.copytree(os.path.join(AQ,'stickers'),os.path.join(A,'lecturas/stickers'))
 ed('sw.js',("'lecturas/bookmory.js',","'lecturas/bookmory.js', "+', '.join("'lecturas/stickers/"+f+"'" for f in sorted(os.listdir(os.path.join(AQ,'stickers'))))+','))
@@ -75,7 +78,7 @@ for r,_,fs in os.walk(A):
 php=re.search(r"r'''(<\?php.*?)'''",G('show',R+':tools/wordpress-plugin.py').decode(),re.S)[1]
 for a,b in(('Version: 1.0.0','Version: '+V),("plugins_url('app/', __FILE__)","plugins_url('app/index.html', __FILE__)")):
     assert php.count(a)==1,a;php=php.replace(a,b)
-open(os.path.join(P,'patito-lector-app.php'),'w').write(php.rstrip()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.php')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.php')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-fotos.php')).read())
+open(os.path.join(P,'patito-lector-app.php'),'w').write(php.rstrip()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.php')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.php')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-fotos.php')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-premium.php')).read())
 Z=os.path.join(S,'patito-lector-app.zip')
 with zipfile.ZipFile(Z,'w',zipfile.ZIP_DEFLATED) as z:
     for r,_,fs in os.walk(P):

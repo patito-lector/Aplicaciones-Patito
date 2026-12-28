@@ -116,7 +116,7 @@
     if (!text) return aviso('No hay nada para importar', 'El archivo está vacío, o todavía no pegaste tus datos.');
     let libros = null, metas = {};
     if (/^[\[{]/.test(text)) {
-      try { const d = JSON.parse(text); libros = Array.isArray(d) ? d : d.books; metas = d.goals || {}; }
+      try { const d = JSON.parse(text); libros = Array.isArray(d) ? d : d.books; metas = d.goals || {}; sumaExtras(d); }
       catch (e) { return aviso('Los datos llegaron cortados', 'Falta una parte del final, algo que pasa al copiar textos muy largos en el teléfono. Usa <b>Importar</b> y elige el archivo completo.'); }
     } else if (/\n## \d+\. /.test('\n' + text)) libros = deBookmory('\n' + text.replace(/\r\n/g, '\n'));
     else libros = deCsv(text);

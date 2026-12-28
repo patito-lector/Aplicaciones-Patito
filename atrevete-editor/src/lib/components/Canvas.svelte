@@ -1,0 +1,62 @@
+<!-- Vista previa. Usa un iframe por dos razones: los estilos del editor no se
+     mezclan con los de la página, y los prefijos md:, lg:... responden al ancho
+     del iframe, así que la vista móvil es real.
+     Dentro corre @tailwindcss/browser, que genera el CSS de cualquier clase en
+     el momento en que aparece. Es solo para editar, no para el sitio público. -->
+<script lang="ts">
+  import tailwindUrl from '@tailwindcss/browser?url';
+  import { mount, unmount } from 'svelte';
+  import { editor } from '../editor/editor.svelte';
+  import PageView from './PageView.svelte';
+
+  let { width }: { width: string } = $props();
+  let frame: HTMLIFrameElement;
+  let doc = $state.raw<Document | null>(null);
+
+  const srcdoc = `<!doctype html><html><head><meta charset="utf-8">
+    <style type="text/tailwindcss">@import "tailwindcss";</style>
+    <style id="page-css"></style>
+    <style>
+      [data-node-id] { cursor: pointer; }
+      [data-node-id]:hover { outline: 1px dashed #60a5fa; outline-offset: -1px; }
+      [data-node-id][data-selected] { outline: 2px solid #2563eb; outline-offset: -2px; }
+      section:empty, div:empty { min-height: 4rem; background: repeating-linear-gradient(45deg, #0000 0 8px, #0001 8px 16px); }
+      iframe, video { pointer-events: none; }
+    </style>
+    <script src="${tailwindUrl}"><\/script></head><body></body></html>`;
+
+  // El click selecciona en vez de seguir enlaces o enviar formularios.
+  function select(event: MouseEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    const target = (event.target as Element).closest?.('[data-node-id]');
+    editor.selectedId = target?.getAttribute('data-node-id') ?? null;
+  }
+
+  $effect(() => {
+    if (!doc) return;
+    const view = mount(PageView, { target: doc.body });
+    doc.addEventListener('click', select, true);
+    return () => {
+      void unmount(view);
+    };
+  });
+
+  // Idioma, tema y CSS propio de la página.
+  $effect(() => {
+    if (!doc || !editor.page) return;
+    const { lang, theme_slug, local_styles, specs } = editor.page;
+    doc.documentElement.lang = lang;
+    doc.documentElement.dataset.theme = theme_slug ?? '';
+    doc.getElementById('page-css')!.textContent = [specs.styles.custom, local_styles].filter(Boolean).join('\n');
+  });
+</script>
+
+<iframe
+  bind:this={frame}
+  {srcdoc}
+  title="Vista previa"
+  class="mx-auto h-full max-w-full bg-white shadow"
+  style:width
+  onload={() => (doc = frame.contentDocument)}
+></iframe>

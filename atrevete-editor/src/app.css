@@ -1,0 +1,11 @@
+/* Estilos de la interfaz del editor. La página del cliente vive en un iframe
+   y no comparte estos estilos (ver Canvas.svelte). */
+@import 'tailwindcss';
+
+@layer components {
+  .field { @apply w-full rounded border border-stone-300 bg-white px-2 py-1.5 text-sm; }
+  .label { @apply mb-1 block text-xs font-medium text-stone-600; }
+  .btn { @apply cursor-pointer rounded border border-stone-300 bg-white px-2.5 py-1.5 text-sm hover:bg-stone-100 disabled:cursor-default disabled:opacity-40; }
+  .btn-primary { @apply border-stone-900 bg-stone-900 text-white hover:bg-stone-700; }
+  .panel-title { @apply mb-2 text-sm font-semibold; }
+}

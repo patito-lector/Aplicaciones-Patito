@@ -18,13 +18,7 @@
 
   const getAttribute = (name: string) => node.attributes?.find((a) => a.name === name)?.value ?? '';
 
-  function setAttribute(name: string, value: string) {
-    editor.updateNode(node.id, (n) => {
-      const existing = n.attributes?.find((a) => a.name === name);
-      if (existing) existing.value = value;
-      else n.attributes = [...(n.attributes ?? []), { name, value }];
-    }, `attr:${node.id}:${name}`);
-  }
+  const setAttribute = (name: string, value: string) => editor.setAttribute(node.id, name, value);
 
   function addAttribute(event: SubmitEvent) {
     event.preventDefault();

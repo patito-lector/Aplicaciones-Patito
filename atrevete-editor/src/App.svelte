@@ -1,6 +1,8 @@
 <script lang="ts">
   import BlockPalette from './lib/components/BlockPalette.svelte';
   import Canvas from './lib/components/Canvas.svelte';
+  import ContentInspector from './lib/components/ContentInspector.svelte';
+  import ContentList from './lib/components/ContentList.svelte';
   import NodeInspector from './lib/components/NodeInspector.svelte';
   import PageInspector from './lib/components/PageInspector.svelte';
   import Tree from './lib/components/Tree.svelte';
@@ -30,14 +32,20 @@
 
   <div class="grid min-h-0 flex-1 grid-cols-[16rem_1fr_20rem]">
     <aside class="overflow-y-auto border-r border-stone-300 bg-white p-4">
-      <BlockPalette />
-      <h2 class="panel-title mt-6">Estructura</h2>
-      <Tree nodes={editor.nodes} />
+      {#if editor.clientMode}
+        <ContentList />
+      {:else}
+        <BlockPalette />
+        <h2 class="panel-title mt-6">Estructura</h2>
+        <Tree nodes={editor.nodes} />
+      {/if}
     </aside>
     <main class="min-w-0 p-4"><Canvas {width} /></main>
     <aside class="overflow-y-auto border-l border-stone-300 bg-white p-4">
       {#if editor.selected}
-        {#key editor.selected.id}<NodeInspector node={editor.selected} />{/key}
+        {#key editor.selected.id}
+          {#if editor.clientMode}<ContentInspector node={editor.selected} />{:else}<NodeInspector node={editor.selected} />{/if}
+        {/key}
       {:else if editor.page}
         <PageInspector page={editor.page} />
       {/if}

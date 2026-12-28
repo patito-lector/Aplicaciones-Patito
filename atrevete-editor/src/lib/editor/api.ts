@@ -2,12 +2,21 @@
 // Hoy guarda en el navegador para poder probar el editor sin backend:
 //   /                      abre la página de ejemplo
 //   /?plantilla=vainilla   abre public/plantillas/vainilla/page.json
+//   ...&modo=cliente       solo permite editar textos, fotos y enlaces
 // Para conectarlo a Go, reemplaza el contenido de estas funciones por fetch()
 // a tus rutas; el resto del editor no cambia.
 import { normalizePage, type Page } from '../model/page';
 import { demoPage } from './demoPage';
 
-const template = new URLSearchParams(location.search).get('plantilla')?.replace(/[^\w-]/g, '') ?? '';
+const params = new URLSearchParams(location.search);
+
+/**
+ * Decide qué interfaz se muestra; no es una medida de seguridad. Con Go, el rol
+ * debe venir de la sesión, y el servidor debe rechazar lo que no corresponda.
+ */
+export const clientMode = params.get('modo') === 'cliente';
+
+const template = params.get('plantilla')?.replace(/[^\w-]/g, '') ?? '';
 const KEY = `atrevete-editor:page:${template}`;
 
 async function fetchFile(path: string, type: string): Promise<Response> {

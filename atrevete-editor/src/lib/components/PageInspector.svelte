@@ -12,17 +12,20 @@
     ['description', 'Descripción para buscadores'],
     ['keywords', 'Palabras clave'],
   ] as const;
+  // El cliente solo cambia lo que ven los buscadores, no la dirección ni el estado.
+  const fields = FIELDS.filter(([key]) => !editor.clientMode || key === 'title' || key === 'description');
   const STATUSES: Record<PageStatus, string> = { draft: 'Borrador', private: 'Privada', published: 'Publicada' };
 </script>
 
 <h2 class="panel-title">Página</h2>
 <div class="space-y-3">
-  {#each FIELDS as [key, label] (key)}
+  {#each fields as [key, label] (key)}
     <label class="block">
       <span class="label">{label}</span>
       <input class="field" value={page[key] ?? ''} oninput={(e) => { const value = e.currentTarget.value; editor.change((p) => (p[key] = value), `page:${key}`); }} />
     </label>
   {/each}
+  {#if !editor.clientMode}
   <label class="block">
     <span class="label">Estado</span>
     <select class="field" value={page.status} onchange={(e) => { const value = e.currentTarget.value as PageStatus; editor.change((p) => (p.status = value)); }}>
@@ -33,4 +36,5 @@
     <summary class="cursor-pointer text-sm">Ver JSON</summary>
     <pre class="mt-2 overflow-auto rounded bg-stone-100 p-2 text-xs">{JSON.stringify(page, null, 2)}</pre>
   </details>
+  {/if}
 </div>

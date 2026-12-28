@@ -30,6 +30,7 @@ del iframe directamente ni se lee la página desde él.
 | `model/page.ts` | Tipos equivalentes a los structs de Go |
 | `model/tree.ts` | Insertar, mover, duplicar y eliminar nodos |
 | `model/safety.ts` | Etiquetas y atributos permitidos en la vista previa |
+| `model/content.ts` | Qué puede editar un cliente |
 | `model/importHtml.ts` | Convierte HTML pegado en nodos |
 | `blocks/blocks.ts` | Catálogo de bloques |
 | `blocks/styleControls.ts` | Controles visuales de estilo |
@@ -108,6 +109,20 @@ Qué revisar en cada plantilla:
   convertir quedan copiados en cada lugar. Los de contacto deberían venir de `SiteIdentity`.
 - **JavaScript**: no se convierte. Va aparte, como `Snippet` de tipo `behavior`.
 
+## Modo cliente
+
+Con `&modo=cliente` en la dirección solo se editan textos, fotos y enlaces. No aparecen
+bloques, estructura, estilos ni atributos, y el estado bloquea insertar, mover, duplicar y
+eliminar. La regla está en `model/content.ts`.
+
+Esto ordena la interfaz, pero **no protege los datos**: cualquiera puede quitar el parámetro o
+llamar a la API. Al guardar, Go debe tomar el rol de la sesión, comparar el árbol recibido con
+el guardado y aceptar de un cliente solo diferencias en:
+
+- `value` de los nodos `text`;
+- `src` y `alt` de `<img>`, y `href` de `<a>`;
+- `title` y `description` de la página.
+
 ## Tailwind
 
 - **En el editor**, `@tailwindcss/browser` genera dentro del iframe el CSS de cualquier
@@ -145,6 +160,5 @@ Qué revisar en cada plantilla:
 3. Subir imágenes (hoy se escribe la URL en `src`).
 4. Arrastrar y soltar bloques. `tree.ts` ya separa la lógica; falta una operación
    «mover a otro padre».
-5. Marcar partes bloqueadas de una plantilla, para que el cliente edite el contenido sin
-   romper el diseño. Requiere acordar un campo nuevo en `Node`.
+5. Aplicar en Go la regla del modo cliente, con el rol tomado de la sesión.
 6. Estilos por tamaño de pantalla en los controles (hoy, `md:` y `lg:` se escriben a mano).

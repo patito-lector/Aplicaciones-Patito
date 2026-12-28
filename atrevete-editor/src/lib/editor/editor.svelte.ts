@@ -2,14 +2,17 @@
 // Los componentes leen de aquí y modifican la página SIEMPRE con change(),
 // para que deshacer/rehacer funcione.
 import type { Node, Page } from '../model/page';
+import { contentOf } from '../model/content';
 import * as tree from '../model/tree';
-import { loadPage, loadTheme, savePage } from './api';
+import { clientMode, loadPage, loadTheme, savePage } from './api';
 
 const HISTORY_LIMIT = 100;
 /** Cambios seguidos al mismo campo dentro de este lapso cuentan como uno. */
 const MERGE_MS = 800;
 
 class Editor {
+  /** Modo cliente: la estructura y los estilos están bloqueados. */
+  readonly clientMode = clientMode;
   page = $state<Page | null>(null);
   selectedId = $state<string | null>(null);
   /** CSS del tema (theme_slug) que usa la vista previa. */
@@ -26,6 +29,11 @@ class Editor {
   selected = $derived(this.selectedId ? (tree.locate(this.nodes, this.selectedId)?.node ?? null) : null);
   canUndo = $derived(this.#past.length > 0);
   canRedo = $derived(this.#future.length > 0);
+
+  /** Selecciona un nodo; en modo cliente, el contenido editable al que pertenece. */
+  select(id: string | null) {
+    this.selectedId = id && this.clientMode ? (contentOf(this.nodes, id)?.id ?? null) : id;
+  }
 
   /**
    * Modifica la página y guarda el estado anterior en el historial.
@@ -51,8 +59,18 @@ class Editor {
     }, mergeKey);
   }
 
+  setAttribute(id: string, name: string, value: string) {
+    this.updateNode(id, (node) => {
+      const existing = node.attributes?.find((a) => a.name === name);
+      if (existing) existing.value = value;
+      else node.attributes = [...(node.attributes ?? []), { name, value }];
+    }, `attr:${id}:${name}`);
+  }
+
+  // Lo que sigue cambia la estructura: no disponible en modo cliente.
+
   insert(nodes: Node[]) {
-    if (!nodes.length) return;
+    if (this.clientMode || !nodes.length) return;
     const target = this.selectedId;
     this.change((page) => {
       // Tras un elemento no contenedor, cada inserción queda pegada a él:
@@ -64,15 +82,18 @@ class Editor {
   }
 
   remove(id: string) {
+    if (this.clientMode) return;
     this.change((page) => tree.remove(page.specs.structure, id));
     this.selectedId = null;
   }
 
   move(id: string, delta: -1 | 1) {
+    if (this.clientMode) return;
     this.change((page) => tree.move(page.specs.structure, id, delta));
   }
 
   duplicate(id: string) {
+    if (this.clientMode) return;
     this.change((page) => {
       this.selectedId = tree.duplicate(page.specs.structure, id);
     });

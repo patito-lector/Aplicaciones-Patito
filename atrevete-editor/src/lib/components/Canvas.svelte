@@ -17,8 +17,8 @@
     <style type="text/tailwindcss" id="theme-css">@import "tailwindcss";</style>
     <style id="page-css"></style>
     <style>
-      [data-node-id] { cursor: pointer; }
-      [data-node-id]:hover { outline: 1px dashed #60a5fa; outline-offset: -1px; }
+      [data-editable] { cursor: pointer; }
+      [data-editable]:hover { outline: 1px dashed #60a5fa; outline-offset: -1px; }
       [data-node-id][data-selected] { outline: 2px solid #2563eb; outline-offset: -2px; }
       /* Solo cajas vacías sin estilos: las decorativas de una plantilla no se tocan. */
       div:empty:is([class=""], :not([class])):not([style]) { min-height: 4rem; background: repeating-linear-gradient(45deg, #0000 0 8px, #0001 8px 16px); }
@@ -31,7 +31,7 @@
     event.preventDefault();
     event.stopPropagation();
     const target = (event.target as Element).closest?.('[data-node-id]');
-    editor.selectedId = target?.getAttribute('data-node-id') ?? null;
+    editor.select(target?.getAttribute('data-node-id') ?? null);
   }
 
   $effect(() => {
@@ -41,6 +41,15 @@
     return () => {
       void unmount(view);
     };
+  });
+
+  // Al elegir algo en un panel, la vista previa se desplaza hasta mostrarlo.
+  $effect(() => {
+    if (!doc || !editor.selectedId) return;
+    const element = doc.querySelector(`[data-node-id="${CSS.escape(editor.selectedId)}"]`);
+    if (!element) return;
+    const { top, bottom } = element.getBoundingClientRect();
+    if (bottom < 0 || top > doc.documentElement.clientHeight) element.scrollIntoView({ block: 'center' });
   });
 
   $effect(() => {

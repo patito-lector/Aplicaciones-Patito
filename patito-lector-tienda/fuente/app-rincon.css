@@ -19,6 +19,9 @@
 #app.solo #stage{transform:translateY(var(--baja))}#app.solo #rincon .r-guirnalda{top:calc(var(--baja)*-1)}#app.solo #rincon .r-entero{top:calc(-90px - var(--baja));bottom:-110px;-webkit-mask-image:none;mask-image:none}
 :root[data-theme=dark] .r-entero img{filter:brightness(.8)}
 .r-ver .r-entero{left:-60px;right:-60px;top:-8px;bottom:-10px;-webkit-mask:none;mask:none}
+.r-ver.pais{--al:clamp(150px,27vh,230px);--an:calc(var(--al)*.76)}.r-ver.pais::before{content:'';position:absolute;inset:-24px;background:var(--pf) center/cover;filter:blur(14px);opacity:.55}
+.r-ver.pais .rincon{inset:0 auto auto 50%;width:var(--an);height:calc(100%*var(--py))}.r-ver.pais .r-entero{left:0;right:0;top:0;bottom:auto;height:calc(100%/var(--py))}
+.r-ver.pais .r-pato{height:36%;bottom:calc(100%*(1 - var(--py)) - 3px);left:calc(50% + (var(--px) - .5)*var(--an))}
 .r-f img[src*=mini]{border-radius:10px}
 .r-mueble{bottom:7cqh;width:min(94cqw,96cqh)}.rincon .r-comoda{left:auto;right:0;transform:none;width:min(60cqw,62cqh);bottom:6cqh}.rincon .r-rinconcito{bottom:-1cqh;width:min(82cqw,70cqh)}.rincon .r-cojin{bottom:-2cqh;width:min(94cqw,76cqh)}
 .r-centro{left:50%;top:8cqh;transform:translateX(-50%)}.rincon .r-centro img{height:24cqh;width:auto}.r-centro.r-colgante{top:-1cqh}.rincon .r-colgante img{height:23cqh}
@@ -60,5 +63,5 @@
 .so input{display:block;width:100%;min-height:36px;padding:0;margin:4px 0 0;background:none;border:0;accent-color:var(--azulD)}
 .son-n{color:var(--soft);font-size:14px;margin:0}
 #askN{display:block;width:130px;margin:6px auto 0;text-align:center;font-size:24px}#askN[hidden]{display:none}
-@media(max-height:660px){.r-ver{height:112px}.r-pes{margin-top:5px}.r-pes button{min-height:38px}#rinT{margin-top:4px;font-size:12.5px;line-height:1.25}.r-car{margin-top:5px;font-size:13px}#vRin .full{margin-top:6px}#vRin .close{padding:5px}}
+@media(max-height:660px){.r-ver{height:112px}.r-ver.pais{--al:112px}.r-pes{margin-top:5px}.r-pes button{min-height:38px}#rinT{margin-top:4px;font-size:12.5px;line-height:1.25}.r-car{margin-top:5px;font-size:13px}#vRin .full{margin-top:6px}#vRin .close{padding:5px}}
 @media(max-width:350px){.modos b{font-size:13px}#vCfg .step{padding:12px 4px}#vCfg .step .row{gap:4px}#vCfg .pm{flex:none;width:38px;height:38px}#vCfg .step b{min-width:36px}.btnlib,.btnson{font-size:13.5px}}

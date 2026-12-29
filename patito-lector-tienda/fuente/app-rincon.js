@@ -104,6 +104,9 @@ let mira = '', ropero = false;
 const pintaTienda = () => {
   const pr = esPremium(), m = mira && COSAS[mira], falta = m ? m[1] - S.apples : 0, ver = aLaVista(rin.puestos), luce = mira ? conPuesto(rin.puestos, mira) : rin.puestos, cerrado = m && m[3] && !pr;
   $('rinN').textContent = S.apples; $('rinVer').innerHTML = `<div class="rincon">${escena(luce)}</div><div class="r-pato"><img src="${cuerpo('patito', luce)}" alt=""><div class="ropa">${viste(luce, 0)}</div></div>`; $('rinVer').classList.toggle('cerca', ropero);
+  // un paisaje se muestra entero, como en la pantalla; al vestir a Patito se ve de cerca
+  const v = $('rinVer'), pa = !ropero && luce.find((i) => ENTEROS.includes(i)); v.classList.toggle('pais', !!pa);
+  if (pa) { v.style.setProperty('--px', SUELO[pa][0]); v.style.setProperty('--py', SUELO[pa][1]); v.style.setProperty('--pf', `url(rincon/mini/${pa}.webp)`); }
   document.querySelectorAll('[data-pes]').forEach((x) => { const on = (x.dataset.pes === 'ropa') === ropero; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
   $('rinL').innerHTML = (ropero ? ROPERO : GRUPOS).map(([g, n]) => `<h3 class="t">${n}</h3><div class="r-g">` + Object.keys(COSAS).filter((i) => grupo(i) === g).map((i) => {
     const c = COSAS[i], ya = rin.tiene.includes(i), on = ver.includes(i);

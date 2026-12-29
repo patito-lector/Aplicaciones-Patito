@@ -117,6 +117,7 @@ LE=lambda f:open(os.path.join(AQ,f)).read()
 shutil.copytree(os.path.join(AQ,'rincon'),os.path.join(A,'pomodoro/rincon'))
 ROPA=sorted(f for f in os.listdir(os.path.join(AQ,'ropa')) if f.endswith('.webp')); os.makedirs(os.path.join(A,'pomodoro/ropa'))
 for f in ROPA: shutil.copy(os.path.join(AQ,'ropa',f),os.path.join(A,'pomodoro/ropa',f))
+shutil.copytree(os.path.join(AQ,'ropa/mini'),os.path.join(A,'pomodoro/ropa/mini')); ROPA+=['mini/'+f for f in sorted(os.listdir(os.path.join(AQ,'ropa/mini')))]
 ed('sw.js',("'pomodoro/patito.webp',","'pomodoro/patito.webp', "+', '.join("'pomodoro/rincon/"+f+"'" for f in sorted([f for f in os.listdir(os.path.join(AQ,'rincon')) if f.endswith('.webp') and not os.path.exists(os.path.join(AQ,'rincon/mini',f))]+['mini/'+f for f in os.listdir(os.path.join(AQ,'rincon/mini'))]))+', '+', '.join("'pomodoro/ropa/"+f+"'" for f in ROPA)+','))
 ed('pomodoro/index.html',('</head>','<style>'+LE('app-rincon.css')+'</style></head>'),
 ('<img class="eye h" src="stand_happy.webp" alt="" aria-hidden="true">\n','<img class="eye h" src="stand_happy.webp" alt="" aria-hidden="true">\n        <div class="ropa" id="ropaP" aria-hidden="true"></div>\n'),

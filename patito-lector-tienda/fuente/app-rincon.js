@@ -1,18 +1,17 @@
 
 // ---- El rincón de Patito: las manzanas se cambian por adornos (tipo, precio, nombre, Premium) ----
-const RIN = '@patito_rincon_v1', CABEN = { fondo: 1, mueble: 1, ventana: 1, centro: 1, estante: 1, repisa: 3, guirnalda: 1, alfombra: 1, suelo: 2, gorro: 1, cuello: 1, traje: 1, zapatos: 1 };
+const RIN = '@patito_rincon_v1', CABEN = { fondo: 1, mueble: 1, ventana: 1, centro: 1, estante: 1, repisa: 3, guirnalda: 1, alfombra: 1, suelo: 2, gorro: 1, cuello: 1, zapatos: 1 };
 const GRUPOS = [['fondo', 'Lugares'], ['paisaje', 'Paisajes'], ['mueble', 'Muebles'], ['suelo', 'Para el suelo'], ['alfombra', 'Alfombras'], ['ventana', 'Ventanas'], ['centro', 'Al centro de la pared'], ['estante', 'Repisas listas'], ['repisa', 'Para armar tu repisa'], ['guirnalda', 'Guirnaldas']];
 // la ropa va en el mismo orden en que se la pone
-const ROPERO = [['gorro', 'Gorritos'], ['cuello', 'Para el cuello'], ['traje', 'Trajecitos'], ['zapatos', 'Zapatitos']], PRENDAS = ['traje', 'zapatos', 'cuello', 'gorro'], esRopa = (i) => PRENDAS.includes(COSAS[i][0]);
+const ROPERO = [['gorro', 'Gorritos'], ['cuello', 'Para el cuello'], ['zapatos', 'Para sus patitas']], PRENDAS = ['zapatos', 'cuello', 'gorro'], esRopa = (i) => PRENDAS.includes(COSAS[i][0]);
 // un lugar de fondo ya trae su pared y su piso: lo demás queda guardado mientras tanto
 // los paisajes completos llenan la pantalla detrás de Patito
 const ENTEROS = ['lago', 'playa', 'otono', 'piscina', 'montana'], grupo = (i) => ENTEROS.includes(i) || i === 'cabana' ? 'paisaje' : COSAS[i][0];
 const TAPA = ['mueble', 'ventana', 'centro', 'estante', 'repisa', 'alfombra'];
 const COSAS = {
-  corbatin: ['cuello', 0, 'Corbatín rosado'], corbatin_luna: ['cuello', 1, 'Corbatín a lunares'], bufanda: ['cuello', 2, 'Bufanda rosada'], bufanda_rayas: ['cuello', 3, 'Bufanda a rayas', 1],
-  boina: ['gorro', 2, 'Boina'], gorro_lana: ['gorro', 2, 'Gorrito de lana'], mago: ['gorro', 4, 'Sombrero de mago', 1],
-  chaleco: ['traje', 3, 'Chaleco tejido'], jardinera: ['traje', 3, 'Jardinera'], traje: ['traje', 5, 'Traje elegante', 1],
-  zapatillas: ['zapatos', 2, 'Zapatillas'], botitas: ['zapatos', 2, 'Botitas de lluvia'], charol: ['zapatos', 3, 'Zapatos de gala', 1],
+  gorro_lana: ['gorro', 2, 'Gorrito de lana'], gorra: ['gorro', 3, 'Gorra celeste', 1],
+  c_celeste: ['cuello', 0, 'Corbatín celeste'], c_negro: ['cuello', 1, 'Corbatín negro'], c_ladeado: ['cuello', 1, 'Corbatín ladeado'], bufanda: ['cuello', 2, 'Bufanda tejida'],
+  calcetines: ['zapatos', 2, 'Calcetines de nieve'], botas_lunares: ['zapatos', 4, 'Botas a lunares', 1],
   altillo: ['fondo', 4, 'Altillo'], ventanal: ['fondo', 4, 'Ventanal lector'], zen: ['fondo', 4, 'Pieza en calma'],
   cafe: ['fondo', 5, 'Cafetería', 1], biblioteca: ['fondo', 5, 'Biblioteca', 1], chimenea: ['fondo', 5, 'Sala con chimenea', 1], fogon: ['fondo', 5, 'Junto al fuego', 1], nevado: ['fondo', 5, 'Noche de nieve', 1],
   lago: ['fondo', 4, 'Lago'], cabana: ['fondo', 4, 'Cabaña nevada'], playa: ['fondo', 5, 'Playa', 1], otono: ['fondo', 5, 'Bosque de otoño', 1], piscina: ['fondo', 5, 'Piscina', 1], montana: ['fondo', 6, 'Montaña', 1],
@@ -28,7 +27,7 @@ const COSAS = {
 const conPuesto = (l, id) => { const t = COSAS[id][0], fuera = (TAPA.includes(t) ? ['fondo'] : []).concat({ estante: 'repisa', repisa: 'estante' }[t] || []), n = l.filter((i) => i !== id && !fuera.includes(COSAS[i][0])).concat(id), sobra = n.filter((i) => COSAS[i][0] === t).length - CABEN[t]; let q = sobra; return n.filter((i) => !(COSAS[i][0] === t && q-- > 0)); };
 const rin = (() => {
   const r = load(RIN, null) || {}, ok = (l) => [...new Set(Array.isArray(l) ? l : [])].filter((i) => Object.hasOwn(COSAS, i)), nuevo = !Array.isArray(r.tiene);
-  const tiene = ok(r.tiene); ['escudo', 'a_celeste', 'corbatin'].forEach((i) => { if (!tiene.includes(i)) tiene.unshift(i); });
+  const tiene = ok(r.tiene); ['escudo', 'a_celeste', 'c_celeste'].forEach((i) => { if (!tiene.includes(i)) tiene.unshift(i); });
   return { tiene, puestos: nuevo ? ['a_celeste', 'escudo'] : ok(r.puestos).filter((i) => tiene.includes(i)).reduce(conPuesto, []) };
 })();
 const gotas = Array.from({ length: 16 }, (_, i) => `<line class="gota" style="animation-delay:${-(i * 0.37 % 1.1).toFixed(2)}s" x1="${(i * 29) % 92 + 4}" y1="-14" x2="${(i * 29) % 92 + 1}" y2="-3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`).join('');
@@ -51,7 +50,9 @@ const PROPIOS = '/*PROPIOS*/'.split(' '), foto = (i) => `<img src="${PROPIOS.inc
 // dónde va cada prenda sobre Patito: [de pie, leyendo], cada una con izquierda, arriba y ancho en %
 const CALCE = /*CALCE*/{};
 const viste = (l, k) => PRENDAS.map((t) => l.find((i) => COSAS[i][0] === t)).filter(Boolean).map((i) => { const [x, y, w] = CALCE[i][k]; return `<img class="p-${COSAS[i][0]}" src="ropa/${i}${k ? '_l' : ''}.webp" alt="" draggable="false" style="left:${x}%;top:${y}%;width:${w}%">`; }).join('');
-const dibujo = (i) => { const t = COSAS[i][0]; return esRopa(i) ? `<img src="ropa/${i}.webp" alt="" draggable="false">` : t === 'ventana' ? ventana(i) : t === 'alfombra' && TELA[i] ? alfombra(i) : t === 'guirnalda' ? guirnalda(i) : foto(i); };
+// con zapatos se usa el mismo Patito sin sus patitas, para que no asomen
+const calzado = (l) => l.some((i) => COSAS[i][0] === 'zapatos'), cuerpo = (n, l) => calzado(l) ? `ropa/${n}_s.webp` : n + '.webp';
+const dibujo = (i) => { const t = COSAS[i][0]; return esRopa(i) ? `<img src="ropa/mini/${i}.webp" alt="" draggable="false">` : t === 'ventana' ? ventana(i) : t === 'alfombra' && TELA[i] ? alfombra(i) : t === 'guirnalda' ? guirnalda(i) : foto(i); };
 const aLaVista = (l) => l.some((i) => COSAS[i][0] === 'fondo') ? l.filter((i) => !TAPA.includes(COSAS[i][0])) : l;
 const escena = (todo) => {
   const l = aLaVista(todo);
@@ -76,12 +77,13 @@ const solo = () => {
   a.classList.toggle('solo', S.min && decorado()); pisa();
 };
 new ResizeObserver(() => pisa()).observe($('stage'));
-const pintaRin = () => { $('rincon').innerHTML = escena(rin.puestos); $('ropaP').innerHTML = viste(rin.puestos, 0); $('ropaL').innerHTML = viste(rin.puestos, 1); sizeDuck(); solo(); };
+const pintaRin = () => { $('rincon').innerHTML = escena(rin.puestos); $('ropaP').innerHTML = viste(rin.puestos, 0); $('ropaL').innerHTML = viste(rin.puestos, 1);
+  [['.normal', 'patito'], ['.hold', 'hold'], ['.sit', 'sit']].forEach(([s, n]) => { const im = duck.querySelector('img' + s), u = cuerpo(n, rin.puestos); if (im.getAttribute('src') !== u) im.src = u; }); sizeDuck(); solo(); };
 const guardaRin = () => { save(RIN, rin); pintaRin(); };
 let mira = '', ropero = false;
 const pintaTienda = () => {
   const pr = esPremium(), m = mira && COSAS[mira], falta = m ? m[1] - S.apples : 0, ver = aLaVista(rin.puestos), luce = mira ? conPuesto(rin.puestos, mira) : rin.puestos, cerrado = m && m[3] && !pr;
-  $('rinN').textContent = S.apples; $('rinVer').innerHTML = `<div class="rincon">${escena(luce)}</div><div class="r-pato"><img src="patito.webp" alt=""><div class="ropa">${viste(luce, 0)}</div></div>`; $('rinVer').classList.toggle('cerca', ropero);
+  $('rinN').textContent = S.apples; $('rinVer').innerHTML = `<div class="rincon">${escena(luce)}</div><div class="r-pato"><img src="${cuerpo('patito', luce)}" alt=""><div class="ropa">${viste(luce, 0)}</div></div>`; $('rinVer').classList.toggle('cerca', ropero);
   document.querySelectorAll('[data-pes]').forEach((x) => { const on = (x.dataset.pes === 'ropa') === ropero; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
   $('rinL').innerHTML = (ropero ? ROPERO : GRUPOS).map(([g, n]) => `<h3 class="t">${n}</h3><div class="r-g">` + Object.keys(COSAS).filter((i) => grupo(i) === g).map((i) => {
     const c = COSAS[i], ya = rin.tiene.includes(i), on = ver.includes(i);

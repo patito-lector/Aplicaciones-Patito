@@ -108,17 +108,14 @@ $('rinOk').addEventListener('click', (e) => {
   toast('¡Qué lindo quedó!', ropero ? 'Patito ya estrena su ropita nueva 💛' : c[2] + ' ya está en el rincón de Patito 💛');
 });
 
-// ---- Sonidos para leer: se crean en el teléfono, no se descarga nada ----
+// ---- Sonidos para leer: lluvia y cafetería son grabaciones; los demás se crean en el teléfono ----
 const SON = '@patito_sonidos_v1', RUIDOS = { lluvia: ['🌧️', 'Lluvia'], fuego: ['🔥', 'Chimenea'], cafe: ['☕', 'Cafetería', 1], grillos: ['🦗', 'Noche de grillos', 1], olas: ['🌊', 'Olas del mar', 1] };
 const son = (() => { const g = load(SON, null) || {}, o = {}; Object.keys(RUIDOS).forEach((k) => { const x = g[k] || {}; o[k] = { on: x.on === true, v: x.v >= 0 && x.v <= 1 ? +x.v : 0.6 }; }); return o; })();
 /*RUIDO*/
 const creaRuido = (tipo, sr) => {
   const N = sr * 16, F = sr, T = N + F, y = new Float32Array(T), R = Math.random, tau = Math.PI * 2;
   const golpe = (t0, dur, f) => { const n = Math.min(T - t0, Math.floor(dur * sr)); for (let i = 0; i < n; i++) y[t0 + i] += f(i / sr, i / n); };
-  if (tipo === 'lluvia') {
-    let a = 0, b = 0; for (let i = 0; i < T; i++) { const w = R() * 2 - 1; a += 0.62 * (w - a); b += 0.12 * (a - b); y[i] = (a - b) * (0.3 + 0.03 * Math.sin(tau * i / N * 2)) + b * 0.25; }
-    for (let k = 0; k < 420; k++) { const f = 900 + R() * 2600, g = 0.03 + R() * R() * 0.13; golpe(Math.floor(R() * T), 0.035, (t) => g * Math.sin(tau * f * t * (1 + t * 6)) * Math.exp(-t * 130)); }
-  } else if (tipo === 'fuego') {
+  if (tipo === 'fuego') {
     let a = 0, b = 0; for (let i = 0; i < T; i++) { a += 0.09 * ((R() * 2 - 1) - a); b += 0.02 * (a - b); y[i] = (a - b) * 0.16 * (1 + 0.35 * Math.sin(tau * i / N * 5) * Math.sin(tau * i / N * 3)); }
     for (let k = 0; k < 190; k++) { const g = 0.05 + Math.pow(R(), 4) * 0.7, d = 90 + R() * 500; let p = 0; golpe(Math.floor(R() * T), 0.05, (t) => { p += 0.5 * ((R() * 2 - 1) - p); return g * p * Math.exp(-t * d); }); }
   } else if (tipo === 'olas') {
@@ -126,19 +123,6 @@ const creaRuido = (tipo, sr) => {
   } else if (tipo === 'grillos') {
     let a = 0; for (let i = 0; i < T; i++) { a += 0.03 * ((R() * 2 - 1) - a); y[i] = a * 0.2; }
     [[4350, 0.75, 0.05, 0], [3900, 1.13, 0.03, 0.4], [4800, 0.94, 0.018, 0.2]].forEach(([f, cada, g, t0]) => { for (let t = t0; t < 17; t += cada * (0.92 + R() * 0.2)) for (let p = 0; p < 4; p++) golpe(Math.floor((t + p * 0.045) * sr), 0.034, (s, u) => g * Math.sin(tau * f * s) * Math.sin(Math.PI * u)); });
-  } else {
-    for (let v = 0; v < 11; v++) {
-      const base = (v % 2 ? 185 : 112) * (0.9 + R() * 0.25), g = 0.5 + R() * 0.5; let fase = 0, r1 = 0, r2 = 0, s1 = 0, s2 = 0, i = Math.floor(R() * sr);
-      while (i < T) {
-        for (let sil = 0, n = 5 + Math.floor(R() * 14); sil < n && i < T; sil++) {
-          const L = Math.floor(sr * (0.11 + R() * 0.13)), f0 = base * (0.92 + R() * 0.2), w1 = tau * (320 + R() * 430) / sr, w2 = tau * (900 + R() * 900) / sr, q = 0.972, A = 0.6 + R() * 0.4;
-          for (let j = 0; j < L && i < T; j++, i++) { fase = (fase + f0 / sr) % 1; const x = (fase < 0.12 ? 1 : -0.136) + (R() - 0.5) * 0.12; const a = x + 2 * q * Math.cos(w1) * r1 - q * q * r2; r2 = r1; r1 = a; const b = x + 2 * q * Math.cos(w2) * s1 - q * q * s2; s2 = s1; s1 = b; y[i] += (a + b * 0.45) * 0.01 * g * A * Math.pow(Math.sin(Math.PI * j / L), 0.8); }
-        }
-        i += Math.floor(sr * (0.4 + R() * 1.8));
-      }
-    }
-    let l = 0, h = 0; for (let i = 0; i < T; i++) { l += 0.5 * (y[i] - l); h += 0.015 * ((R() * 2 - 1) - h); y[i] = l + h * 0.35; }
-    for (let k = 0; k < 9; k++) { const f = 2300 + R() * 1900, g = 0.02 + R() * 0.03; golpe(Math.floor(R() * N), 0.4, (t) => g * (Math.sin(tau * f * t) + 0.5 * Math.sin(tau * f * 2.32 * t)) * Math.exp(-t * 16)); }
   }
   // el final se funde con el comienzo, para que la vuelta no se note
   const z = y.slice(0, N); for (let i = 0; i < F; i++) { const u = i / F * Math.PI / 2; z[i] = y[i] * Math.sin(u) + y[N + i] * Math.cos(u); }
@@ -146,21 +130,32 @@ const creaRuido = (tipo, sr) => {
   for (let i = 0; i < N; i++) { const v = z[i] * k; z[i] = m > 0.9 ? Math.tanh(v) : v; } return z;
 };
 /*FIN*/
-const listos = {}, tocando = {};
+const listos = {}, tocando = {}, bajando = {};
+// segundos que se repiten de cada grabación; el archivo trae medio segundo de más a cada lado para que la vuelta no se note
+const GRABADO = { lluvia: 30, cafe: 160 / 3 };
+const baja = (k) => {
+  if (bajando[k]) return; bajando[k] = true;
+  fetch('sonidos/' + k + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    .then((d) => new Promise((si, no) => { const p = ac.decodeAudioData(d, si, no); if (p && p.catch) p.catch(no); }))
+    .then((b) => { listos[k] = b; bajando[k] = false; pintaCarga(); sonar(); })
+    .catch(() => { setTimeout(() => { bajando[k] = false; }, 8000); if ($('vSon').classList.contains('on')) { son[k].on = false; save(SON, son); pintaSon(); toast('No se pudo cargar', 'La primera vez, este sonido necesita internet.'); } });
+};
+const estado = (k) => GRABADO[k] && !listos[k] ? 'Cargando…' : 'Encendido', pintaCarga = () => $('sonL').querySelectorAll('.so-b.on').forEach((b) => { b.querySelector('small').textContent = estado(b.dataset.son); });
 const sonar = () => {
   const oye = (S.running && S.mode === 'lectura') || $('vSon').classList.contains('on'), pr = esPremium();
   Object.keys(RUIDOS).forEach((k) => {
     const v = oye && son[k].on && (pr || !RUIDOS[k][2]) ? son[k].v * son[k].v * 1.6 : 0, x = tocando[k];
     if (v > 0 && !x) {
       if (!ac || ac.state === 'closed') return;
+      if (!listos[k] && GRABADO[k]) { baja(k); return; }
       if (!listos[k]) { const sr = 22050, d = creaRuido(k, sr), b = ac.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); listos[k] = b; }
-      const f = ac.createBufferSource(), g = ac.createGain(); f.buffer = listos[k]; f.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(v, ac.currentTime, 0.4); f.connect(g).connect(ac.destination); f.start(); tocando[k] = { f, g, v };
+      const f = ac.createBufferSource(), g = ac.createGain(); f.buffer = listos[k]; f.loop = true; if (GRABADO[k]) { f.loopStart = 0.25; f.loopEnd = 0.25 + GRABADO[k]; } g.gain.value = 0; g.gain.setTargetAtTime(v, ac.currentTime, 0.4); f.connect(g).connect(ac.destination); f.start(); tocando[k] = { f, g, v };
     } else if (v > 0 && x.v !== v) { x.v = v; x.g.gain.setTargetAtTime(v, ac.currentTime, 0.08); }
     else if (!v && x) { delete tocando[k]; x.g.gain.cancelScheduledValues(ac.currentTime); x.g.gain.setTargetAtTime(0, ac.currentTime, 0.25); x.f.stop(ac.currentTime + 1.6); }
   });
   $('btnSon').classList.toggle('on', Object.keys(RUIDOS).some((k) => son[k].on && (pr || !RUIDOS[k][2])));
 };
-const pintaSon = () => { const pr = esPremium(); $('sonL').innerHTML = Object.entries(RUIDOS).map(([k, [e, n, p]]) => { const no = p && !pr, on = son[k].on && !no; return `<div class="so"><button class="so-b${on ? ' on' : ''}" data-son="${k}" aria-pressed="${on}"${no ? ' disabled' : ''}><span aria-hidden="true">${e}</span><b class="t">${n}</b><small>${no ? '✨ Premium' : on ? 'Encendido' : 'Apagado'}</small></button>${on ? `<input type="range" min="0.1" max="1" step="0.05" value="${son[k].v}" data-vol="${k}" aria-label="Volumen de ${n}">` : ''}</div>`; }).join(''); };
+const pintaSon = () => { const pr = esPremium(); $('sonL').innerHTML = Object.entries(RUIDOS).map(([k, [e, n, p]]) => { const no = p && !pr, on = son[k].on && !no; return `<div class="so"><button class="so-b${on ? ' on' : ''}" data-son="${k}" aria-pressed="${on}"${no ? ' disabled' : ''}><span aria-hidden="true">${e}</span><b class="t">${n}</b><small>${no ? '✨ Premium' : on ? estado(k) : 'Apagado'}</small></button>${on ? `<input type="range" min="0.1" max="1" step="0.05" value="${son[k].v}" data-vol="${k}" aria-label="Volumen de ${n}">` : ''}</div>`; }).join(''); };
 $('btnSon').addEventListener('click', () => { unlockAudio(); pintaSon(); open('vSon'); sonar(); });
 $('sonL').addEventListener('click', (e) => { const b = e.target.closest('[data-son]'); if (!b) return; const k = b.dataset.son; son[k].on = !son[k].on; save(SON, son); unlockAudio(); pintaSon(); sonar(); const f = $('sonL').querySelector(`[data-son="${k}"]`); if (f) f.focus(); });
 $('sonL').addEventListener('input', (e) => { const k = e.target.dataset.vol; if (k) { son[k].v = +e.target.value; save(SON, son); sonar(); } });

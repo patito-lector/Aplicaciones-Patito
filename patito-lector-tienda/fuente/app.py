@@ -115,6 +115,8 @@ ed('pomodoro/index.html',('</head>',TE+'</head>'),
 ('</head>','<style>.btnlib{display:block;color:var(--azulD);font:800 15px Nunito,sans-serif;padding:11px 6px 7px;min-height:42px}.btnlib[hidden],#libQ[hidden]{display:none}.btnlib:disabled{opacity:.45}:root[data-theme=dark] .btnlib{color:var(--azul)}#vLib .sheet{display:flex;flex-direction:column}#libL{overflow:auto;-webkit-overflow-scrolling:touch;min-height:120px;margin-top:4px}#libQ{flex:none;width:100%}#libL h3{margin:14px 0 6px}.lib{width:100%;text-align:left;font:inherit;color:inherit;min-height:54px}.lib.on span{color:var(--azulD);font-weight:800}:root[data-theme=dark] .lib.on span{color:var(--azul)}#vLib .ctrls{flex:none}</style></head>'))
 LE=lambda f:open(os.path.join(AQ,f)).read()
 shutil.copytree(os.path.join(AQ,'rincon'),os.path.join(A,'pomodoro/rincon'))
+os.makedirs(os.path.join(A,'pomodoro/sonidos'))
+for f in ('lluvia.mp3','cafe.mp3','LICENCIAS.txt'): shutil.copy(os.path.join(AQ,'sonidos',f),os.path.join(A,'pomodoro/sonidos',f))
 ROPA=sorted(f for f in os.listdir(os.path.join(AQ,'ropa')) if f.endswith('.webp')); os.makedirs(os.path.join(A,'pomodoro/ropa'))
 for f in ROPA: shutil.copy(os.path.join(AQ,'ropa',f),os.path.join(A,'pomodoro/ropa',f))
 shutil.copytree(os.path.join(AQ,'ropa/mini'),os.path.join(A,'pomodoro/ropa/mini')); ROPA+=['mini/'+f for f in sorted(os.listdir(os.path.join(AQ,'ropa/mini')))]

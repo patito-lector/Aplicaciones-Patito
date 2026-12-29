@@ -1,11 +1,15 @@
 
 // ---- El rincón de Patito: las manzanas se cambian por adornos (tipo, precio, nombre, Premium) ----
 const RIN = '@patito_rincon_v1', CABEN = { fondo: 1, mueble: 1, ventana: 1, centro: 1, estante: 1, repisa: 3, guirnalda: 1, alfombra: 1, suelo: 2 };
-const GRUPOS = [['fondo', 'Lugares'], ['mueble', 'Muebles'], ['suelo', 'Para el suelo'], ['alfombra', 'Alfombras'], ['ventana', 'Ventanas'], ['centro', 'Al centro de la pared'], ['estante', 'Repisas listas'], ['repisa', 'Para armar tu repisa'], ['guirnalda', 'Guirnaldas']];
+const GRUPOS = [['fondo', 'Lugares'], ['paisaje', 'Paisajes'], ['mueble', 'Muebles'], ['suelo', 'Para el suelo'], ['alfombra', 'Alfombras'], ['ventana', 'Ventanas'], ['centro', 'Al centro de la pared'], ['estante', 'Repisas listas'], ['repisa', 'Para armar tu repisa'], ['guirnalda', 'Guirnaldas']];
 // un lugar de fondo ya trae su pared y su piso: lo demás queda guardado mientras tanto
+// los paisajes completos llenan la pantalla detrás de Patito
+const ENTEROS = ['lago', 'playa', 'otono', 'piscina', 'montana'], grupo = (i) => ENTEROS.includes(i) || i === 'cabana' ? 'paisaje' : COSAS[i][0];
 const TAPA = ['mueble', 'ventana', 'centro', 'estante', 'repisa', 'alfombra'];
 const COSAS = {
-  cafe: ['fondo', 5, 'Cafetería', 1],
+  altillo: ['fondo', 4, 'Altillo'], ventanal: ['fondo', 4, 'Ventanal lector'], zen: ['fondo', 4, 'Pieza en calma'],
+  cafe: ['fondo', 5, 'Cafetería', 1], biblioteca: ['fondo', 5, 'Biblioteca', 1], chimenea: ['fondo', 5, 'Sala con chimenea', 1], fogon: ['fondo', 5, 'Junto al fuego', 1], nevado: ['fondo', 5, 'Noche de nieve', 1],
+  lago: ['fondo', 4, 'Lago'], cabana: ['fondo', 4, 'Cabaña nevada'], playa: ['fondo', 5, 'Playa', 1], otono: ['fondo', 5, 'Bosque de otoño', 1], piscina: ['fondo', 5, 'Piscina', 1], montana: ['fondo', 6, 'Montaña', 1],
   sofa: ['mueble', 3, 'Sofá rosado'], cojin: ['mueble', 3, 'Rincón zen'], comoda: ['mueble', 4, 'Cómoda'], sofa_cojin: ['mueble', 4, 'Sofá con cojín', 1], rinconcito: ['mueble', 5, 'Rincón lector', 1],
   escudo: ['centro', 0, 'Rincón de Patito'], colgante: ['centro', 2, 'Lámpara colgante'], banderin: ['centro', 2, 'Estandarte'],
   e_libros: ['estante', 3, 'Con libros'], e_plantas: ['estante', 3, 'Con plantas'],
@@ -43,22 +47,23 @@ const aLaVista = (l) => l.some((i) => COSAS[i][0] === 'fondo') ? l.filter((i) =>
 const escena = (todo) => {
   const l = aLaVista(todo);
   const de = (t) => l.filter((i) => COSAS[i][0] === t), una = (t) => de(t).map((i) => `<div class="r-${t} r-${i}">${dibujo(i)}</div>`).join(''), rep = de('repisa');
-  return una('fondo') + una('ventana') + una('centro') + una('estante') + una('guirnalda') + (rep.length ? `<div class="r-repisa"><div>${rep.map(foto).join('')}</div><i></i></div>` : '') + una('alfombra') + una('mueble') + de('suelo').map((i, k) => `<div class="r-suelo r-${k ? 'der' : 'izq'} r-${i}">${foto(i)}</div>`).join('');
+  return una('fondo').replace(/^<div class="r-fondo r-(\w+)/, (m, i) => ENTEROS.includes(i) ? m.replace('r-fondo', 'r-entero') : m) + una('ventana') + una('centro') + una('estante') + una('guirnalda') + (rep.length ? `<div class="r-repisa"><div>${rep.map(foto).join('')}</div><i></i></div>` : '') + una('alfombra') + una('mueble') + de('suelo').map((i, k) => `<div class="r-suelo r-${k ? 'der' : 'izq'} r-${i}">${foto(i)}</div>`).join('');
 };
 const decorado = () => rin.puestos.some((i) => COSAS[i][0] !== 'alfombra');
-const pintaRin = () => { $('rincon').innerHTML = escena(rin.puestos); sizeDuck(); };
+const solo = () => { const a = $('app'); a.style.setProperty('--pie', $('panel').offsetHeight + 'px'); a.classList.toggle('solo', S.min && decorado()); };
+const pintaRin = () => { $('rincon').innerHTML = escena(rin.puestos); sizeDuck(); solo(); };
 const guardaRin = () => { save(RIN, rin); pintaRin(); };
 let mira = '';
 const pintaTienda = () => {
   const pr = esPremium(), m = mira && COSAS[mira], falta = m ? m[1] - S.apples : 0, ver = aLaVista(rin.puestos), cerrado = m && m[3] && !pr;
   $('rinN').textContent = S.apples; $('rinVer').innerHTML = `<div class="rincon">${escena(mira ? conPuesto(rin.puestos, mira) : rin.puestos)}</div><img class="r-pato" src="patito.webp" alt="">`;
-  $('rinL').innerHTML = GRUPOS.map(([g, n]) => `<h3 class="t">${n}</h3><div class="r-g">` + Object.keys(COSAS).filter((i) => COSAS[i][0] === g).map((i) => {
+  $('rinL').innerHTML = GRUPOS.map(([g, n]) => `<h3 class="t">${n}</h3><div class="r-g">` + Object.keys(COSAS).filter((i) => grupo(i) === g).map((i) => {
     const c = COSAS[i], ya = rin.tiene.includes(i), on = ver.includes(i);
-    return `<button class="r-c${on ? ' on' : ''}${mira === i ? ' mira' : ''}" data-cosa="${i}" aria-pressed="${on}"><span class="r-f">${dibujo(i)}</span><b>${c[2]}</b><small>${on ? '✓ Puesto' : ya ? 'Ponerlo' : c[3] && !pr ? '✨ Premium' : c[1] + ' 🍎'}</small></button>`;
+    return `<button class="r-c${on ? ' on' : ''}${mira === i ? ' mira' : ''}" data-cosa="${i}" aria-pressed="${on}"><span class="r-f">${c[0] === 'fondo' ? `<img src="rincon/mini/${i}.webp" alt="" draggable="false">` : dibujo(i)}</span><b>${c[2]}</b><small>${on ? '✓ Puesto' : ya ? 'Ponerlo' : c[3] && !pr ? '✨ Premium' : c[1] + ' 🍎'}</small></button>`;
   }).join('') + '</div>').join('');
   const b = $('rinOk'); b.disabled = m ? cerrado || falta > 0 : S.apples < 1; b.dataset.que = m ? 'comprar' : 'comer';
   b.textContent = m ? (cerrado ? 'Es de Patito Premium ✨' : falta > 0 ? 'Te falta' + (falta === 1 ? ' 1 🍎' : 'n ' + falta + ' 🍎') : 'Cambiar por ' + m[1] + ' 🍎') : 'Darle una 🍎 a Patito';
-  $('rinT').textContent = m ? (cerrado ? 'Premium se activa en Lecturas, en Ajustes.' : falta > 0 ? 'Así se vería. Cada 25 minutos de lectura ganas una manzana.' : 'Así se vería en tu rincón.') : ver.some((i) => COSAS[i][0] === 'fondo') ? 'Este lugar trae sus muebles. Los tuyos quedan guardados.' : 'Lee 25 minutos y gana una manzana. Cámbialas por adornos.';
+  $('rinT').textContent = m ? (cerrado ? 'Premium se activa en Lecturas, en Ajustes.' : falta > 0 ? 'Así se vería. Cada 25 minutos de lectura ganas una manzana.' : 'Así se vería en tu rincón.') : ver.some((i) => COSAS[i][0] === 'fondo') ? 'Este lugar ya viene completo. Tus muebles quedan guardados.' : 'Lee 25 minutos y gana una manzana. Cámbialas por adornos.';
 };
 $('btnApple').addEventListener('click', () => { mira = ''; pintaTienda(); open('vRin'); $('rinL').scrollTop = 0; });
 $('rinL').addEventListener('click', (e) => {

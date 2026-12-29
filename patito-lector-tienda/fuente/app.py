@@ -115,14 +115,15 @@ ed('pomodoro/index.html',('</head>',TE+'</head>'),
 ('</head>','<style>.btnlib{display:block;color:var(--azulD);font:800 15px Nunito,sans-serif;padding:11px 6px 7px;min-height:42px}.btnlib[hidden],#libQ[hidden]{display:none}.btnlib:disabled{opacity:.45}:root[data-theme=dark] .btnlib{color:var(--azul)}#vLib .sheet{display:flex;flex-direction:column}#libL{overflow:auto;-webkit-overflow-scrolling:touch;min-height:120px;margin-top:4px}#libQ{flex:none;width:100%}#libL h3{margin:14px 0 6px}.lib{width:100%;text-align:left;font:inherit;color:inherit;min-height:54px}.lib.on span{color:var(--azulD);font-weight:800}:root[data-theme=dark] .lib.on span{color:var(--azul)}#vLib .ctrls{flex:none}</style></head>'))
 LE=lambda f:open(os.path.join(AQ,f)).read()
 shutil.copytree(os.path.join(AQ,'rincon'),os.path.join(A,'pomodoro/rincon'))
-ed('sw.js',("'pomodoro/patito.webp',","'pomodoro/patito.webp', "+', '.join("'pomodoro/rincon/"+f+"'" for f in sorted(os.listdir(os.path.join(AQ,'rincon'))))+','))
+ed('sw.js',("'pomodoro/patito.webp',","'pomodoro/patito.webp', "+', '.join("'pomodoro/rincon/"+f+"'" for f in sorted([f for f in os.listdir(os.path.join(AQ,'rincon')) if f.endswith('.webp') and not os.path.exists(os.path.join(AQ,'rincon/mini',f))]+['mini/'+f for f in os.listdir(os.path.join(AQ,'rincon/mini'))]))+','))
 ed('pomodoro/index.html',('</head>','<style>'+LE('app-rincon.css')+'</style></head>'),
 ('<main id="stage" aria-label="Patito Lector">\n','<main id="stage" aria-label="Patito Lector">\n  <div class="rincon" id="rincon" aria-hidden="true"></div>\n'),
 ('<div class="toast" id="toast"',LE('app-rincon.html')+'<div class="toast" id="toast"'),
-("\nif (S.min) { $('panel')",LE('app-rincon.js').replace('/*PROPIOS*/',' '.join(f[:-5] for f in sorted(os.listdir(os.path.join(AQ,'rincon')))))+"\nif (S.min) { $('panel')"),
+("\nif (S.min) { $('panel')",LE('app-rincon.js').replace('/*PROPIOS*/',' '.join(f[:-5] for f in sorted(os.listdir(os.path.join(AQ,'rincon'))) if f.endswith('.webp')))+"\nif (S.min) { $('panel')"),
 ('  <button class="btnlib" id="btnLib" hidden>🔖 Elegir de mis libros</button>\n','  <div class="atajo"><button class="btnlib" id="btnLib" hidden>🔖 Elegir de mis libros</button><button class="btnson" id="btnSon">🎧 Sonidos</button></div>\n  <div class="modos" role="group" aria-label="Cuánto rato vas a leer"></div>\n'),
 ('  <h3 class="t">Empezar con</h3>','  <h3 class="t">Cuánto rato</h3>\n  <div class="modos" role="group" aria-label="Cuánto rato vas a leer"></div>\n  <h3 class="t">Empezar con</h3>'),
 ('  <button class="btn t full" data-close="vCfg">','  <label class="luz" id="luzL"><span>Pantalla encendida<small>No se apaga mientras corre el reloj, así la alarma suena con la app abierta.</small></span><input type="checkbox" id="luzC"></label>\n  <button class="btn t full" data-close="vCfg">'),
+("200); S.min = true; });","200); S.min = true; solo(); });"),("150); S.min = false; });","150); S.min = false; solo(); });"),
 ('aria-label="Darle una manzana a Patito"','aria-label="El rincón de Patito y tus manzanas"'),
 ('  <p id="askText"></p>','  <p id="askText"></p>\n  <input id="askN" type="number" inputmode="numeric" min="1" max="600" aria-label="Minutos" hidden>'),
 ('<h2 class="t">¡Ganaste una manzana!</h2>\n  <p>Completaste 25 minutos de lectura. ¿Se la das a Patito ahora o la guardas para después?</p>','<h2 class="t" id="prizeT">¡Ganaste una manzana!</h2>\n  <p id="prizeP"></p>'),

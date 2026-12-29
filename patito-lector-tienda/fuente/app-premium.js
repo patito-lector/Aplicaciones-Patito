@@ -58,7 +58,7 @@
 
   /* ---- Copia de seguridad: la guarda la persona; la app anota cuándo y avisa cada semana ---- */
   const COPIA = KEY + ':copia', diaLargo = t => new Date(t).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
-  const RINCON = '@patito_rincon_v1', MANZANAS = '@patito_manzanas_v1', okIds = l => (Array.isArray(l) ? l : []).filter(i => typeof i === 'string' && /^[a-z_]{2,20}$/.test(i)).slice(0, 60);
+  const RINCON = '@patito_rincon_v1', MANZANAS = '@patito_manzanas_v1', okIds = l => (Array.isArray(l) ? l : []).filter(i => typeof i === 'string' && /^[a-z_]{2,20}$/.test(i)).slice(0, 200);
   const rinconCopia = () => { const r = lee(RINCON, null), m = lee(MANZANAS, null) || {}; return r || m.apples || m.fed ? { rincon: { tiene: okIds(r && r.tiene), puestos: okIds(r && r.puestos), manzanas: +m.apples || 0, comidas: +m.fed || 0 } } : {}; };
   const traeRincon = c => {
     if (!c || typeof c !== 'object') return; const r = lee(RINCON, null), m = lee(MANZANAS, null) || {}, mio = okIds(r && r.tiene), suyo = okIds(c.tiene);

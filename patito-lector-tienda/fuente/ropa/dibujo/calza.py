@@ -71,7 +71,7 @@ def viste(p,l):
         if p=='bolita' and n in ZAP:continue
         q,b=R[n][p in('hold','sit')];c.alpha_composite(q,b[:2])
     return c
-V=[('patito',['gorro_lana','bufanda','botas_lunares']),('sit',['gorro_lana','bufanda','botas_lunares']),('patito',['gorra','c_celeste','calcetines']),('sit',['gorra','c_celeste','calcetines']),('patito',['c_negro']),('patito',['c_ladeado','gorra']),('patito_s',[]),('sit_s',[]),('hold',['bufanda','gorra']),('bolita',['gorro_lana','bufanda','botas_lunares'])]
+V=[('patito',['bufanda','calcetines']),('sit',['bufanda','calcetines']),('patito',['c_celeste']),('patito',['c_negro']),('patito',['c_ladeado','calcetines'])]
 o=Image.new('RGB',(2000,1370),'#F9F1DF')
 for k,(p,l) in enumerate(V):
     i=viste(p,l).resize((400,681),LZ);o.paste(i,(k%5*400,k//5*684),i)

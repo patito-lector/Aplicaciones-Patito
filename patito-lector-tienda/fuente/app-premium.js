@@ -83,7 +83,7 @@
   }
 
   /* ---- Tarjeta en Ajustes ---- */
-  const VENTAJAS = [['🎯', 'Hasta 3 objetivos por día, 3 por mes y 3 por año'], ['📅', 'Tu línea de tiempo, día por día'], ['📊', 'Estadísticas completas: rachas, horarios, autores y más'], ['🗓️', 'Plan de lectura para cada mes'], ['🍅', 'El Pomodoro unido a tu plan: mide el tiempo de cada libro'], ['🛋️', 'Más sonidos para leer y adornos y ropita especiales para Patito'], ['💾', 'Un aviso cada semana para renovar tu copia de seguridad'], ['🎲', 'Cartones de bingo temáticos cada mes'], ['🧘', 'La app sin anuncios']];
+  const VENTAJAS = [['🎯', 'Hasta 3 objetivos por día, 3 por mes y 3 por año'], ['📅', 'Tu línea de tiempo, día por día'], ['📊', 'Estadísticas completas: rachas, horarios, autores y más'], ['🗓️', 'Plan de lectura para cada mes'], ['🍅', 'El Pomodoro unido a tu plan: mide el tiempo de cada libro'], ['🛋️', 'Más sonidos para leer y adornos especiales para el rincón de Patito'], ['💾', 'Un aviso cada semana para renovar tu copia de seguridad'], ['🎲', 'Cartones de bingo temáticos cada mes'], ['🧘', 'La app sin anuncios']];
   const APOYA = '<p class="pr-a serif">¿Te gustaría apoyar a Patito Lector? 💘</p>';
   function cajaPremium() {
     const v = tienda.premium, lista = `<ul class="pr-v">${VENTAJAS.map(([i, t]) => `<li><span aria-hidden="true">${i}</span>${t}</li>`).join('')}</ul>`, code = t => `<button class="link" data-pr="codigo">${t}</button>`;

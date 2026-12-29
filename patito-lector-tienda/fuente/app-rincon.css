@@ -44,6 +44,9 @@
 .ropa{position:absolute;inset:0;pointer-events:none;transition:opacity .24s ease}.duck .ropa img,.r-pato .ropa img{position:absolute;inset:auto;height:auto}
 .duck.stand #ropaL,.duck.bolita .p-zapatos{opacity:0}.duck:not(.stand) #ropaL{opacity:1}
 .r-pes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;flex:none}.r-pes button{min-height:42px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:15px}.r-pes .on{border-color:var(--azul);background:light-dark(#E3F3F9,#2F4550)}
+.r-car{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-weight:800;font-size:14px;flex:none}.r-car span{white-space:nowrap}.r-car i{font-style:normal;margin-right:3px;filter:grayscale(1);opacity:.35}.r-car i.si{filter:none;opacity:1}
+.reg-f{height:150px;margin:14px auto 10px;display:grid;place-items:center}.reg-f img,.reg-f svg{display:block;height:150px;max-width:240px;width:auto;object-fit:contain;overflow:visible}.reg-f svg svg{overflow:hidden}.reg-f svg[viewBox^="0 0 300"]{width:240px;height:auto}
+#vReg.on .reg-f{animation:regalo .7s cubic-bezier(.3,1.6,.5,1) both}@keyframes regalo{0%{transform:scale(0) rotate(-14deg)}100%{transform:none}}#regN{margin:0;font-size:22px}
 #rinT{margin:8px 0 0;color:var(--soft);font-size:14px;text-align:center;flex:none}
 #rinL{flex:1;min-height:90px;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 2px 6px}
 .r-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -57,5 +60,5 @@
 .so input{display:block;width:100%;min-height:36px;padding:0;margin:4px 0 0;background:none;border:0;accent-color:var(--azulD)}
 .son-n{color:var(--soft);font-size:14px;margin:0}
 #askN{display:block;width:130px;margin:6px auto 0;text-align:center;font-size:24px}#askN[hidden]{display:none}
-@media(max-height:660px){.r-ver{height:112px}.r-pes{margin-top:5px}.r-pes button{min-height:38px}#rinT{margin-top:5px;font-size:13px}#vRin .full{margin-top:6px}#vRin .close{padding:5px}}
+@media(max-height:660px){.r-ver{height:112px}.r-pes{margin-top:5px}.r-pes button{min-height:38px}#rinT{margin-top:4px;font-size:12.5px;line-height:1.25}.r-car{margin-top:5px;font-size:13px}#vRin .full{margin-top:6px}#vRin .close{padding:5px}}
 @media(max-width:350px){.modos b{font-size:13px}#vCfg .step{padding:12px 4px}#vCfg .step .row{gap:4px}#vCfg .pm{flex:none;width:38px;height:38px}#vCfg .step b{min-width:36px}.btnlib,.btnson{font-size:13.5px}}

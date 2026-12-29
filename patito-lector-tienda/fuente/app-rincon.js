@@ -80,6 +80,26 @@ new ResizeObserver(() => pisa()).observe($('stage'));
 const pintaRin = () => { $('rincon').innerHTML = escena(rin.puestos); $('ropaP').innerHTML = viste(rin.puestos, 0); $('ropaL').innerHTML = viste(rin.puestos, 1);
   [['.normal', 'patito'], ['.hold', 'hold'], ['.sit', 'sit']].forEach(([s, n]) => { const im = duck.querySelector('img' + s), u = cuerpo(n, rin.puestos); if (im.getAttribute('src') !== u) im.src = u; }); sizeDuck(); solo(); };
 const guardaRin = () => { save(RIN, rin); pintaRin(); };
+// ---- Cariño: cada 3 manzanas que come, Patito regala algo que aún no tienes (parte por lo más valioso) ----
+const CADA = 3, AMISTAD = [[45, 'Inseparables'], [21, 'Amistad del alma'], [9, 'Gran amistad'], [3, 'Se quieren mucho'], [0, 'Se están conociendo']];
+const amistad = () => AMISTAD.find(([n]) => S.fed >= n)[1], pega = () => Object.keys(COSAS).filter((i) => !rin.tiene.includes(i) && (esPremium() || !COSAS[i][3]));
+const DE = { estante: 'Repisa', ventana: 'Ventana', alfombra: 'Alfombra' }, nombre = (i) => { const p = DE[COSAS[i][0]], n = COSAS[i][2]; return p ? p + ' ' + n[0].toLowerCase() + n.slice(1) : n; };
+const leFaltan = () => CADA - S.fed % CADA;
+const mini = (i) => COSAS[i][0] === 'fondo' ? `<img src="rincon/mini/${i}.webp" alt="" draggable="false">` : dibujo(i);
+let regalo = '';
+// se guarda apenas come, para que no se pierda si cierran la app en medio de la animación
+const comio = () => {
+  const l = pega(), b = l.filter((i) => COSAS[i][1] >= 3), de = b.length ? b : l; regalo = '';
+  if (S.fed % CADA || !de.length) return; regalo = de[Math.floor(Math.random() * de.length)]; rin.tiene.push(regalo); save(RIN, rin);
+};
+const agradece = () => {
+  const sube = AMISTAD.some(([n]) => n && n === S.fed);
+  if (!regalo) { const n = leFaltan(), q = pega().length; toast('¡Ñam, ñam!', sube ? 'Su amistad creció: ' + amistad().toLowerCase() + ' 💛' : q ? 'Con ' + n + (n === 1 ? ' manzana más' : ' manzanas más') + ' te hará un regalo 🎁' : 'Patito ya te regaló todo lo que tenía 💛'); return; }
+  $('regF').innerHTML = mini(regalo); $('regN').textContent = nombre(regalo); $('regA').textContent = sube ? '💛 Su amistad creció: ' + amistad().toLowerCase() : 'Gracias por darle de comer 💛'; open('vReg');
+};
+const pintaCarino = () => {
+  const n = S.fed % CADA; $('rinC').innerHTML = `<span>💛 ${amistad()}</span>` + (pega().length ? `<span role="img" aria-label="${n} de ${CADA} manzanas para el próximo regalo">${Array.from({ length: CADA }, (_, i) => `<i class="${i < n ? 'si' : ''}">🍎</i>`).join('')}🎁</span>` : '<span>Ya te regaló todo 🎁</span>');
+};
 let mira = '', ropero = false;
 const pintaTienda = () => {
   const pr = esPremium(), m = mira && COSAS[mira], falta = m ? m[1] - S.apples : 0, ver = aLaVista(rin.puestos), luce = mira ? conPuesto(rin.puestos, mira) : rin.puestos, cerrado = m && m[3] && !pr;
@@ -87,11 +107,11 @@ const pintaTienda = () => {
   document.querySelectorAll('[data-pes]').forEach((x) => { const on = (x.dataset.pes === 'ropa') === ropero; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
   $('rinL').innerHTML = (ropero ? ROPERO : GRUPOS).map(([g, n]) => `<h3 class="t">${n}</h3><div class="r-g">` + Object.keys(COSAS).filter((i) => grupo(i) === g).map((i) => {
     const c = COSAS[i], ya = rin.tiene.includes(i), on = ver.includes(i);
-    return `<button class="r-c${on ? ' on' : ''}${mira === i ? ' mira' : ''}" data-cosa="${i}" aria-pressed="${on}"><span class="r-f">${c[0] === 'fondo' ? `<img src="rincon/mini/${i}.webp" alt="" draggable="false">` : dibujo(i)}</span><b>${c[2]}</b><small>${on ? '✓ Puesto' : ya ? 'Ponerlo' : c[3] && !pr ? '✨ Premium' : c[1] + ' 🍎'}</small></button>`;
+    return `<button class="r-c${on ? ' on' : ''}${mira === i ? ' mira' : ''}" data-cosa="${i}" aria-pressed="${on}"><span class="r-f">${mini(i)}</span><b>${c[2]}</b><small>${on ? '✓ Puesto' : ya ? 'Ponerlo' : c[3] && !pr ? '✨ Premium' : c[1] + ' 🍎'}</small></button>`;
   }).join('') + '</div>').join('');
-  const b = $('rinOk'); b.disabled = m ? cerrado || falta > 0 : S.apples < 1; b.dataset.que = m ? 'comprar' : 'comer';
+  pintaCarino(); const b = $('rinOk'); b.disabled = m ? cerrado || falta > 0 : S.apples < 1; b.dataset.que = m ? 'comprar' : 'comer';
   b.textContent = m ? (cerrado ? 'Es de Patito Premium ✨' : falta > 0 ? 'Te falta' + (falta === 1 ? ' 1 🍎' : 'n ' + falta + ' 🍎') : 'Cambiar por ' + m[1] + ' 🍎') : 'Darle una 🍎 a Patito';
-  $('rinT').textContent = m ? (cerrado ? 'Premium se activa en Lecturas, en Ajustes.' : falta > 0 ? 'Así se vería. Cada 25 minutos de lectura ganas una manzana.' : ropero ? '¿Se lo lleva puesto?' : 'Así se vería en tu rincón.') : ropero ? 'Toca una prenda para probársela.' : ver.some((i) => COSAS[i][0] === 'fondo') ? 'Este lugar ya viene completo. Tus muebles quedan guardados.' : 'Lee 25 minutos y gana una manzana. Cámbialas por adornos.';
+  $('rinT').textContent = m ? (cerrado ? 'Premium se activa en Lecturas, en Ajustes.' : falta > 0 ? 'Así se vería. Cada 25 minutos de lectura ganas una manzana.' : ropero ? '¿Se lo lleva puesto?' : 'Así se vería en tu rincón.') : ropero ? 'Toca una prenda para probársela.' : pega().length ? 'Cambia tus manzanas por adornos o dáselas a Patito: cada ' + CADA + ', te hace un regalo sorpresa.' : ver.some((i) => COSAS[i][0] === 'fondo') ? 'Este lugar ya viene completo. Tus muebles quedan guardados.' : 'Lee 25 minutos y gana una manzana. Cámbialas por adornos.';
 };
 $('btnApple').addEventListener('click', () => { mira = ''; pintaTienda(); open('vRin'); $('rinL').scrollTop = 0; });
 document.querySelectorAll('[data-pes]').forEach((x) => x.addEventListener('click', () => { ropero = x.dataset.pes === 'ropa'; mira = ''; pintaTienda(); $('rinL').scrollTop = 0; }));
@@ -100,6 +120,7 @@ $('rinL').addEventListener('click', (e) => {
   if (rin.tiene.includes(i)) { mira = ''; rin.puestos = aLaVista(rin.puestos).includes(i) ? rin.puestos.filter((y) => y !== i) : conPuesto(rin.puestos, i); guardaRin(); } else mira = mira === i ? '' : i;
   pintaTienda(); const f = $('rinL').querySelector(`[data-cosa="${i}"]`); if (f) f.focus({ preventScroll: true });
 });
+$('regPon').addEventListener('click', () => { if (regalo) { rin.puestos = conPuesto(rin.puestos, regalo); guardaRin(); hearts(5); } close('vReg'); });
 $('rinOk').addEventListener('click', (e) => {
   if (e.currentTarget.dataset.que === 'comer') { close('vRin'); setTimeout(() => feed($('btnApple')), 250); return; }
   const c = COSAS[mira]; if (!c || rin.tiene.includes(mira) || S.apples < c[1] || (c[3] && !esPremium())) return;

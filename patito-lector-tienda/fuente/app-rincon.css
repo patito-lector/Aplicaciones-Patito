@@ -40,7 +40,10 @@
 #vRin .sheet{display:flex;flex-direction:column;height:90%}
 .r-cuantas{font-size:22px;white-space:nowrap}
 .r-ver{position:relative;flex:none;height:clamp(150px,27vh,230px);border-radius:20px;overflow:hidden;background:light-dark(#F6E6C6,#3F3225);border:1px solid var(--line)}
-.r-ver .rincon{inset:6px 10px 8px;left:50%;right:auto;width:min(calc(100% - 20px),300px);transform:translateX(-50%)}.r-pato{position:absolute;height:62%;bottom:9px;left:50%;transform:translateX(-50%)}
+.r-ver .rincon{inset:6px 10px 8px;left:50%;right:auto;width:min(calc(100% - 20px),300px);transform:translateX(-50%)}.r-pato{position:absolute;height:62%;aspect-ratio:560/864;bottom:9px;left:50%;transform:translateX(-50%);transition:height .3s}.r-pato>img{display:block;width:100%;height:100%}.r-ver.cerca .r-pato{height:74%}
+.ropa{position:absolute;inset:0;pointer-events:none;transition:opacity .24s ease}.duck .ropa img,.r-pato .ropa img{position:absolute;inset:auto;height:auto}
+.duck.stand #ropaL,.duck.bolita .p-zapatos{opacity:0}.duck:not(.stand) #ropaL{opacity:1}
+.r-pes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;flex:none}.r-pes button{min-height:42px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:15px}.r-pes .on{border-color:var(--azul);background:light-dark(#E3F3F9,#2F4550)}
 #rinT{margin:8px 0 0;color:var(--soft);font-size:14px;text-align:center;flex:none}
 #rinL{flex:1;min-height:90px;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 2px 6px}
 .r-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -54,5 +57,5 @@
 .so input{display:block;width:100%;min-height:36px;padding:0;margin:4px 0 0;background:none;border:0;accent-color:var(--azulD)}
 .son-n{color:var(--soft);font-size:14px;margin:0}
 #askN{display:block;width:130px;margin:6px auto 0;text-align:center;font-size:24px}#askN[hidden]{display:none}
-@media(max-height:660px){.r-ver{height:118px}#rinT{margin-top:5px;font-size:13px}#vRin .full{margin-top:6px}#vRin .close{padding:5px}}
+@media(max-height:660px){.r-ver{height:112px}.r-pes{margin-top:5px}.r-pes button{min-height:38px}#rinT{margin-top:5px;font-size:13px}#vRin .full{margin-top:6px}#vRin .close{padding:5px}}
 @media(max-width:350px){.modos b{font-size:13px}#vCfg .step{padding:12px 4px}#vCfg .step .row{gap:4px}#vCfg .pm{flex:none;width:38px;height:38px}#vCfg .step b{min-width:36px}.btnlib,.btnson{font-size:13.5px}}

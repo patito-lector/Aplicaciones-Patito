@@ -12,11 +12,11 @@
 .rincon .r-fondo,.rincon .r-mueble{left:50%;transform:translateX(-50%)}.r-fondo img,.r-mueble img,.r-centro img,.r-estante img,.r-alfombra img{width:100%;height:auto}
 .r-fondo{bottom:-1cqh;width:min(108cqw,112cqh)}
 .rincon .r-entero{left:-12px;right:-12px;top:-90px;bottom:-34px;-webkit-mask-image:linear-gradient(#000 94%,#0000);mask-image:linear-gradient(#000 94%,#0000)}.r-entero img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}
-.r-entero.r-playa img{object-position:30% 100%}.r-entero.r-piscina img{object-position:35% 100%}
+.rincon .r-entero{overflow:hidden}#rincon .r-entero img{position:absolute;max-width:none;height:auto}
 .r-entero.r-montana{background:linear-gradient(light-dark(#A9CDE6,#1B2440),light-dark(#EAF3F8,#46557F))}
-.rincon .r-entero{transition:top .4s,bottom .4s}#stage{transition:transform .4s cubic-bezier(.3,1.1,.5,1)}
+#app.solo #stage{transition:transform .4s cubic-bezier(.3,1.1,.5,1)}
 /* al esconder el reloj, el rincón baja y el paisaje llena la pantalla */
-#app.solo #stage{transform:translateY(calc(var(--pie)*.5))}#app.solo #rincon .r-entero{top:calc(-90px - var(--pie)*.5);bottom:calc(var(--pie)*-.5 - 40px);-webkit-mask-image:none;mask-image:none}
+#app.solo #stage{transform:translateY(var(--baja))}#app.solo #rincon .r-guirnalda{top:calc(var(--baja)*-1)}#app.solo #rincon .r-entero{top:calc(-90px - var(--baja));bottom:-110px;-webkit-mask-image:none;mask-image:none}
 :root[data-theme=dark] .r-entero img{filter:brightness(.8)}
 .r-ver .r-entero{left:-60px;right:-60px;top:-8px;bottom:-10px;-webkit-mask:none;mask:none}
 .r-f img[src*=mini]{border-radius:10px}

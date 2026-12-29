@@ -50,7 +50,23 @@ const escena = (todo) => {
   return una('fondo').replace(/^<div class="r-fondo r-(\w+)/, (m, i) => ENTEROS.includes(i) ? m.replace('r-fondo', 'r-entero') : m) + una('ventana') + una('centro') + una('estante') + una('guirnalda') + (rep.length ? `<div class="r-repisa"><div>${rep.map(foto).join('')}</div><i></i></div>` : '') + una('alfombra') + una('mueble') + de('suelo').map((i, k) => `<div class="r-suelo r-${k ? 'der' : 'izq'} r-${i}">${foto(i)}</div>`).join('');
 };
 const decorado = () => rin.puestos.some((i) => COSAS[i][0] !== 'alfombra');
-const solo = () => { const a = $('app'); a.style.setProperty('--pie', $('panel').offsetHeight + 'px'); a.classList.toggle('solo', S.min && decorado()); };
+// dónde está el suelo en cada paisaje (de 0 a 1, ancho y alto): ahí van las patitas
+const SUELO = { lago: [.5, .85], playa: [.4, .87], otono: [.5, .88], piscina: [.5, .87], montana: [.5, .83] };
+const pisa = () => {
+  const c = $('rincon').querySelector('.r-entero'), im = c && c.querySelector('img'); if (!im) return;
+  const [x, y] = SUELO[im.src.match(/(\w+)\.webp/)[1]] || [.5, .88], ir = () => {
+    const w = im.naturalWidth, h = im.naturalHeight, W = c.offsetWidth, H = c.offsetHeight; if (!w || !W) return;
+    const py = $('stage').clientHeight - 18 - c.offsetTop, e = Math.max(py / (y * h), (H - py) / ((1 - y) * h), W / 2 / (x * w), W / 2 / ((1 - x) * w));
+    im.style.cssText = `width:${w * e}px;left:${W / 2 - x * w * e}px;top:${py - y * h * e}px`;
+  };
+  im.complete && im.naturalWidth ? ir() : im.onload = ir;
+};
+const solo = () => {
+  const a = $('app'), pie = $('panel').offsetHeight;
+  a.style.setProperty('--baja', (a.querySelector('#rincon .r-entero') ? Math.max(pie * .5, pie - 74) : pie * .5) + 'px');
+  a.classList.toggle('solo', S.min && decorado()); pisa();
+};
+new ResizeObserver(() => pisa()).observe($('stage'));
 const pintaRin = () => { $('rincon').innerHTML = escena(rin.puestos); sizeDuck(); solo(); };
 const guardaRin = () => { save(RIN, rin); pintaRin(); };
 let mira = '';

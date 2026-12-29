@@ -10,7 +10,7 @@ const ENTEROS = ['lago', 'playa', 'otono', 'piscina', 'montana'], grupo = (i) =>
 const TAPA = ['mueble', 'ventana', 'centro', 'estante', 'repisa', 'alfombra'];
 const COSAS = {
   gorro_lana: ['gorro', 2, 'Gorrito de lana'], boina: ['gorro', 2, 'Boina'], mago: ['gorro', 4, 'Sombrero de mago', 1],
-  c_celeste: ['cuello', 0, 'Corbatín celeste'], c_negro: ['cuello', 1, 'Corbatín negro'], c_ladeado: ['cuello', 1, 'Corbatín ladeado'], bufanda: ['cuello', 2, 'Bufanda celeste'], bufanda_rosa: ['cuello', 2, 'Bufanda rosada'],
+  c_celeste: ['cuello', 0, 'Corbatín celeste'], c_negro: ['cuello', 1, 'Corbatín negro'], c_ladeado: ['cuello', 1, 'Corbatín ladeado'], bufanda: ['cuello', 2, 'Bufanda celeste'], bufanda_rosa: ['cuello', 2, 'Bufanda rosada'], bufanda_rayas: ['cuello', 3, 'Bufanda roja', 1],
   calcetines: ['zapatos', 2, 'Calcetines de nieve'],
   altillo: ['fondo', 4, 'Altillo'], ventanal: ['fondo', 4, 'Ventanal lector'], zen: ['fondo', 4, 'Pieza en calma'],
   cafe: ['fondo', 5, 'Cafetería', 1], biblioteca: ['fondo', 5, 'Biblioteca', 1], chimenea: ['fondo', 5, 'Sala con chimenea', 1], fogon: ['fondo', 5, 'Junto al fuego', 1], nevado: ['fondo', 5, 'Noche de nieve', 1],

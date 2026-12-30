@@ -59,7 +59,10 @@ a.enlace { display: inline-block; justify-self: start; padding: 12px 0 4px; }
 .op img { width: 60px; height: 60px; object-fit: contain; }
 .lista { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; } .lista li { padding-left: 17px; position: relative; } .lista li::before { content: ''; position: absolute; left: 1px; top: .42em; width: 8px; height: 8px; border-radius: 50%; background: var(--rosa); }
 
-.generos { display: grid; grid-template-columns: repeat(auto-fit, minmax(142px, 1fr)); gap: 9px; }
+@media (max-width: 760px) { .secreta { width: 84px; height: 116px; } .secreta img { width: 76px; height: 76px; } }
+.blanca { background: #f6e8cf; outline-color: #c9a77a; }
+.patitos { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; }
+.pat { height: 80px; border-radius: 16px 18px 15px 19px; display: grid; place-items: center; border: 4px solid transparent; box-shadow: 0 3px 0 #ecdcbc; transition: transform .15s; } .pat img { width: 64px; height: 64px; object-fit: contain; } .pat:hover { transform: translateY(-3px); } .pat[aria-pressed=true] { border-color: var(--rosa2); box-shadow: 0 0 0 3px #fff inset; }
 .gen { background: var(--c); color: #fff8ef; border-radius: 17px 19px 16px 20px; min-height: 48px; padding: 11px 12px 7px; font-weight: 700; box-shadow: inset 0 -4px 0 #00000026; line-height: 1.1; }
 .gen:active { transform: scale(.97); } .gen.off { background: var(--crema2); color: var(--tinta); box-shadow: none; }
 .fichas { display: flex; gap: 7px; flex-wrap: wrap; } .fichas .gen { min-height: 44px; padding: 10px 14px 6px; flex: 1 0 auto; }

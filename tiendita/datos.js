@@ -24,17 +24,16 @@ const ANIMOS = {
 };
 
 // sku: producto en la tienda, n: nombre de la cita, c: nombre corto, g: género, m: ánimos, p: tres pistas, u: su página,
-// k: portada, si no es la de su género
 const LIBROS = [
   { sku: 4065, n: "Romance BL Adorable tipo Cómic", c: "Adorable tipo Cómic", g: 'romance', m: ["calma"], p: ["Romance adorable y tierno", "Es un libro-cómic", "Muy aclamado por la crítica"], u: 'romance-bl-adorable-tipo-comic' },
   { sku: 3877, n: "Romance BL (Gay), 2 libros", c: "BL en 2 libros", g: 'romance', m: ["reir", "calma"], p: ["BL ligero y bonito", "Cómico, para sonreír", "Vienen los 2 libros"], u: 'romance-bl-gay-2-libros' },
   { sku: 2742, n: "Romance Navideño Grumpy x Sunshine", c: "Navideño Grumpy x Sunshine", g: 'romance', m: ["calma", "reir"], p: ["Grumpy x sunshine", "Rivals to lovers", "Navidad en un pueblo pequeño"], u: 'romance-navideno-grumpy-x-sunshine' },
   { sku: 2632, n: "Romance Sport Ligero", c: "Sport Ligero", g: 'romance', m: ["calma"], p: ["Romance sport ligero", "Insta-love ardiente", "Él es demasiado famoso y guapo"], u: 'romance-sport-ligero' },
-  { sku: 2460, k: 'romcom', n: "Comedia Romántica BL Jefe x Empleado", c: "Jefe x Empleado", g: 'romance', m: ["reir"], p: ["Jefe x empleado", "Una cita de mentira", "BL, grumpy x sunshine"], u: 'comedia-romantica-gay-fake-date' },
+  { sku: 2460, n: "Comedia Romántica BL Jefe x Empleado", c: "Jefe x Empleado", g: 'romance', m: ["reir"], p: ["Jefe x empleado", "Una cita de mentira", "BL, grumpy x sunshine"], u: 'comedia-romantica-gay-fake-date' },
   { sku: 2453, n: "Romance Friends to Lovers", c: "Friends to Lovers", g: 'romance', m: ["llorar", "pensar"], p: ["Friends to lovers", "Dos corazones rotos", "Superación de duelo"], u: 'romance-friends-to-lovers' },
   { sku: 2001, n: "Romance Matrimonio por Conveniencia", c: "Matrimonio por Conveniencia", g: 'romance', m: ["calma"], p: ["Romance de época", "Matrimonio por conveniencia", "Si te gustó Bridgerton…"], u: 'romance-matrimonio-por-conveniencia' },
   { sku: 2004, n: "Romance en Italia", c: "Verano en Italia", g: 'romance', m: ["viaje", "calma"], p: ["Romance de verano en Italia", "Como una película de domingo", "Nueva vida y telas preciosas"], u: 'romance-en-italia' },
-  { sku: 1998, k: 'romcom', n: "Comedia Romántica en New York", c: "New York", g: 'romance', m: ["reir", "viaje"], p: ["Comedia romántica", "Noches de verano en Nueva York", "Él parece inalcanzable"], u: 'comedia-romantica-en-new-york' },
+  { sku: 1998, n: "Comedia Romántica en New York", c: "New York", g: 'romance', m: ["reir", "viaje"], p: ["Comedia romántica", "Noches de verano en Nueva York", "Él parece inalcanzable"], u: 'comedia-romantica-en-new-york' },
   { sku: 1933, n: "Romance de Historias Cruzadas", c: "Historias Cruzadas", g: 'romance', m: ["llorar", "pensar"], p: ["El pasado y el presente se cruzan", "Romance histórico y contemporáneo", "Un viaje de transformación"], u: 'romance-de-historias-cruzadas' },
   { sku: 3880, n: "Romance y una librería", c: "Romance y una Librería", g: 'romance', m: ["calma", "pensar"], p: ["Romance ligero", "Reflexiones en una librería", "Se siente como encontrar un hogar"], u: 'romance-y-una-libreria' },
   { sku: 4073, n: "Romantasy Mitología Asiática", c: "Mitología Asiática", g: 'romantasy', m: ["viaje", "vertigo"], p: ["Mitología asiática", "Dragones y magia", "“El monstruo que me hicieron”"], u: 'romantasy-mitologia-asiatica' },
@@ -47,7 +46,7 @@ const LIBROS = [
   { sku: 2540, n: "Romantasy Reyes y Sombras", c: "Reyes y Sombras", g: 'romantasy', m: ["vertigo", "viaje"], p: ["Magia y maldiciones", "Un gobernante que se vuelve sombra", "Reinos contra una diosa"], u: 'romantasy-reyes-y-sombras' },
   { sku: 1968, n: "Romantasy Mitología Nórdica", c: "Mitología Nórdica", g: 'romantasy', m: ["viaje", "vertigo"], p: ["Mitología nórdica", "Dioses y gigantes", "Slow burn y amor prohibido"], u: 'romantasy-mitologia-nordica' },
   { sku: 1977, n: "Romantasy Mitología Celta", c: "Mitología Celta", g: 'romantasy', m: ["viaje"], p: ["Mitología celta", "Slow burn", "“Incendiaste mi mundo”"], u: 'romantasy-mitologia-celta' },
-  { sku: 2629, k: 'fantasia', n: "Fantasía Espacial y Romance", c: "Fantasía Espacial", g: 'romantasy', m: ["viaje", "vertigo"], p: ["Fantasía en una nave espacial", "Siete desconocidos", "Todo el universo los busca"], u: 'fantasia-espacial-y-romance' },
+  { sku: 2629, n: "Fantasía Espacial y Romance", c: "Fantasía Espacial", g: 'romantasy', m: ["viaje", "vertigo"], p: ["Fantasía en una nave espacial", "Siete desconocidos", "Todo el universo los busca"], u: 'fantasia-espacial-y-romance' },
   { sku: 3971, n: "Thriller Psicológico en Mansión", c: "Thriller en Mansión", g: 'misterio', m: ["vertigo", "pensar"], p: ["Thriller psicológico", "Una gran mansión", "Una puerta que solo se cierra por fuera"], u: 'thriller-psicologico-en-mansion' },
   { sku: 3968, n: "Thriller Habitación Secreta", c: "Habitación Secreta", g: 'misterio', m: ["vertigo"], p: ["Thriller trepidante y retorcido", "Una habitación secreta", "Desapariciones"], u: 'thriller-habitacion-secreta' },
   { sku: 3962, n: "Thriller Sin Brújula Moral", c: "Sin Brújula Moral", g: 'misterio', m: ["vertigo"], p: ["Nadie tiene brújula moral", "Thriller de ritmo trepidante", "Giros inesperados"], u: 'thriller-sin-brujula-moral' },
@@ -59,7 +58,7 @@ const LIBROS = [
   { sku: 3883, n: "Cozy Misterio gatuno", c: "Misterio Gatuno", g: 'cozy', m: ["reir", "calma"], p: ["Cozy mystery divertido", "Al estilo de Agatha Christie", "Gato ayudante"], u: 'cozy-misterio-gatuno' },
   { sku: 2479, n: "Cozy Misterio Navideño Corto", c: "Navideño Corto", g: 'cozy', m: ["calma"], p: ["Cozy mystery navideño cortito", "Protagonista repostera", "Incluye recetas navideñas"], u: 'cozy-misterio-navideno-corto' },
   { sku: 2475, n: "Cozy Misterio Navideño", c: "Misterio Navideño", g: 'cozy', m: ["calma", "vertigo"], p: ["Cozy mystery con deliciosos cafés", "Espíritu navideño en peligro", "Algo enterrado en la nieve"], u: 'cozy-misterio-navideno' },
-  { sku: 1923, k: 'ingles', n: "En Inglés Cottagecore", c: "Cottagecore en Inglés", g: 'cozy', m: ["calma", "viaje"], p: ["Vida en la pradera", "Pan recién horneado", "Se siente como volver al hogar"], u: 'ficcion-historica-libro-vintage-4' },
+  { sku: 1923, n: "En Inglés Cottagecore", c: "Cottagecore en Inglés", g: 'cozy', m: ["calma", "viaje"], p: ["Vida en la pradera", "Pan recién horneado", "Se siente como volver al hogar"], u: 'ficcion-historica-libro-vintage-4' },
   { sku: 2686, n: "Romance GL Navideño", c: "GL Navideño", g: 'romance', m: ["reir", "calma"], p: ["Comedia ligera y cozy", "Chica x chica en Navidad", "Citas falsas"], u: 'romance-gl-navideno' },
   { sku: 2736, n: "Gótico de Terror Ilustrado Familiar", c: "Terror Ilustrado Familiar", g: 'gotico', m: ["vertigo"], p: ["Terror para toda la familia", "Cuento de hadas con un secreto oscuro", "Se lee en una sola tarde"], u: 'gotico-de-terror-ilustrado-familiar' },
   { sku: 2505, n: "Gótico Vampiros y Amor Prohibido", c: "Vampiros y Amor Prohibido", g: 'gotico', m: ["vertigo"], p: ["Vampiros", "Fantasía oscura", "“Fuiste mi castigo”"], u: 'gotico-vampiros-y-amor-prohibido' },
@@ -77,10 +76,11 @@ const LIBROS = [
   { sku: 1944, n: "Ficción Histórica de Romance en París", c: "Romance en París", g: 'historica', m: ["viaje", "pensar"], p: ["Moda de los años veinte", "París de otra época", "Personajes complejos"], u: 'ficcion-historica-de-romance-en-paris' },
   { sku: 550, n: "Ficción Histórica de Drama y Romance", c: "Drama y Ópera", g: 'historica', m: ["pensar"], p: ["Mundo artístico y ópera", "Hechos reales", "Poder femenino"], u: 'ficcion-historica-drama-romance' }
 ];
-LIBROS.forEach((l, i) => { l.id = i; l.k = l.k || l.g; });
+LIBROS.forEach((l, i) => { l.id = i; });
 
-// Portadas de la tienda (carpeta portadas/), cada una con su Patito. k: color de fondo
-const PORTADAS = {'romance': '#c28fa5', 'romcom': '#eab4cd', 'romantasy': '#91b6a5', 'fantasia': '#719d8a', 'misterio': '#2f7681', 'cozy': '#b69a83', 'gotico': '#6d2627', 'historica': '#2c5b98', 'ingles': '#cc9dcd'};
+// Portadas de la tienda (carpeta portadas/), una por género y cada una con su Patito: color de fondo
+const PATITOS = { romance: 'con lazo y corazones', misterio: 'con lupa', romantasy: 'con corona y espada', cozy: 'en su sillón con manta', gotico: 'con rosa negra', historica: 'con bastón y vela' };
+const PORTADAS = {'romance': '#c28fa5', 'romantasy': '#91b6a5', 'misterio': '#2f7681', 'cozy': '#b69a83', 'gotico': '#6d2627', 'historica': '#2c5b98'};
 
 // Cómo insinúan los clientes el regalo que les gustaría. Lo dicen de pasada, sin nombrarlo.
 // Sirve cualquier regalo de la misma familia (f); el favorito exacto del cliente deja propina.

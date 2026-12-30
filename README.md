@@ -38,7 +38,7 @@ python3 -m http.server 8000
 
 ## La tiendita de Patito (juego)
 
-En `tiendita/` hay un juego cozy en 3D: ordenas libros por género, atiendes a clientes según sus
+En `tiendita/` hay un juego cozy en 3D: eliges la portada de cada libro según sus pistas, atiendes a clientes según sus
 gustos y envuelves cada libro como una cita a ciegas, con pistas y regalos literarios. Se abre en
 `/tiendita/` y la partida se guarda en el navegador.
 

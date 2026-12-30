@@ -163,12 +163,13 @@ const Mundo = (() => {
 
   /* ---------- Libreros por género ---------- */
   const PUESTO = { romance: [-2.16, -1.75, .1], misterio: [-.72, -1.95, .03], romantasy: [.72, -1.95, -.03], cozy: [2.16, -1.75, -.1], gotico: [-3.42, -.95, .62], historica: [3.42, -.95, -.62] };
-  // Portada real de cada cita. La secreta lleva solo a su Patito, sin el nombre del género.
-  const cubiertas = {};
-  const cubierta = (k, secreta) => { const q = k + (secreta ? '?' : ''); if (cubiertas[q]) return cubiertas[q]; const m = cubiertas[q] = new T.MeshStandardMaterial({ color: PORTADAS[k], roughness: .75 });
+  // Portada real de cada cita. La secreta lleva solo a su Patito, sin el nombre del género. Sin género, va en blanco.
+  const cubiertas = {}, BLANCA = '#f6e8cf';
+  const cubierta = (k, secreta) => { const q = k + (secreta ? '?' : ''); if (cubiertas[q]) return cubiertas[q]; const m = cubiertas[q] = new T.MeshStandardMaterial({ color: PORTADAS[k] || BLANCA, roughness: .75 });
+    if (!k) { m.color.set('#fff'); m.map = tela(300, 450, (x, w, h) => { x.fillStyle = BLANCA; x.fillRect(0, 0, w, h); x.strokeStyle = '#c9a77a'; x.lineWidth = 5; x.strokeRect(18, 18, w - 36, h - 36); x.setLineDash([16, 13]); x.beginPath(); x.ellipse(w / 2, h / 2, 88, 112, 0, 0, 7); x.stroke(); }); return m; }
     imagen(`portadas/${secreta ? 'patito-' : ''}${k}.webp`, i => { m.map = secreta ? tela(300, 450, (x, w, h) => { x.fillStyle = PORTADAS[k]; x.fillRect(0, 0, w, h); x.strokeStyle = '#fff8'; x.lineWidth = 5; x.strokeRect(18, 18, w - 36, h - 36); x.drawImage(i, 25, 100, 250, 250); }) : tela(400, 600, (x, w, h) => x.drawImage(i, 0, 0, w, h)); m.color.set('#fff'); m.needsUpdate = true; }); return m; };
-  const libro3 = (l, secreta) => { const g = G(), c = PORTADAS[l.k];
-    M(g, caja(.345, .515, .08, .014), c, 0, .2575, 0); M(g, caja(.335, .5, .062, .008), '#fff6e3', .008, .2575, 0); M(g, new T.PlaneGeometry(.333, .5), cubierta(l.k, secreta), 0, .2575, .0415, { s: false }); return g; };
+  const libro3 = (k, secreta) => { const g = G(), c = PORTADAS[k] || BLANCA;
+    M(g, caja(.345, .515, .08, .014), c, 0, .2575, 0); M(g, caja(.335, .5, .062, .008), '#fff6e3', .008, .2575, 0); M(g, new T.PlaneGeometry(.333, .5), cubierta(k, secreta), 0, .2575, .0415, { s: false }); return g; };
   const libreros = {};
   for (const k in PUESTO) {
     const [x, z, r] = PUESTO[k], g = G(x, 0, z, r); E.add(g);
@@ -339,7 +340,12 @@ const Mundo = (() => {
   const rebote = t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
   const pop = g => tw(.5, t => g.scale.setScalar(Math.max(.01, rebote(t))));
   let libroMesa = null, vuelos = 0;
-  const enMesa = l => { if (libroMesa && libroMesa.id === l?.id) return; if (libroMesa) E.remove(libroMesa.g); libroMesa = null; if (!l) return; const g = libro3(l, true); g.scale.setScalar(1.45); g.rotation.set(-.16, .12, 0); g.position.set(.1, TAPA, .72); E.add(g); libroMesa = { id: l.id, g }; tw(.35, t => g.position.y = TAPA + (1 - rebote(t)) * .5); };
+  const enMesa = (l, k = null) => {
+    if (libroMesa && libroMesa.id === l?.id && libroMesa.k === k) return; const mismo = libroMesa && libroMesa.id === l?.id;
+    if (libroMesa) E.remove(libroMesa.g); libroMesa = null; if (!l) return;
+    const g = libro3(k, true); g.scale.setScalar(1.45); g.rotation.set(-.16, .12, 0); g.position.set(.1, TAPA, .72); E.add(g); libroMesa = { id: l.id, k, g };
+    if (mismo) tw(.35, t => { if (libroMesa && libroMesa.g === g) g.rotation.y = .12 + (1 - suave(t)) * 1.4; }); else tw(.35, t => g.position.y = TAPA + (1 - rebote(t)) * .5);
+  };
 
   const PUERTA = V(12, 0, 5.7), SITIO = V(1.32, 0, .82); let cli = null;
   const camina = (g, a, b, dur, fin) => { g.anda = true; const d = b.clone().sub(a), r = Math.atan2(d.x, d.z); tw(dur, t => { g.position.lerpVectors(a, b, t); g.rotation.y = r; }, () => { g.anda = false; fin && fin(); }); };
@@ -397,9 +403,9 @@ const Mundo = (() => {
     sync(s) {
       api.ult = s; rotula(s.nombre); metaH = HORAS[s.hora]; api.tocable = s.tocable; api.sellando = s.sellando;
       for (const k in libreros) { const l = libreros[k], hay = s.generos.includes(k), ls = s.stock.filter(b => b.g === k); if (l.g.visible !== hay || l.nuevo === undefined) { l.g.visible = hay; if (l.nuevo === undefined) l.nuevo = 1; else if (hay) pop(l.g); }
-        const f = ls.map(b => b.id).join(); if (vuelos || f === l.firma) continue; l.firma = f; l.lib.clear(); ls.forEach((b, i) => { const g = libro3(b); g.position.copy(lugar(i)); g.rotation.x = -.12; l.lib.add(g); }); }
+        const f = ls.map(b => b.id).join(); if (vuelos || f === l.firma) continue; l.firma = f; l.lib.clear(); ls.forEach((b, i) => { const g = libro3(b.g); g.position.copy(lugar(i)); g.rotation.x = -.12; l.lib.add(g); }); }
       for (const k in DECOS) { const hay = s.deco.includes(k); if (hay && !decos[k]) { const g = decos[k] = G(); DECOS[k](g); E.add(g); if (api.listo) { const e = g.scale.clone(); tw(.5, t => g.scale.copy(e).multiplyScalar(Math.max(.01, rebote(t)))); } } else if (!hay && decos[k]) { E.remove(decos[k]); delete decos[k]; } }
-      api.listo = true; enMesa(s.libro); cliente(s.cliente, s.feliz); animar(patito, !!s.feliz || s.patitoFeliz);
+      api.listo = true; enMesa(s.libro, s.portada); cliente(s.cliente, s.feliz); animar(patito, !!s.feliz || s.patitoFeliz);
       const fp = JSON.stringify(s.paquete || 0); if (fp !== api.fp) { api.fp = fp; armar(s.paquete); pila.visible = !s.paquete; }
     },
     retrato(id) {

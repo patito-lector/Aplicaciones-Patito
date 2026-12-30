@@ -87,10 +87,12 @@
   ].filter(x => !S[x[0]].includes(x[1])).sort((a, b) => a[3] - b[3]);
 
   /* ---------- Vistas ---------- */
-  // La portada real de cada cita. En la caja se ve solo su Patito, sin el nombre del género.
-  const tapa = (l, t = 'div', x = '', secreta = false) => secreta
-    ? `<${t} class="tapa secreta" style="background-color:${PORTADAS[l.k]}" ${x}><img src="portadas/patito-${l.k}.webp" alt=""></${t}>`
-    : t === 'button' ? `<button class="cita" ${x}><img class="tapa" src="portadas/${l.k}.webp" alt=""><span>${esc(l.c)}</span></button>` : `<img class="tapa" src="portadas/${l.k}.webp" alt="">`;
+  // La portada de cada cita. Al ordenar va en blanco hasta que el jugador elige un Patito.
+  const tapa = (l, t = 'div', x = '') => t === 'button' ? `<button class="cita" ${x}><img class="tapa" src="portadas/${l.g}.webp" alt=""><span>${esc(l.c)}</span></button>` : `<img class="tapa" src="portadas/${l.g}.webp" alt="">`;
+  const patito = g => `<img src="portadas/patito-${g}.webp" alt="">`;
+  const enBlanco = g => `<div class="tapa secreta${g ? '' : ' blanca'}"${g ? ` style="background-color:${PORTADAS[g]}"` : ''}>${g ? patito(g) : ''}</div>`;
+  // Los Patitos cambian de lugar con cada cita, para que no baste con recordar el orden.
+  const baraja = id => [...S.generos].sort((a, b) => (a.charCodeAt(2) * 31 + a.length * 17) * (id + 7) % 101 - (b.charCodeAt(2) * 31 + b.length * 17) * (id + 7) % 101);
   const enlace = l => `<a class="enlace" href="${TIENDA_WEB}${l.u}/" target="_blank" rel="noopener">Ver esta cita en patitolector.cl</a>`;
   const gen = (g, a, on = true, x = '') => `<button class="gen${on ? '' : ' off'}" style="--c:${GENEROS[g].c}" data-a="${a}" data-v="${g}" ${x}>${GENEROS[g].n}</button>`;
   const placa = id => id ? `<div class="placa">${cli(id).n}</div>` : '<div class="placa patito">Patito</div>';
@@ -101,9 +103,10 @@
     ordena() {
       if (!S.caja.length) return marco(placa(), `<div class="dice"><p>${S.dia === 1 ? '¡Quedó precioso! Cada libro en su lugar. Cuando quieras, damos vuelta el cartel.' : 'Todo ordenado y con olor a libro nuevo. ¿Abrimos?'}</p></div>`, '<button class="b" data-a="abrir">Abrir la tiendita</button>');
       const l = LIBROS[S.caja[0]];
-      return marco(placa(), `<div class="dice"><p>${S.dia === 1 && !S.stock.length ? '¡Llegó nuestra primera caja! Mira el Patito de cada portada, lee sus pistas y dime en qué librero va.' : `¿En qué librero va esta? ${S.caja.length === 1 ? 'Es la última.' : `Quedan ${S.caja.length} en la caja.`}`}</p></div>
-        <div class="libro">${tapa(l, 'div', '', true)}<div><h3>Una cita sin clasificar</h3><ul class="lista">${l.p.map(p => `<li>${p}</li>`).join('')}</ul></div></div>
-        <div class="generos">${S.generos.map(g => gen(g, 'ordenar')).join('')}</div>${S.stock.length >= 3 ? '<button class="enlace" data-a="ayuda">Que Patito ordene el resto</button>' : ''}`);
+      return marco(placa(), `<div class="dice"><p>${S.dia === 1 && !S.stock.length ? '¡Llegó nuestra primera caja! Lee las pistas y elige el Patito de cada portada.' : `¿Qué Patito va en esta portada? ${S.caja.length === 1 ? 'Es la última.' : `Quedan ${S.caja.length} en la caja.`}`}</p></div>
+        <div class="libro">${enBlanco(S.elige)}<div><h3>Una cita sin portada</h3><ul class="lista">${l.p.map(p => `<li>${p}</li>`).join('')}</ul></div></div>
+        <div class="patitos" style="--n:${S.generos.length > 4 ? 3 : 4}" role="group" aria-label="Portadas">${baraja(l.id).map(g => `<button class="pat" style="background-color:${PORTADAS[g]}" data-a="portada" data-v="${g}" aria-pressed="${S.elige === g}" aria-label="Patito ${PATITOS[g]}">${patito(g)}</button>`).join('')}</div>${S.stock.length >= 3 ? '<button class="enlace" data-a="ayuda">Que Patito ordene el resto</button>' : ''}`,
+        `<button class="b" data-a="ordenar" ${S.elige ? '' : 'disabled'}>${S.elige ? 'Ponerle esta portada' : 'Elige una portada'}</button>`);
     },
     atiende() {
       const a = S.actual, ls = S.stock.map(i => LIBROS[i]).filter(l => l.g === S.gen);
@@ -147,7 +150,7 @@
   let faseAntes = '', enTitulo = true;
   const mundo = () => {
     const f = S.fase, hora = f === 'noche' ? 'noche' : f === 'ordena' ? 'manana' : S.cola.length ? 'dia' : 'tarde';
-    Mundo.sync({ nombre: S.nombre, hora, generos: S.generos, stock: S.stock.map(i => LIBROS[i]), deco: S.deco, libro: f === 'ordena' && S.caja.length ? LIBROS[S.caja[0]] : null, cliente: S.actual && !enTitulo ? S.actual.id : null, feliz: !!S.res && S.res.cor >= 3, patitoFeliz: f === 'noche' || (f === 'ordena' && !S.caja.length), paquete: S.paq && !enTitulo ? { papel: S.paq.papel, cinta: S.paq.cinta, pistas: S.paq.pistas.map(i => S.paq.ops[i][0]), regalos: S.paq.regalos, sello: S.paq.sello || null } : null, sellando: !enTitulo && f === 'empaca' && S.paq.tab === 'sello', tocable: !enTitulo && ((f === 'ordena' && !!S.caja.length) || f === 'atiende') });
+    Mundo.sync({ nombre: S.nombre, hora, generos: S.generos, stock: S.stock.map(i => LIBROS[i]), deco: S.deco, libro: f === 'ordena' && S.caja.length ? LIBROS[S.caja[0]] : null, portada: S.elige || null, cliente: S.actual && !enTitulo ? S.actual.id : null, feliz: !!S.res && S.res.cor >= 3, patitoFeliz: f === 'noche' || (f === 'ordena' && !S.caja.length), paquete: S.paq && !enTitulo ? { papel: S.paq.papel, cinta: S.paq.cinta, pistas: S.paq.pistas.map(i => S.paq.ops[i][0]), regalos: S.paq.regalos, sello: S.paq.sello || null } : null, sellando: !enTitulo && f === 'empaca' && S.paq.tab === 'sello', tocable: !enTitulo && f === 'atiende' });
     return hora;
   };
   const encuadre = () => {
@@ -172,12 +175,13 @@
 
   /* ---------- Acciones ---------- */
   const A = {
-    ordenar(g) {
-      if (!S.caja.length) return; const l = LIBROS[S.caja[0]];
-      if (l.g !== g) { son.mal(); Mundo.sacudir(); return avisa(`Mmm, en ${GENEROS[g].n.toLowerCase()} no se ve a gusto. Mira las pistas otra vez.`); }
-      Mundo.volar(l, g, () => { S.caja.shift(); S.stock.push(l.id); son.bien(); pinta(); avisa(`${GENEROS[g].n}: “${l.c}”`); });
+    portada(g) { S.elige = g; son.toc(); pinta(); },
+    ordenar() {
+      if (!S.caja.length || !S.elige) return; const l = LIBROS[S.caja[0]], g = S.elige;
+      if (l.g !== g) { son.mal(); S.elige = null; pinta(); Mundo.sacudir(); return avisa('Mmm, ese Patito no calza con estas pistas. Prueba con otro.'); }
+      Mundo.volar(l, g, () => { S.caja.shift(); S.elige = null; S.stock.push(l.id); son.bien(); pinta(); avisa(`¡Era ${GENEROS[g].n.toLowerCase()}! “${l.c}”`); });
     },
-    ayuda() { S.stock.push(...S.caja); S.caja = []; son.bien(); pinta(); },
+    ayuda() { S.elige = null; S.stock.push(...S.caja); S.caja = []; son.bien(); pinta(); },
     abrir() { S.hoy = { m: 0, c: 0, n: 0, cartas: [] }; const n = Math.min(S.dia === 1 ? 3 : S.dia < 4 ? 4 : 5, S.stock.length); S.cola = mezcla(CLIENTES).sort((a, b) => (S.clientes[a.id]?.n || 0) - (S.clientes[b.id]?.n || 0) + (Math.random() - .5) * 2.5).slice(0, n).map(c => c.id); siguiente(); pinta(); },
     genero(g) { S.gen = g; son.toc(); pinta(); },
     claro() { S.actual.claro = true; son.toc(); pinta(); },
@@ -207,7 +211,7 @@
     borrar() { $('#ventana').close(); nueva($('#nombre').value.trim() || 'La tiendita de Patito'); entra(); }
   };
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); else if (e.target.id === 'ventana') e.target.close(); });
-  Mundo.alTocar = g => { if (enTitulo) return; if (S.fase === 'ordena') A.ordenar(g); else if (S.fase === 'atiende') A.genero(g); };
+  Mundo.alTocar = g => { if (enTitulo) return; if (S.fase === 'atiende') A.genero(g); };
 
   const entra = () => { enTitulo = false; $('#titulo').hidden = true; $('#barra').hidden = $('#panel').hidden = false; pinta(); };
   const hay = !!S; if (S?.v === 1) convierte(); if (S) Object.keys(REGALOS).forEach(k => { if (!REGALOS[k].pr && !S.regalos.includes(k)) S.regalos.push(k); }); if (!S) nueva('La tiendita de Patito');

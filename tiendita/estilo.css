@@ -142,3 +142,7 @@ dialog .pie { padding: 0; } .foto { width: 100%; font-size: 16px; } #pistaT:empt
 .respira { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 10px 0; } .respira div { width: 210px; height: 210px; display: grid; place-items: center; position: relative; } .respira div::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #d8edf7; transform: scale(var(--r, .55)); transition: transform var(--t, 0s) ease-in-out; } .respira img { width: 110px; position: relative; transform: scale(calc(.8 + var(--r, .55) * .35)); transition: transform var(--t, 0s) ease-in-out; } .respira p { font-size: 24px; min-height: 1.4em; }
 body[data-fase=ordena] .guia + .dice { display: none; }
 @media (max-width: 480px) { .guia { flex-wrap: nowrap; font-size: 15px; } .guia p { min-width: 0; } .guia button { max-width: 62px; line-height: 1.1; } }
+
+.cintas { flex-wrap: wrap; } .mono { flex: none; } .muestra { width: 42px; height: 42px; border-radius: 11px; flex: none; }
+.compra.cerrada { background: #fff9; } .compra.cerrada > .muestra, .compra.cerrada > svg, .compra.cerrada > img { opacity: .55; } .compra.cerrada small { color: var(--rosa2); }
+.mono { filter: drop-shadow(0 0 1px #6b4a3a88); }

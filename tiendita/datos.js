@@ -159,7 +159,34 @@ Object.assign(PAPELES, {
   amor:    { n: 'Cartas de amor', c: '#f3a9c0', d: '#d2406f', m: 'carta', ev: 1, pr: 0, pide: 'Que parezca una carta de amor.' },
   libro:   { n: 'Libritos y confeti', c: '#ffe9b8', d: '#e0487e', m: 'libros', ev: 1, pr: 0, pide: 'Que se note que adentro hay un libro.' }
 });
-const CINTAS = { crema: '#fff6e6', ciruela: '#7d3459', sol: '#f5c518', mar: '#69b8df' };
+// Papeles nuevos. pr: monedas, cor: corazones para poder comprarlo, suc: llega de regalo al abrir esa sucursal.
+Object.assign(PAPELES, {
+  margarita: { n: 'Margaritas', c: '#a9d3b4', d: '#ffffff', m: 'margarita', pr: 40, pide: 'Un papel con margaritas, de esas para deshojar.' },
+  cuadrille: { n: 'Cuadrillé de picnic', c: '#fff4ec', d: '#dd6b78', m: 'cuadros', pr: 40, cor: 30, pide: 'Que parezca mantel de picnic.' },
+  cereza:    { n: 'Cerezas', c: '#fde8c8', d: '#c92f45', m: 'cereza', pr: 45, cor: 60, pide: 'El de las cerezas, que vienen de a dos.' },
+  tacita:    { n: 'Tacitas de café', c: '#e6cdb0', d: '#7a4a30', m: 'tacita', pr: 50, cor: 100, pide: 'Un papel que huela a café, aunque no huela.' },
+  nubes:     { n: 'Arcoíris y nubes', c: '#bfe0f2', d: '#ffffff', m: 'arcoiris', pr: 55, cor: 160, pide: 'Con nubecitas y arcoíris, para el ánimo.' },
+  patitos:   { n: 'Patito Lector', c: '#fbd0de', d: '#ffd63d', m: 'patitos', pr: 70, cor: 240, pide: '¡El que tiene tu carita! Ese quiero.' },
+  girasol:   { n: 'Girasoles', c: '#8fb8d8', d: '#f5c02f', m: 'girasol', suc: 'campo', pr: 0, pide: 'Un papel con girasoles, que mire hacia el sol.' },
+  hongos:    { n: 'Honguitos', c: '#7d9a6c', d: '#d9483f', m: 'hongos', suc: 'bosque', pr: 0, pide: 'El de los honguitos, como de paseo por el bosque.' },
+  conchas:   { n: 'Conchitas', c: '#8fd3d1', d: '#fff0dd', m: 'concha', suc: 'playa', pr: 0, pide: 'Que se sienta arena y mar al abrirlo.' },
+  ventanas:  { n: 'Ventanitas de ciudad', c: '#4d5f8f', d: '#ffd98a', m: 'ventanas', suc: 'ciudad', pr: 0, pide: 'Ese con ventanitas prendidas, como edificio de noche.' },
+  copos:     { n: 'Copos de nieve', c: '#a9c9e8', d: '#ffffff', m: 'copo', suc: 'nieve', pr: 0, pide: 'Un papel con nieve, pero que no moje.' },
+  estrellas: { n: 'Constelaciones', c: '#2d3263', d: '#ffe9a8', m: 'constela', suc: 'noche', pr: 0, pide: 'El del cielo de noche, con sus estrellas unidas.' }
+});
+const CINTAS = { crema: '#fff6e6', ciruela: '#7d3459', sol: '#f5c518', mar: '#69b8df', chicle: '#ee7fae', menta: '#7cc6a2', lavanda: '#a98bdc', cereza: '#cf3446', naranja: '#f08a45', noche: '#2f3560' };
+// Colores de cinta que se compran. Los demás vienen desde el principio.
+const CINTA_NUEVA = { chicle: { n: 'Rosa chicle', pr: 15 }, menta: { n: 'Menta', pr: 15 }, lavanda: { n: 'Lavanda', pr: 20, cor: 40 }, cereza: { n: 'Rojo cereza', pr: 20, cor: 80 }, naranja: { n: 'Naranja', pr: 25, cor: 130 }, noche: { n: 'Azul noche', pr: 25, cor: 200 } };
+const MONOS = {
+  clasico:  { n: 'Clásico', pr: 0 },
+  cordel:   { n: 'Cordel con ramita', pr: 25 },
+  doble:    { n: 'Doble', pr: 30, cor: 35 },
+  corazon:  { n: 'Corazón', pr: 40, cor: 75 },
+  flor:     { n: 'Flor', pr: 45, cor: 120 },
+  pompon:   { n: 'Pompón', pr: 50, cor: 180 },
+  mariposa: { n: 'Mariposa', pr: 60, cor: 260 },
+  roseton:  { n: 'Escarapela con estrella', pr: 75, cor: 350 }
+};
 
 // Lugares donde poner la tiendita. cor: corazones para poder abrirla. pr: monedas. vive: el cliente del barrio, que pasa todos los días.
 const SUCURSALES = {
@@ -183,10 +210,19 @@ const DECO = {
   buzon:      { n: 'Buzón de cartas', pr: 45, sitio: 1 },
   banca:      { n: 'Banca de lectura', pr: 60, sitio: 1 },
   flores:     { n: 'Carrito de flores', pr: 95, sitio: 1 },
-  bici:       { n: 'Bicicleta con libros', pr: 125, sitio: 1 }
+  bici:       { n: 'Bicicleta con libros', pr: 125, sitio: 1 },
+  hongos:     { n: 'Hongos luminosos', pr: 70, cor: 45, sitio: 1 },
+  farolitos:  { n: 'Farolitos de papel', pr: 75, cor: 70 },
+  casita:     { n: 'Casita de libros gratis', pr: 85, cor: 100, sitio: 1 },
+  telescopio: { n: 'Telescopio', pr: 100, cor: 150, sitio: 1 },
+  voladores:  { n: 'Libros voladores', pr: 120, cor: 210 },
+  columpio:   { n: 'Columpio con flores', pr: 135, cor: 280, sitio: 1 },
+  tetera:     { n: 'Tetera gigante', pr: 150, cor: 340, sitio: 1 },
+  fuente:     { n: 'Fuente de los deseos', pr: 180, cor: 420, sitio: 1 },
+  estatua:    { n: 'Estatua de Patito', pr: 250, cor: 550, sitio: 1 }
 };
 // sitio: los que van en el suelo se pueden mover
-const SITIOS = { a: 'Izquierda, atrás', b: 'Izquierda', c: 'Izquierda, adelante', d: 'Derecha, adelante', e: 'Derecha', f: 'Derecha, atrás' };
+const SITIOS = { a: 'Izquierda, atrás', b: 'Izquierda', c: 'Izquierda, adelante', d: 'Derecha, adelante', e: 'Derecha', f: 'Derecha, atrás', g: 'Esquina izquierda', h: 'Esquina derecha' };
 const PINTURAS = { rosa: '#e79ab9', frutilla: '#d95763', durazno: '#f4a87c', sol: '#f5c93e', menta: '#8fcbab', celeste: '#7dc3df', lavanda: '#b79adf', ciruela: '#7d3459', crema: '#fff1da' };
 // Los de eventos llegan con cada evento; los demás, al terminar una historia.
 const GORROS = { lluvia: 'Paraguas', libro: 'Gorro de fiesta', terror: 'Sombrero de bruja', navidad: 'Gorro navideño', amor: 'Lazo', detective: 'Gorra de detective', flores: 'Corona de flores', graduado: 'Birrete', boina: 'Boina', marino: 'Gorra de capitanía', lana: 'Gorro tejido', explora: 'Sombrero de expedición' };

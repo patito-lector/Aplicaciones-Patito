@@ -1,7 +1,7 @@
 // El mundo en 3D: la tiendita, el jardín, Patito y los clientes.
 // juego.js le dice qué mostrar con Mundo.sync({...}); aquí no hay reglas del juego.
 const Mundo = (() => {
-  const nada = { sync() {}, vista() {}, libre() {}, volar(l, g, f) { f && f(); }, sacudir() {}, sellar(p, f) { f(); }, corazones() {}, retrato() { return ''; }, alTocar: null, opening(f) { f(); } };
+  const nada = { sync() {}, vista() {}, libre() {}, volar(l, g, f) { f && f(); }, sacudir() {}, sellar(p, f) { f(); }, corazones() {}, retrato() { return ''; }, foto() { return null; }, alTocar: null, opening(f) { f(); } };
   if (!window.THREE) return nada;
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z);
   T.ColorManagement.enabled = true;
@@ -453,6 +453,11 @@ const Mundo = (() => {
       if (decos.luces) decos.luces.scale.y = lugar3 ? 1.24 : 1; // sobre el letrero, no delante
       api.listo = true; enMesa(s.libro, s.portada); cliente(s.cliente, s.feliz); animar(patito, !!s.feliz || s.patitoFeliz);
       const fp = JSON.stringify(s.paquete || 0); if (fp !== api.fp) { api.fp = fp; armar(s.paquete); pila.visible = !s.paquete; }
+    },
+    // La tiendita tal como está, en un canvas aparte, para la tarjeta
+    foto(w, h) {
+      const c = new T.PerspectiveCamera(26, w / h, .3, 220), v = VITRINA.orden, a = Math.max(7.1 / (w / h), 5.5) / (2 * Math.tan(.2269)), o = document.createElement('canvas'); c.position.set(v.t[0], 1.5 + Math.sin(.34) * a, v.t[2] + Math.cos(.34) * a); c.lookAt(v.t[0], 1.5, v.t[2]);
+      o.width = w; o.height = h; R.setPixelRatio(1); R.setSize(w, h, false); R.render(E, c); o.getContext('2d').drawImage(lienzo, 0, 0); medir(); R.render(E, cam); return o;
     },
     retrato(id) {
       if (fotos[id]) return fotos[id]; const e = new T.Scene(), c = new T.PerspectiveCamera(24, 1, .1, 20), q = CLIENTES.find(x => x.id === id);

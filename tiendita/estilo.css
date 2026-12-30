@@ -116,3 +116,8 @@ dialog .in { padding: 24px 22px; display: grid; gap: 15px; } dialog .top { displ
 
 .evento { display: grid; gap: 12px; text-align: center; justify-items: center; } .evento img { width: 100%; max-width: 380px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 22px; } .evento .especial { width: 100%; }
 .hoy { background: #e4f3fa; border-radius: 16px; padding: 9px 14px 6px; line-height: 1.2; font-size: 16px; } .pron { background: #e4f3fa; border-radius: 18px; padding: 11px 15px 8px; line-height: 1.25; } .pron b { display: block; }
+
+#tarjeta { display: block; justify-self: center; height: min(48vh, 560px); aspect-ratio: 9 / 16; border-radius: 16px; background: var(--crema2); box-shadow: 0 6px 18px #4a342333; -webkit-touch-callout: default; user-select: auto; } #tarjeta.post { aspect-ratio: 4 / 5; height: min(46vh, 460px); }
+.fija { position: sticky; bottom: 0; z-index: 2; background: var(--crema); } dialog .fija { padding: 8px 0 10px; }
+dialog .pie { padding: 0; } .foto { width: 100%; font-size: 16px; } #pistaT:empty { display: none; }
+.tira { display: flex; gap: 9px; overflow-x: auto; padding: 4px; margin: -8px -4px 0; } .tira button { flex: none; width: 70px; height: 70px; padding: 5px; border: 3px solid transparent; border-radius: 18px; background: #fff; } .tira button[aria-pressed=true] { border-color: var(--rosa2); } .tira img, .tira i { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 11px; }

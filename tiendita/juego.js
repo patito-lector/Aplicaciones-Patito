@@ -165,6 +165,7 @@
       const h = S.hoy, i = FAMA.filter(f => S.corazones >= f[0]).length - 1, sig = FAMA[i + 1], t = TIENDA(), lista = Object.keys(SUCURSALES).filter(puedeAbrir), pr = Object.values(SUCURSALES).find(x => x.cor > S.corazones);
       return marco(placa(), `<div class="dice"><p>¡Qué lindo día! ${plural(h.n, 'cita a ciegas', 'citas a ciegas')}, ${plural(h.c, 'corazón', 'corazones')} y ${plural(h.m, 'moneda', 'monedas')}.</p></div>
         <p><b>${FAMA[i][1]}</b><br><span class="nota">${sig ? `Te faltan ${sig[0] - S.corazones} corazones para ser “${sig[1]}”.` : 'No hay quien no conozca tu tiendita.'}</span></p>
+        <button class="b claro foto" data-a="compartir">Crear tarjeta para Instagram</button>
         ${lista.length ? `<button class="enlace" data-a="seccion" data-v="lugares">¡Ya puedes abrir la ${SUCURSALES[lista[0]].n.toLowerCase()}!</button>` : pr ? `<p class="nota">Próxima apertura: ${pr.n.toLowerCase()}, a los ${pr.cor} corazones.</p>` : ''}
         ${S.manana ? `<div class="pron"><b>El pronóstico de Patito</b>${EVENTOS[S.manana].avisa}</div>` : ''}
         ${h.cartas.map(([id, n]) => `<div class="carta"><img src="${Mundo.retrato(id)}" alt=""><div>${typeof n === 'string' ? ENCARGOS[n].luego : cli(id).cartas[n]}<b>${cli(id).n}</b></div></div>`).join('')}
@@ -245,10 +246,19 @@
       const ks = CLIENTES.map(c => [c, S.clientes[c.id]]);
       const L = logros(), tope = Object.keys(STICKERS).length + Object.keys(SUCURSALES).length + Object.keys(EVENTOS).length, HOJAS = [['clientes', 'Clientes'], ['pedidos', 'Pedidos'], ['album', 'Álbum']]; if (hoja === 'album' && L.nuevo) { L.nuevo = false; pinta(); }
       const cab = `<div class="top"><h2>Tu libreta</h2><button class="b claro" data-a="cerrar">Cerrar</button></div><div class="pest" role="tablist">${HOJAS.map(([k, n]) => `<button role="tab" aria-selected="${hoja === k}" data-a="hoja" data-v="${k}">${n}</button>`).join('')}</div>`;
-      if (hoja === 'album') return ventana(cab + `<p class="nota">Tienes ${L.st.length} de ${tope}. Cada uno trae 10 monedas.</p><div class="album">${[...Object.keys(STICKERS), ...Object.keys(SUCURSALES).map(l => 'l:' + l), ...Object.keys(EVENTOS).map(l => 'e:' + l)].sort((a, b) => L.st.includes(b) - L.st.includes(a)).map(k => stk(k)).join('')}</div>`);
+      if (hoja === 'album') return ventana(cab + `<p class="nota">Tienes ${L.st.length} de ${tope}. Cada uno trae 10 monedas.</p><button class="b claro foto" data-a="compartir">Crear tarjeta para Instagram</button><div class="album">${[...Object.keys(STICKERS), ...Object.keys(SUCURSALES).map(l => 'l:' + l), ...Object.keys(EVENTOS).map(l => 'e:' + l)].sort((a, b) => L.st.includes(b) - L.st.includes(a)).map(k => stk(k)).join('')}</div>`);
       if (hoja === 'pedidos') return ventana(cab + `<p class="nota">${L.enc.length ? `Has cumplido ${L.enc.length} de ${Object.keys(ENCARGOS).length}.` : 'Desde el segundo día, algún cliente llegará con un encargo para otra persona. Aquí guardaré sus historias.'}</p>${L.enc.map(k => `<div class="carta"><div><b>${ENCARGOS[k].n}</b>${ENCARGOS[k].luego}</div></div>`).join('')}`);
       ventana(cab + `${ks.filter(k => k[1]?.n).map(([c, k]) => `<div class="ficha"><img src="${Mundo.retrato(c.id)}" alt=""><div><h3>${c.n}</h3><p class="nota">${plural(k.n, 'visita', 'visitas')}, ${plural(k.cartas, 'carta', 'cartas')} de ${c.cartas.length}</p><p>Regalo favorito: ${k.rg ? REGALOS[c.rg].n.toLowerCase() : 'aún no lo sabes'}</p><p>Papel favorito: ${k.pa ? PAPELES[c.pa].n.toLowerCase() : 'aún no lo sabes'}</p>${c.cartas.slice(0, k.cartas).map(t => `<q>${t}</q>`).join('')}</div></div>`).join('') || '<p>Todavía no conoces a nadie. Cuando entregues tu primera cita a ciegas, anotaré aquí los gustos de cada cliente.</p>'}${(n => n && n < CLIENTES.length ? `<p class="nota">Faltan ${CLIENTES.length - n} por conocer.</p>` : '')(ks.filter(k => k[1]?.n).length)}`);
     },
+    compartir() { const f = S.evento ? `eventos/${S.evento}.webp` : `sucursales/${S.lugar}.webp`; foto = { historia: Mundo.foto(1252, 1035) || f, post: Mundo.foto(1248, 840) || f }; tarjeta(); },
+    formato(v) { S.tar.f = v; tarjeta(); }, posa(v) { S.tar.pat = v; tarjeta(); }, envuelve(v) { S.tar.pap = v; tarjeta(); },
+    async bajar() {
+      const f = $('#tarjeta').blob, nom = 'mi-tiendita-patito.jpg'; if (!f) return;
+      if (descargas) { try { await descargas.save({ filename: nom, data: f }); son.bien(); pista('¡Lista! Ya puedes subirla a Instagram.'); } catch (e) { pista('No se guardó. También puedes mantener presionada la imagen y elegir guardar.'); } return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); son.bien();
+    },
+    async enviar() { try { await navigator.share({ files: [new File([$('#tarjeta').blob], 'mi-tiendita-patito.jpg', { type: 'image/jpeg' })], text: texto() }); } catch (e) { if (e.name !== 'AbortError') pista('No se pudo abrir el menú. Mantén presionada la imagen para guardarla.'); } },
+    async copiar() { try { await navigator.clipboard.writeText(texto()); son.toc(); pista('Texto copiado.'); } catch (e) { pista(texto()); } },
     mudo() { if (S.mudo) S.mudo = S.sinMusica = false; else if (S.sinMusica) S.mudo = true; else S.sinMusica = true; son.toc(); pinta(); avisa(S.mudo ? 'Todo en silencio' : S.sinMusica ? 'Sin música, solo efectos' : 'Con música y efectos'); },
     hoja(k) { hoja = k; son.toc(); A.libreta(); },
     cerrar() { $('#ventana').close(); },
@@ -258,6 +268,28 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); else if (e.target.id === 'ventana') e.target.close(); });
   Mundo.alTocar = g => { if (enTitulo) return; if (S.fase === 'atiende') A.genero(g); };
 
+  /* ---------- Tarjeta para compartir ---------- */
+  let foto = null, vez = 0, descargas = null; const incrustada = (() => { try { return self !== top; } catch (e) { return true; } })();
+  if (window.claude?.use) window.claude.use('downloads').then(d => { descargas = d; if ($('#tarjeta')) tarjeta(); }).catch(() => {});
+  const comparte = (() => { try { return navigator.canShare({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch (e) { return false; } })();
+  const pista = t => { const p = $('#pistaT'); if (p) p.textContent = t; };
+  const texto = () => `Esta es mi tiendita de libros: ${S.nombre}. Preparo citas a ciegas con libros junto a Patito. ¿Te atreves a una? patitolector.cl`;
+  const tarjeta = async () => {
+    const L = logros(), mios = Object.keys(STICKERS).filter(k => L.st.includes(k)), t = S.tar = { f: 'historia', pap: S.evento || 'rosa', ...S.tar }; if (!mios.includes(t.pat)) t.pat = mios[mios.length - 1] || null; if (!S.papeles.includes(t.pap)) t.pap = 'rosa'; guarda();
+    const ya = $('#tarjeta'), pos = $('#ventana').scrollTop, lados = [...document.querySelectorAll('.tira')].map(e => e.scrollLeft), foco = document.activeElement?.dataset, sel = foco?.a && `[data-a="${foco.a}"]${foco.v ? `[data-v="${foco.v}"]` : ''}`, src = ya?.src || '', puede = descargas || !incrustada;
+    ventana(`<div class="top"><h2>Tu tarjeta</h2><button class="b claro" data-a="cerrar">Cerrar</button></div>
+      <div class="pest" role="tablist">${[['historia', 'Historia'], ['post', 'Publicación']].map(([k, n]) => `<button role="tab" aria-selected="${t.f === k}" data-a="formato" data-v="${k}">${n}</button>`).join('')}</div>
+      <img id="tarjeta" class="${t.f}" alt="Tarjeta de ${S.nombre.replace(/[&<>"]/g, '')} con la foto de la tiendita y sus logros"${src ? ` src="${src}"` : ''}>
+      <div class="pie fija">${comparte ? '<button class="b" data-a="enviar">Compartir</button>' : ''}${puede ? `<button class="b${comparte ? ' claro' : ''}" data-a="bajar">Guardar</button>` : ''}<button class="b claro" data-a="copiar">Copiar texto</button></div>
+      <p class="nota" id="pistaT" role="status">${puede || comparte ? '' : 'Mantén presionada la imagen, o haz clic derecho, para guardarla.'}</p>
+      <h3>Tu Patito</h3>${mios.length ? `<div class="tira">${mios.map(k => `<button aria-label="${STICKERS[k].n}" aria-pressed="${t.pat === k}" data-a="posa" data-v="${k}"><img src="portadas/patito-${k}.webp" alt=""></button>`).join('')}</div>` : '<p class="nota">Cuando ganes tu primer Patito del álbum, aparecerá en la tarjeta.</p>'}
+      <h3>El papel</h3><div class="tira">${S.papeles.map(k => `<button aria-label="${PAPELES[k].n}" aria-pressed="${t.pap === k}" data-a="envuelve" data-v="${k}"><i style="background:url(&quot;${papelURI(k)}&quot;) 0 0/34px"></i></button>`).join('')}</div>`);
+    $('#ventana').scrollTop = ya ? pos : 0; document.querySelectorAll('.tira').forEach((e, i) => { e.scrollLeft = lados[i] || 0; }); if (ya && sel) $('#ventana').querySelector(sel)?.focus({ preventScroll: true });
+    const n = ++vez, uri = s => 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"')), citas = Object.values(S.clientes).reduce((a, k) => a + k.n, 0), post = Object.keys(STICKERS).length + Object.keys(SUCURSALES).length + Object.keys(EVENTOS).length;
+    const c = await Tarjeta.dibuja({ alto: t.f === 'historia' ? 1920 : 1350, foto: foto[t.f], nombre: S.nombre, fama: FAMA.filter(f => S.corazones >= f[0]).pop()[1], papel: t.pap, cinta: 'ciruela', patito: t.pat && `portadas/patito-${t.pat}.webp`, lugar: S.evento ? EVENTOS[S.evento].n : SUCURSALES[S.lugar].n,
+      cifras: [[String(S.corazones), S.corazones === 1 ? 'corazón' : 'corazones', uri(corazon(true))], [String(citas), citas === 1 ? 'cita a ciegas' : 'citas a ciegas', uri('<svg viewBox="0 0 24 24"><path d="M4 9h16v12H4z" fill="#f3a9c6"/><path d="M3 6h18v5H3z" fill="#e58bb0"/><path d="M10.500 6h3v15h-3z" fill="#a34f78"/><path d="M12 6C8 6 5.500 1 9 1s3 5 3 5 0-5 3-5 1 5-3 5z" fill="#a34f78"/></svg>')], [`${L.st.length}/${post}`, 'stickers', uri('<svg viewBox="0 0 24 24"><path d="M12 1l3.200 6.800 7.300 1-5.300 5.200 1.300 7.500L12 17.900l-6.500 3.600 1.300-7.500L1.500 8.800l7.300-1z" fill="#f5c518"/></svg>')]] });
+    if (n !== vez) return; c.toBlob(b => { const i = $('#tarjeta'); if (n !== vez || !i) return; i.blob = b; i.src = c.toDataURL('image/jpeg', .92); i.classList.add('lista'); }, 'image/jpeg', .92);
+  };
   const presenta = () => { const e = EVENTOS[S.evento]; if (!e || S.fase !== 'ordena') return; son.fiesta();
     ventana(`<div class="evento"><img src="eventos/${S.evento}.webp" alt=""><h2>${e.n}</h2><p>${e.d}</p><div class="especial"><b>Hoy</b>${e.regla}</div>${S.evNuevo && !e.papel ? `<p class="nota">Papel nuevo para ti: ${PAPELES[S.evento].n.toLowerCase()}.</p>` : ''}<button class="b" data-a="cerrar" autofocus>¡A celebrar!</button></div>`); };
   // El opening: la calle, el cartel que gira y Patito preparando los pedidos. Se ve al entrar y al cambiar de sucursal.

@@ -47,6 +47,7 @@ gustos y envuelves cada libro como una cita a ciegas, con pistas y regalos liter
   de cada libro es secreto y no aparece.
 - `lugares.js`: la tiendita con vitrina y sus sucursales (se construyen de a una). El opening está en `mundo.js` y los precios en `SUCURSALES`, en `datos.js`. `sucursales/`: sus fotos.
 - `eventos.js`: el clima, los adornos y los gorritos de los días con evento. Sus reglas y fechas están en `EVENTOS`, en `datos.js`. `eventos/`: sus fotos.
+- `tarjeta.js`: dibuja la imagen para compartir en Instagram, en formato historia y publicación.
 - `musica.js`: compone y toca la música de cada lugar, sin archivos de audio. Los pedidos especiales (`ENCARGOS`) y el álbum (`STICKERS`) están en `datos.js`.
 - `portadas/`: las portadas de la tienda y el Patito de cada género. `img/`: fotos de los accesorios. `logo.js`: el logo, incrustado para el delantal y los paquetes.
 - `juego.js`: reglas y pantallas. `mundo.js`: la escena 3D. `dibujos.js`: iconos. `estilo.css`: estilos.

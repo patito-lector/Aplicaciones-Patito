@@ -56,3 +56,10 @@ gustos y envuelves cada libro como una cita a ciegas, con pistas y regalos liter
 - `portadas/`: las portadas de la tienda y el Patito de cada género. `img/`: fotos de los accesorios. `logo.js`: el logo, incrustado para el delantal y los paquetes.
 - `juego.js`: reglas y pantallas. `mundo.js`: la escena 3D. `dibujos.js`: iconos. `estilo.css`: estilos.
 - `three.min.js`: Three.js 0.149 (licencia MIT), incluido para que funcione sin conexión.
+
+### Subirla a patitolector.cl
+
+`wordpress/tiendita-patito.zip` es un plugin de WordPress que muestra el juego en `/tiendita/` sin tocar la tienda.
+Se sube en *Plugins → Añadir nuevo → Subir plugin* y se activa. Para una versión nueva: cambia `Version` y
+`TIENDITA_VERSION` en `wordpress/tiendita-patito.php`, ejecuta `wordpress/armar.sh` y sube el zip otra vez
+(*Reemplazar el actual*). Las partidas viven en el navegador de cada persona, así que no se pierden.

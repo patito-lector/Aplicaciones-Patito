@@ -136,6 +136,14 @@ const PAPELES = {
   frutilla: { n: 'Flores y frutillas', c: '#fbe3e8', d: '#cf3f4e', m: 'frutilla', pr: 35, pide: 'Me encantan los papeles con frutillas y florcitas.' },
   lila:     { n: 'Lila con lunas', c: '#b9a1d6', d: '#fdf3e3', m: 'luna', pr: 35, pide: 'El lila es mi color, desde siempre.' }
 };
+// Papeles de recuerdo: no se venden, llegan con cada evento y te los quedas para siempre.
+Object.assign(PAPELES, {
+  lluvia:  { n: 'Paraguas', c: '#9fc3dc', d: '#7d3459', m: 'paraguas', ev: 1, pr: 0, pide: 'Me gusta el sonido de la lluvia. Si el papel la recuerda, mejor.' },
+  terror:  { n: 'Fantasmitas', c: '#6b4e86', d: '#fdfaff', m: 'fantasma', ev: 1, pr: 0, pide: 'Un papel que dé susto, pero de ternura.' },
+  navidad: { n: 'Pinitos navideños', c: '#c93a45', d: '#3f8a5e', m: 'pino', ev: 1, pr: 0, pide: 'Que parezca regalo de Navidad.' },
+  amor:    { n: 'Cartas de amor', c: '#f3a9c0', d: '#d2406f', m: 'carta', ev: 1, pr: 0, pide: 'Que parezca una carta de amor.' },
+  libro:   { n: 'Libritos y confeti', c: '#ffe9b8', d: '#e0487e', m: 'libros', ev: 1, pr: 0, pide: 'Que se note que adentro hay un libro.' }
+});
 const CINTAS = { crema: '#fff6e6', ciruela: '#7d3459', sol: '#f5c518', mar: '#69b8df' };
 
 // Lugares donde poner la tiendita. cor: corazones para poder abrirla. pr: monedas. vive: el cliente del barrio, que pasa todos los días.
@@ -217,4 +225,19 @@ const STICKERS = {
   vintage:   { n: 'Patito de la vela', d: 'Cumple 3 pedidos especiales', va: L => [L.enc.length, 3] },
   fantasia:  { n: 'Patito valiente', d: 'Logra 7 citas perfectas seguidas', va: L => [L.mejor, 7] },
   dark:      { n: 'Patito rebelde', d: 'Cumple 10 pedidos especiales', va: L => [L.enc.length, 10] }
+};
+
+// Días con evento. fecha: [mes, día] desde y hasta, si toca de verdad en el calendario; si no, llegan al azar.
+// f o papel: lo que da 5 monedas extra en cada entrega. g: géneros que más piden ese día. mas: clientes de más.
+const EVENTOS = {
+  lluvia:  { n: 'Día de lluvia', avisa: 'Me duelen las plumas: mañana llueve. Todos van a querer algo calentito.', d: 'Llueve sobre la tiendita y todos llegan con frío.', regla: 'Agrega un regalo calentito, como un tecito, y ganas 5 monedas extra en cada cita.', f: 'caliente',
+             hola: ['¡Qué manera de llover! Vengo estilando.', 'Entré por la lluvia y me quedo por los libros.', 'Se me dio vuelta el paraguas en la esquina.'] },
+  libro:   { n: 'Día del Libro', fecha: [[4, 23], [4, 23]], avisa: 'Mañana celebramos el Día del Libro. ¡Va a venir medio barrio!', d: 'Hay confeti, libros voladores y mucha gente.', regla: 'Vienen 3 clientes más. Agrega algo para marcar la página y ganas 5 monedas extra en cada cita.', f: 'marcar', mas: 3,
+             hola: ['¡Feliz Día del Libro!', 'Esperé este día todo el año. Traje bolsa.', '¿Es verdad que los libros están volando?'] },
+  terror:  { n: 'Noche de terror', fecha: [[10, 25], [10, 31]], avisa: 'Mañana no va a amanecer. Es noche de terror. Dejé las velas a mano.', d: 'Hoy no amaneció, y hay un fantasmita entre los libreros.', regla: 'Piden sobre todo misterio y gótico. Agrega algo para crear ambiente, como una velita, y ganas 5 monedas extra en cada cita.', f: 'ambiente', g: ['misterio', 'gotico'],
+             hola: ['¡Buuu! Perdón, estoy practicando.', 'Hay alguien transparente mirando los libros.', 'Vine corriendo. No pregunten de qué.'] },
+  navidad: { n: 'Navidad en la tiendita', fecha: [[12, 8], [12, 31]], avisa: 'Saqué el pinito y mi gorro rojo. ¡Mañana celebramos la Navidad!', d: 'Cae nieve, hay pinito y Patito se puso su gorro rojo.', regla: 'Envuelve las citas con el papel de pinitos y ganas 5 monedas extra en cada una. El papel es tuyo.', papel: 'navidad',
+             hola: ['¡Feliz Navidad! ¿Aún alcanzo a comprar?', 'Me falta un regalo. Siempre me falta un regalo.', 'Vengo siguiendo el olor a pinito.'] },
+  amor:    { n: 'Día de los enamorados', fecha: [[2, 10], [2, 14]], avisa: 'Mañana todos andan enamorados. Compré globos.', d: 'Llueven corazones y todos suspiran.', regla: 'Piden sobre todo romance y romantasy. Agrega algo dulce y ganas 5 monedas extra en cada cita.', f: 'dulce', g: ['romance', 'romantasy'],
+             hola: ['Ando suspirando desde temprano.', '¿Se nota mucho que me gusta un personaje de libro?', 'Vengo por amor. Al papel, principalmente.'] }
 };

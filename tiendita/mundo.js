@@ -379,10 +379,14 @@ const Mundo = (() => {
   /* ---------- Sucursales y opening ---------- */
   const FONDO = -3.9; // dónde queda la vitrina, detrás de los libreros
   const construye = LUGARES({ T, V, G, M, caja, bola, cil, aro, cono, tubo, tela, letra, memo, mat, instancias, hojaGeo, libro3, REG, SERES, LOGO_M, NEG, MAD, MAD2, MAD3, VERDE, OSCURO, ROSA, az, animar });
+  const armaEvento = EVENTOS3D({ T, V, G, M, B, caja, cil, aro, cono, tubo, memo, mat, instancias, libro3, brillo, az, NEG }); let ev3 = null, evento = null;
+  const NUBLADO = tela(4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#8b9bb0'); g.addColorStop(1, '#cdd6de'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  const celebra = id => { if (id === evento) return; if (ev3) { ev3.g.removeFromParent(); ev3.gorro.removeFromParent(); ev3 = null; } evento = id; if (id) { ev3 = armaEvento(id); E.add(ev3.g); patito.ca.add(ev3.gorro); } };
   let lugar3 = null, donde = 'jardin', peli = null; const VERDOR = E.background, FOCOS = focos.map(f => f.position.clone());
   const muda = id => { if (id === donde) return; if (lugar3) { E.remove(lugar3.g); lugar3.libera(); lugar3 = null; } donde = id; jardin.visible = id === 'jardin'; if (id !== 'jardin') { lugar3 = construye(id); lugar3.g.position.z = FONDO; E.add(lugar3.g); lugar3.nombre = ''; } inicio = true; };
   // La luz mezcla la del lugar con la hora del día
-  const ambiente = h => { const n = h === 'noche' || donde === 'noche'; E.background = lugar3 ? lugar3.cielo[n ? 'noche' : 'dia'] : VERDOR;
+  const ambiente = h => { if (evento === 'terror') h = 'noche'; clima(h); if (evento === 'lluvia' && h !== 'noche') { if (lugar3) { E.background = NUBLADO; E.fog.color.set('#cdd6de'); } metaH = { ...metaH, cc: '#cbd6e4', ci: metaH.ci * 1.08, sc: '#d5dfec', si: metaH.si * .42, f: Math.max(metaH.f, .45), g: Math.max(metaH.g, .7) }; } };
+  const clima = h => { const n = h === 'noche' || donde === 'noche'; E.background = lugar3 ? lugar3.cielo[n ? 'noche' : 'dia'] : VERDOR;
     if (!lugar3) { E.fog.near = 900; E.fog.far = 1000; metaH = HORAS[h]; return; }
     const { hs, so, g, cie } = lugar3.P; E.fog.near = 26; E.fog.far = 75; E.fog.color.set(n ? '#5a5590' : cie[1]);
     metaH = n ? { cc: '#98a0e8', cs: '#4d4868', ci: .4, sc: '#9fb0ff', si: .24, f: .95, g: 1.2 } : { cc: hs[0], cs: hs[1], ci: hs[2] * .95, sc: h === 'tarde' ? '#ffb27a' : so[0], si: so[1] * (h === 'tarde' ? .85 : 1), f: g * (h === 'tarde' ? .5 : .3), g };
@@ -406,7 +410,7 @@ const Mundo = (() => {
 
   const rj = new T.Clock(); let tiempo = 0;
   const cuadro = () => {
-    requestAnimationFrame(cuadro); const dt = Math.min(.1, rj.getDelta()); if (document.hidden) return; tiempo += dt; if (lugar3) lugar3.mueve(tiempo, dt);
+    requestAnimationFrame(cuadro); const dt = Math.min(.1, rj.getDelta()); if (document.hidden) return; tiempo += dt; if (lugar3) lugar3.mueve(tiempo, dt); if (ev3) ev3.mueve(tiempo, dt);
     for (let i = tws.length - 1; i >= 0; i--) { const w = tws[i]; w.t += dt / w.dur; w.f(Math.min(1, w.t)); if (w.t >= 1) { tws.splice(i, 1); w.fin && w.fin(); } }
     const k = quieto || inicio ? 1 : 1 - Math.exp(-dt * 3.2); inicio = false; const L = (a, b) => a + (b - a) * k;
     if (!peli) {
@@ -442,7 +446,7 @@ const Mundo = (() => {
       fin();
     },
     sync(s) {
-      api.ult = s; muda(s.lugar || 'jardin'); rotula(s.nombre); if (lugar3) { if (lugar3.nombre !== s.nombre) lugar3.rotula(lugar3.nombre = s.nombre); lugar3.chico.rotation.y = s.abierto ? Math.PI : 0; } ambiente(s.hora); api.tocable = s.tocable; api.sellando = s.sellando;
+      api.ult = s; muda(s.lugar || 'jardin'); celebra(s.evento || null); rotula(s.nombre); if (lugar3) { if (lugar3.nombre !== s.nombre) lugar3.rotula(lugar3.nombre = s.nombre); lugar3.chico.rotation.y = s.abierto ? Math.PI : 0; } ambiente(s.hora); api.tocable = s.tocable; api.sellando = s.sellando;
       for (const k in libreros) { const l = libreros[k], hay = s.generos.includes(k), ls = s.stock.filter(b => b.g === k); if (l.g.visible !== hay || l.nuevo === undefined) { l.g.visible = hay; if (l.nuevo === undefined) l.nuevo = 1; else if (hay) pop(l.g); }
         const f = ls.map(b => b.id).join(); if (vuelos || f === l.firma) continue; l.firma = f; l.lib.clear(); ls.forEach((b, i) => { const g = libro3(b.g); g.position.copy(lugar(i)); g.rotation.x = -.12; l.lib.add(g); }); }
       for (const k in DECOS) { const hay = s.deco.includes(k); if (hay && !decos[k]) { const g = decos[k] = G(); DECOS[k](g); puesto.add(g); if (api.listo) { const e = g.scale.clone(); tw(.5, t => g.scale.copy(e).multiplyScalar(Math.max(.01, rebote(t)))); } } else if (!hay && decos[k]) { puesto.remove(decos[k]); delete decos[k]; } }

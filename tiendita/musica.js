@@ -1,7 +1,7 @@
 // La música y los sonidos de cada lugar. Se componen y tocan en vivo: no hay archivos de audio.
 // Musica.toca(lugar, hora) empieza o cambia con un fundido; Musica.calla() la apaga.
 const Musica = (() => {
-  const MAYOR = [0, 2, 4, 5, 7, 9, 11], LIDIO = [0, 2, 4, 6, 7, 9, 11], DORICO = [0, 2, 3, 5, 7, 9, 10];
+  const MAYOR = [0, 2, 4, 5, 7, 9, 11], LIDIO = [0, 2, 4, 6, 7, 9, 11], DORICO = [0, 2, 3, 5, 7, 9, 10], MENOR = [0, 2, 3, 5, 7, 8, 11];
   // bpm, tono (nota MIDI), modo, pulsos por compás, acordes (grados), timbre de la melodía y ambiente
   const TEMAS = {
     jardin:    { bpm: 84, tono: 60, modo: MAYOR, p: 3, ac: [0, 5, 3, 4, 0, 2, 3, 4], tim: 'caja', amb: ['pajaros'], s: 11 },
@@ -17,6 +17,8 @@ const Musica = (() => {
     caja: [[1, 1, 1.5], [4, .22, .5], [9.2, .05, .16]], kalimba: [[1, 1, 1.1], [2.02, .18, .5], [5.4, .12, .12]], marimba: [[1, 1, .7], [3.95, .24, .16]],
     piano: [[1, 1, 1.6], [2, .32, 1], [3, .13, .6], [4, .05, .4]], flauta: [[1, 1, .9], [2, .12, .8]]
   };
+  // Cómo cambia la música en los días con evento
+  const AIRES = { lluvia: { amb: ['lluvia'], bpm: .92, tim: 'piano' }, terror: { modo: MENOR, amb: ['grillos', 'viento'], tim: 'caja', bpm: .9 }, navidad: { amb: ['cascabel'], tim: 'caja' }, amor: { bpm: .95 }, libro: { bpm: 1.1 } };
   const hz = m => 440 * 2 ** ((m - 69) / 12);
 
   // Escribe la melodía de un lugar: frase A, A variada, B y A de nuevo. Con la misma semilla sale siempre igual.
@@ -30,8 +32,8 @@ const Musica = (() => {
     return [...a, ...b, ...a2, ...b.slice(0, 3), [[0, 7, n]]];
   };
 
-  const motor = (ctx, lugar, hora) => {
-    const T = TEMAS[lugar] || TEMAS.jardin, noche = hora === 'noche', mel = compone(T), beat = 60 / (T.bpm * (noche ? .92 : 1)), oct = beat / 2;
+  const motor = (ctx, lugar, hora, ev) => {
+    const T0 = TEMAS[lugar] || TEMAS.jardin, AI = AIRES[ev] || {}, T = { ...T0, ...AI, bpm: T0.bpm * (AI.bpm || 1), amb: AI.amb ? [...T0.amb.filter(a => a === 'olas' || a === 'murmullo'), ...AI.amb] : T0.amb }, noche = hora === 'noche', mel = compone(T), beat = 60 / (T.bpm * (noche ? .92 : 1)), oct = beat / 2;
     const sal = ctx.createGain(), seco = ctx.createGain(), comp = ctx.createDynamicsCompressor(), eco = ctx.createConvolver(), mojado = ctx.createGain(); sal.gain.value = 0;
     const L = Math.floor(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, L, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / L) ** 3.2; }
     eco.buffer = ir; mojado.gain.value = .3; seco.connect(comp); seco.connect(eco); eco.connect(mojado).connect(comp); comp.connect(sal).connect(ctx.destination);
@@ -42,7 +44,7 @@ const Musica = (() => {
     const ruido = (tipo, fr, q, v, lento) => { const b = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), d = b.getChannelData(0); let u = 0; for (let i = 0; i < d.length; i++) { u = u * .97 + (Math.random() * 2 - 1) * .03; d[i] = u * 6; } for (let i = 0; i < 2000; i++) { const k = i / 2000; d[i] = d[i] * k + d[d.length - 2000 + i] * (1 - k); }
       const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), o = ctx.createOscillator(), og = ctx.createGain(); s.buffer = b; s.loop = true; s.loopEnd = 4 - 2000 / ctx.sampleRate; f.type = tipo; f.frequency.value = fr; f.Q.value = q; g.gain.value = v; o.frequency.value = lento; og.gain.value = v * .75; o.connect(og).connect(g.gain); s.connect(f).connect(g).connect(sal); s.start(); o.start(); fijos.push(s, o); };
     const amb = noche && lugar !== 'nieve' ? [...T.amb.filter(a => a !== 'pajaros'), ...(T.amb.includes('grillos') ? [] : ['grillos'])] : T.amb;
-    if (amb.includes('olas')) { ruido('lowpass', 620, .3, .07, .11); ruido('highpass', 1800, .3, .018, .11); } if (amb.includes('viento')) ruido('bandpass', 420, .7, .05, .07); if (amb.includes('murmullo')) ruido('lowpass', 260, .4, .06, .05);
+    if (amb.includes('olas')) { ruido('lowpass', 620, .3, .07, .11); ruido('highpass', 1800, .3, .018, .11); } if (amb.includes('lluvia')) { ruido('highpass', 1300, .3, .05, .13); ruido('lowpass', 480, .3, .045, .09); } if (amb.includes('viento')) ruido('bandpass', 420, .7, .05, .07); if (amb.includes('murmullo')) ruido('lowpass', 260, .4, .06, .05);
     const pio = t => { const f = 2300 + Math.random() * 1500, n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) { const o = ctx.createOscillator(), g = ctx.createGain(), a = t + i * .13; o.frequency.setValueAtTime(f, a); o.frequency.exponentialRampToValueAtTime(f * (1.25 - i % 2 * .4), a + .08); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.011, a + .015); g.gain.linearRampToValueAtTime(0, a + .1); o.connect(g).connect(seco); o.start(a); o.stop(a + .12); } };
     const grillo = t => { for (let i = 0; i < 3; i++) { const o = ctx.createOscillator(), g = ctx.createGain(), a = t + i * .065; o.frequency.value = 4100; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.0055, a + .012); g.gain.linearRampToValueAtTime(0, a + .045); o.connect(g).connect(sal); o.start(a); o.stop(a + .06); } };
     let c = 0;
@@ -69,11 +71,11 @@ const Musica = (() => {
   document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : act && ctx.resume(); });
   return {
     TEMAS, motor,
-    toca(lugar, hora) {
-      const k = lugar + (hora === 'noche' ? ' noche' : ''); if (k === clave) return;
+    toca(lugar, hora, ev) {
+      const k = lugar + (hora === 'noche' ? ' noche' : '') + (ev || ''); if (k === clave) return;
       try {
         ctx = ctx || new (window.AudioContext || webkitAudioContext)(); if (ctx.state === 'suspended' && !document.hidden) ctx.resume(); if (act) suelta(act, 1.6);
-        clave = k; act = motor(ctx, lugar, hora); sig = ctx.currentTime + .25; act.sal.gain.setTargetAtTime(1.1, ctx.currentTime, .9); late(); if (!reloj) reloj = setInterval(late, 300);
+        clave = k; act = motor(ctx, lugar, hora, ev); sig = ctx.currentTime + .25; act.sal.gain.setTargetAtTime(1.1, ctx.currentTime, .9); late(); if (!reloj) reloj = setInterval(late, 300);
       } catch (e) { /* sin audio */ }
     },
     calla() { if (act) suelta(act, .6); act = null; clave = ''; clearInterval(reloj); reloj = 0; }

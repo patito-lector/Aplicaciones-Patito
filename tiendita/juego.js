@@ -29,7 +29,7 @@
     return mezcla(box);
   };
   const nueva = nombre => {
-    S = { v: 2, nombre, fase: 'ordena', dia: 1, monedas: 20, corazones: 0, stock: [], caja: [], generos: ['romance', 'misterio', 'romantasy', 'cozy'], papeles: ['kraft', 'rosa', 'celeste'], regalos: Object.keys(REGALOS).filter(k => !REGALOS[k].pr), deco: [], clientes: {}, cola: [], actual: null, paq: null, res: null, gen: 'romance', hoy: { m: 0, c: 0, n: 0, cartas: [] }, mudo: false };
+    S = { v: 2, nombre, fase: 'ordena', dia: 1, monedas: 20, corazones: 0, stock: [], caja: [], generos: ['romance', 'misterio', 'romantasy', 'cozy'], papeles: ['kraft', 'rosa', 'celeste'], regalos: Object.keys(REGALOS).filter(k => !REGALOS[k].pr), deco: [], lugar: 'atardecer', lugares: ['jardin', 'atardecer'], mudanza: null, clientes: {}, cola: [], actual: null, paq: null, res: null, gen: 'romance', hoy: { m: 0, c: 0, n: 0, cartas: [] }, mudo: false };
     S.caja = caja();
   };
   // Las partidas de la primera versión pasan al catálogo real sin perder el avance.
@@ -83,7 +83,7 @@
     ...Object.entries(PRECIO_GENERO).map(([id, pr]) => ['generos', id, `Librero de ${GENEROS[id].n.toLowerCase()}`, pr, `Suma ${LIBROS.filter(l => l.g === id).length} citas nuevas`]),
     ...Object.entries(REGALOS).filter(r => r[1].pr).map(([id, r]) => ['regalos', id, r.n, r.pr, 'Regalo literario']),
     ...Object.entries(PAPELES).filter(r => r[1].pr).map(([id, r]) => ['papeles', id, `Papel ${r.n.toLowerCase()}`, r.pr, 'Para envolver']),
-    ...Object.entries(DECO).map(([id, r]) => ['deco', id, r.n, r.pr, 'Para el jardín'])
+    ...Object.entries(DECO).map(([id, r]) => ['deco', id, r.n, r.pr, 'Para decorar afuera'])
   ].filter(x => !S[x[0]].includes(x[1])).sort((a, b) => a[3] - b[3]);
 
   /* ---------- Vistas ---------- */
@@ -98,7 +98,10 @@
   const placa = id => id ? `<div class="placa">${cli(id).n}</div>` : '<div class="placa patito">Patito</div>';
   const marco = (pl, cuerpo, pie = '') => pl + `<div class="cuerpo">${cuerpo}</div>` + (pie ? `<div class="pie">${pie}</div>` : '');
 
-  const SEC = [['regalos', 'Regalos'], ['papeles', 'Papeles'], ['generos', 'Libreros'], ['deco', 'Jardín']]; let sec = 'regalos';
+  const SEC = [['regalos', 'Regalos'], ['papeles', 'Papeles'], ['generos', 'Libreros'], ['deco', 'Decoración'], ['lugares', 'Sucursales']]; let sec = 'regalos';
+  const puedeAbrir = id => !S.lugares.includes(id) && S.corazones >= SUCURSALES[id].cor;
+  const lugares = () => `<div class="sucs">${Object.entries(SUCURSALES).map(([id, x]) => { const mia = S.lugares.includes(id), va = (S.mudanza || S.lugar) === id, falta = x.cor - S.corazones;
+    return `<div class="suc${mia || falta <= 0 ? '' : ' falta'}"><img src="sucursales/${id}.webp" alt=""><b>${x.n}</b><small>${x.d}</small>${va ? `<p>${S.lugar === id ? 'Estás aquí' : 'Mañana abrimos aquí'}</p>` : mia ? `<button class="va" data-a="mudar" data-v="${id}" aria-label="Abrir mañana en ${x.n}">Ir mañana</button>` : falta > 0 ? `<p>Te faltan ${plural(falta, 'corazón', 'corazones')}</p>` : `<button data-a="sucursal" data-v="${id}" ${S.monedas < x.pr ? 'disabled' : ''} aria-label="Abrir ${x.n} por ${x.pr} monedas">${moneda}${x.pr}</button>`}</div>`; }).join('')}</div>`;
   const PANEL = {
     ordena() {
       if (!S.caja.length) return marco(placa(), `<div class="dice"><p>${S.dia === 1 ? '¡Quedó precioso! Cada libro en su lugar. Cuando quieras, damos vuelta el cartel.' : 'Todo ordenado y con olor a libro nuevo. ¿Abrimos?'}</p></div>`, '<button class="b" data-a="abrir">Abrir la tiendita</button>');
@@ -134,11 +137,12 @@
         ${r.carta ? `<p class="nota">${cli(a.id).n} prometió escribirte una carta.</p>` : ''}${enlace(LIBROS[S.paq.libro])}`, `<button class="b" data-a="siguiente">${S.cola.length ? 'Atender al siguiente' : 'Cerrar la tiendita'}</button>`);
     },
     noche() {
-      const h = S.hoy, i = FAMA.filter(f => S.corazones >= f[0]).length - 1, sig = FAMA[i + 1], t = TIENDA();
+      const h = S.hoy, i = FAMA.filter(f => S.corazones >= f[0]).length - 1, sig = FAMA[i + 1], t = TIENDA(), lista = Object.keys(SUCURSALES).filter(puedeAbrir), pr = Object.values(SUCURSALES).find(x => x.cor > S.corazones);
       return marco(placa(), `<div class="dice"><p>¡Qué lindo día! ${plural(h.n, 'cita a ciegas', 'citas a ciegas')}, ${plural(h.c, 'corazón', 'corazones')} y ${plural(h.m, 'moneda', 'monedas')}.</p></div>
         <p><b>${FAMA[i][1]}</b><br><span class="nota">${sig ? `Te faltan ${sig[0] - S.corazones} corazones para ser “${sig[1]}”.` : 'No hay quien no conozca tu tiendita.'}</span></p>
+        ${lista.length ? `<button class="enlace" data-a="seccion" data-v="lugares">¡Ya puedes abrir la ${SUCURSALES[lista[0]].n.toLowerCase()}!</button>` : pr ? `<p class="nota">Próxima apertura: ${pr.n.toLowerCase()}, a los ${pr.cor} corazones.</p>` : ''}
         ${h.cartas.map(([id, n]) => `<div class="carta"><img src="${Mundo.retrato(id)}" alt=""><div>${cli(id).cartas[n]}<b>${cli(id).n}</b></div></div>`).join('')}
-        <h3>Para la tiendita</h3>${t.length ? `<div class="fichas" role="group" aria-label="Catálogo">${SEC.map(([k, n]) => `<button class="gen${sec === k ? '' : ' off'}" style="--c:var(--rosa2)" data-a="seccion" data-v="${k}" aria-pressed="${sec === k}">${n}</button>`).join('')}</div>` + (t.some(x => x[0] === sec) ? '' : '<p class="nota">De esto ya lo tienes todo.</p>') + t.filter(x => x[0] === sec).map(x => `<div class="compra">${x[0] === 'regalos' ? icono(x[1]) : ''}<span>${x[2]}<small>${x[4]}</small></span><button data-a="comprar" data-v="${x[0]}:${x[1]}" ${S.monedas < x[3] ? 'disabled' : ''} aria-label="Comprar ${x[2]} por ${x[3]} monedas">${moneda}${x[3]}</button></div>`).join('') : '<p class="nota">Ya tienes todo lo del catálogo. ¡Qué tiendita!</p>'}`,
+        <h3>Para la tiendita</h3>${`<div class="fichas" role="group" aria-label="Catálogo">${SEC.map(([k, n]) => `<button class="gen${sec === k ? '' : ' off'}" style="--c:var(--rosa2)" data-a="seccion" data-v="${k}" aria-pressed="${sec === k}">${n}</button>`).join('')}</div>` + (sec === 'lugares' ? lugares() : t.some(x => x[0] === sec) ? '' : '<p class="nota">De esto ya lo tienes todo.</p>') + t.filter(x => x[0] === sec).map(x => `<div class="compra">${x[0] === 'regalos' ? icono(x[1]) : ''}<span>${x[2]}<small>${x[4]}</small></span><button data-a="comprar" data-v="${x[0]}:${x[1]}" ${S.monedas < x[3] ? 'disabled' : ''} aria-label="Comprar ${x[2]} por ${x[3]} monedas">${moneda}${x[3]}</button></div>`).join('')}`,
         '<button class="b" data-a="dormir">Ir a dormir</button>');
     }
   };
@@ -150,12 +154,12 @@
   let faseAntes = '', enTitulo = true;
   const mundo = () => {
     const f = S.fase, hora = f === 'noche' ? 'noche' : f === 'ordena' ? 'manana' : S.cola.length ? 'dia' : 'tarde';
-    Mundo.sync({ nombre: S.nombre, hora, generos: S.generos, stock: S.stock.map(i => LIBROS[i]), deco: S.deco, libro: f === 'ordena' && S.caja.length ? LIBROS[S.caja[0]] : null, portada: S.elige || null, cliente: S.actual && !enTitulo ? S.actual.id : null, feliz: !!S.res && S.res.cor >= 3, patitoFeliz: f === 'noche' || (f === 'ordena' && !S.caja.length), paquete: S.paq && !enTitulo ? { papel: S.paq.papel, cinta: S.paq.cinta, pistas: S.paq.pistas.map(i => S.paq.ops[i][0]), regalos: S.paq.regalos, sello: S.paq.sello || null } : null, sellando: !enTitulo && f === 'empaca' && S.paq.tab === 'sello', tocable: !enTitulo && f === 'atiende' });
+    Mundo.sync({ nombre: S.nombre, hora, lugar: S.lugar, abierto: f !== 'ordena' && f !== 'noche', generos: S.generos, stock: S.stock.map(i => LIBROS[i]), deco: S.deco, libro: f === 'ordena' && S.caja.length ? LIBROS[S.caja[0]] : null, portada: S.elige || null, cliente: S.actual && !enTitulo ? S.actual.id : null, feliz: !!S.res && S.res.cor >= 3, patitoFeliz: f === 'noche' || (f === 'ordena' && !S.caja.length), paquete: S.paq && !enTitulo ? { papel: S.paq.papel, cinta: S.paq.cinta, pistas: S.paq.pistas.map(i => S.paq.ops[i][0]), regalos: S.paq.regalos, sello: S.paq.sello || null } : null, sellando: !enTitulo && f === 'empaca' && S.paq.tab === 'sello', tocable: !enTitulo && f === 'atiende' });
     return hora;
   };
   const encuadre = () => {
     const w = innerWidth, h = innerHeight, r = $('#panel').getBoundingClientRect();
-    if (enTitulo) { const a = $('.cinta').getBoundingClientRect().bottom, b = $('#abrir').getBoundingClientRect().top; Mundo.libre({ x: 0, y: a, w, h: Math.max(80, b - a) }); Mundo.vista('titulo'); return; }
+    if (enTitulo) { if (w > h * 1.15) { const f = $('#abrir').getBoundingClientRect().right; Mundo.libre({ x: f, y: 20, w: w - f, h: h - 40 }); Mundo.vista('titulo'); return; } const a = $('.cinta').getBoundingClientRect().bottom, b = $('#abrir').getBoundingClientRect().top; Mundo.libre({ x: 0, y: a, w, h: Math.max(80, b - a) }); Mundo.vista('titulo'); return; }
     const lado = r.left > w * .3; Mundo.libre(lado ? { x: 0, y: 64, w: r.left, h: h - 76 } : { x: 0, y: 62, w, h: Math.max(90, r.top - 74) });
     Mundo.vista({ ordena: S.generos.length > 4 ? 'ordenG' : 'orden', atiende: 'atiende', empaca: 'empaca', entrega: 'entrega', noche: S.generos.length > 4 ? 'nocheG' : 'noche' }[S.fase]);
   };
@@ -182,7 +186,7 @@
       Mundo.volar(l, g, () => { S.caja.shift(); S.elige = null; S.stock.push(l.id); son.bien(); pinta(); avisa(`¡Era ${GENEROS[g].n.toLowerCase()}! “${l.c}”`); });
     },
     ayuda() { S.elige = null; S.stock.push(...S.caja); S.caja = []; son.bien(); pinta(); },
-    abrir() { S.hoy = { m: 0, c: 0, n: 0, cartas: [] }; const n = Math.min(S.dia === 1 ? 3 : S.dia < 4 ? 4 : 5, S.stock.length); S.cola = mezcla(CLIENTES).sort((a, b) => (S.clientes[a.id]?.n || 0) - (S.clientes[b.id]?.n || 0) + (Math.random() - .5) * 2.5).slice(0, n).map(c => c.id); siguiente(); pinta(); },
+    abrir() { S.hoy = { m: 0, c: 0, n: 0, cartas: [] }; const n = Math.min(S.dia === 1 ? 3 : S.dia < 4 ? 4 : 5, S.stock.length); S.cola = mezcla(CLIENTES).sort((a, b) => (S.clientes[a.id]?.n || 0) - (S.clientes[b.id]?.n || 0) + (Math.random() - .5) * 2.5).slice(0, n).map(c => c.id); const v = SUCURSALES[S.lugar].vive; if (v && !S.cola.includes(v)) S.cola[Math.floor(Math.random() * n)] = v; siguiente(); pinta(); },
     genero(g) { S.gen = g; son.toc(); pinta(); },
     claro() { S.actual.claro = true; son.toc(); pinta(); },
     mirar(i) { const l = LIBROS[i]; son.toc(); ventana(`<div class="libro">${tapa(l)}<div><h2>${esc(l.n)}</h2><span class="eti">${GENEROS[l.g].n}</span>${l.m.map(m => `<span class="eti">${ANIMOS[m].n}</span>`).join('')}</div></div><ul class="lista">${l.p.map(p => `<li>${p}</li>`).join('')}</ul><p class="nota">Recuerda sus pistas: las necesitarás para la etiqueta.</p>${enlace(l)}<div class="pie" style="padding:4px 0"><button class="b claro" data-a="cerrar">Seguir mirando</button><button class="b" autofocus data-a="elegir" data-v="${i}">Empacar esta cita</button></div>`); },
@@ -200,7 +204,10 @@
     siguiente() { siguiente(); pinta(); },
     comprar(v) { const x = TIENDA().find(t => t[0] + ':' + t[1] === v); if (!x || S.monedas < x[3]) return; S.monedas -= x[3]; S[x[0]].push(x[1]); son.fiesta(); pinta(); avisa(`${x[2]}: ¡ya es de tu tiendita!`); },
     seccion(k) { sec = k; son.toc(); pinta(); },
-    dormir() { S.dia++; S.fase = 'ordena'; S.actual = null; S.caja = caja(); pinta(); },
+    sucursal(id) { const x = SUCURSALES[id]; if (!puedeAbrir(id) || S.monedas < x.pr) return; S.monedas -= x.pr; S.lugares.push(id); S.mudanza = id; son.fiesta(); pinta(); avisa(`¡${x.n} es tuya! Mañana abrimos ahí.`); },
+    mudar(id) { if (!S.lugares.includes(id)) return; S.mudanza = id; son.toc(); pinta(); },
+    dormir() { const otra = S.mudanza && S.mudanza !== S.lugar; S.dia++; S.fase = 'ordena'; S.actual = null; S.caja = caja(); if (otra) S.lugar = S.mudanza; S.mudanza = null; if (otra) { mundo(); guarda(); opening(); } else pinta(); },
+    saltar() { Mundo.corta(); },
     libreta() {
       const ks = CLIENTES.map(c => [c, S.clientes[c.id]]);
       ventana(`<div class="top"><h2>Libreta de clientes</h2><button class="b claro" data-a="cerrar">Cerrar</button></div>${ks.filter(k => k[1]?.n).map(([c, k]) => `<div class="ficha"><img src="${Mundo.retrato(c.id)}" alt=""><div><h3>${c.n}</h3><p class="nota">${plural(k.n, 'visita', 'visitas')}, ${plural(k.cartas, 'carta', 'cartas')} de ${c.cartas.length}</p><p>Regalo favorito: ${k.rg ? REGALOS[c.rg].n.toLowerCase() : 'aún no lo sabes'}</p><p>Papel favorito: ${k.pa ? PAPELES[c.pa].n.toLowerCase() : 'aún no lo sabes'}</p>${c.cartas.slice(0, k.cartas).map(t => `<q>${t}</q>`).join('')}</div></div>`).join('') || '<p>Todavía no conoces a nadie. Cuando entregues tu primera cita a ciegas, anotaré aquí los gustos de cada cliente.</p>'}${(n => n && n < CLIENTES.length ? `<p class="nota">Faltan ${CLIENTES.length - n} por conocer.</p>` : '')(ks.filter(k => k[1]?.n).length)}`);
@@ -213,8 +220,14 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); else if (e.target.id === 'ventana') e.target.close(); });
   Mundo.alTocar = g => { if (enTitulo) return; if (S.fase === 'atiende') A.genero(g); };
 
-  const entra = () => { enTitulo = false; $('#titulo').hidden = true; $('#barra').hidden = $('#panel').hidden = false; pinta(); };
-  const hay = !!S; if (S?.v === 1) convierte(); if (S) Object.keys(REGALOS).forEach(k => { if (!REGALOS[k].pr && !S.regalos.includes(k)) S.regalos.push(k); }); if (!S) nueva('La tiendita de Patito');
+  // El opening: la calle, el cartel que gira y Patito preparando los pedidos. Se ve al entrar y al cambiar de sucursal.
+  const opening = () => {
+    const c = $('#cine'), v = $('#velo'); $('#barra').hidden = $('#panel').hidden = true; c.hidden = false; c.classList.remove('sale'); v.style.opacity = 1; c.querySelector('button').focus({ preventScroll: true });
+    Mundo.opening(() => { c.classList.add('sale'); setTimeout(() => { if (c.classList.contains('sale')) c.hidden = true; }, 750); $('#barra').hidden = $('#panel').hidden = false; pinta(); if (S.dia > 1 && S.fase === 'ordena') avisa(`Hoy abrimos en: ${SUCURSALES[S.lugar].n.toLowerCase()}`); }, o => { v.style.opacity = o; }, k => son[k]());
+  };
+  addEventListener('keydown', e => { if (e.key === 'Escape' && Mundo.peli) Mundo.corta(); });
+  const entra = () => { $('#titulo').hidden = true; mundo(); enTitulo = false; opening(); };
+  const hay = !!S; if (S?.v === 1) convierte(); if (S) Object.keys(REGALOS).forEach(k => { if (!REGALOS[k].pr && !S.regalos.includes(k)) S.regalos.push(k); }); if (!S) nueva('La tiendita de Patito'); if (!S.lugares) { S.lugares = ['jardin', 'atardecer']; S.lugar = 'atardecer'; }
   $('#nombre').value = S.nombre;
   $('#nombre').addEventListener('input', e => { S.nombre = e.target.value.trim() || 'La tiendita de Patito'; clearTimeout(ta); ta = setTimeout(mundo, 250); });
   const bt = $('#abrir .b'); bt.disabled = false; bt.textContent = hay ? `Continuar el día ${S.dia}` : 'Abrir mi tiendita'; $('#abrir .enlace').hidden = !hay;

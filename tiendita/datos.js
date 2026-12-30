@@ -138,6 +138,18 @@ const PAPELES = {
 };
 const CINTAS = { crema: '#fff6e6', ciruela: '#7d3459', sol: '#f5c518', mar: '#69b8df' };
 
+// Lugares donde poner la tiendita. cor: corazones para poder abrirla. pr: monedas. vive: el cliente del barrio, que pasa todos los días.
+const SUCURSALES = {
+  jardin:    { n: 'El jardín', d: 'Tu puesto entre los árboles', cor: 0, pr: 0 },
+  atardecer: { n: 'La primera tiendita', d: 'Calle de ladrillos, siempre al atardecer', cor: 0, pr: 0, vive: 'olivia' },
+  campo:     { n: 'Sucursal del campo', d: 'Entre girasoles', cor: 40, pr: 60, vive: 'lila' },
+  bosque:    { n: 'Sucursal del bosque', d: 'Con hongos y luciérnagas', cor: 90, pr: 90, vive: 'maite' },
+  playa:     { n: 'Sucursal de la playa', d: 'Bajo las palmeras', cor: 150, pr: 120, vive: 'renata' },
+  ciudad:    { n: 'Sucursal de la ciudad', d: 'Entre edificios y bicicletas', cor: 220, pr: 150, vive: 'tomas' },
+  nieve:     { n: 'Sucursal de la nieve', d: 'Con pinos y mono de nieve', cor: 300, pr: 180, vive: 'ignacio' },
+  noche:     { n: 'Sucursal de la noche', d: 'Abierta a la luz de la luna', cor: 400, pr: 220, vive: 'anselmo' }
+};
+
 const DECO = {
   banderines: { n: 'Banderines de colores', pr: 40 },
   farol:      { n: 'Farol del jardín', pr: 55 },

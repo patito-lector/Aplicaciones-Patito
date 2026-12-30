@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>La tiendita de Patito</title>
-<meta name="claude:search" content="Juego cozy de tiendita de libros en 3D: se elige la portada de cada libro según sus pistas, se atiende a clientes animales según sus gustos y se envuelven citas a ciegas con libros, sus pistas y regalos literarios. Diorama de jardín con árboles frondosos y muebles de madera. Simulador de librería, estilo vida en la isla.">
+<meta name="claude:search" content="Juego cozy de tiendita de libros en 3D: se elige la portada de cada libro según sus pistas, se atiende a clientes animales según sus gustos y se envuelven citas a ciegas con libros, sus pistas y regalos literarios. Opening con la tiendita iluminada y sucursales que se desbloquean: campo, bosque, playa, ciudad, nieve y noche. Simulador de librería, estilo vida en la isla.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#86c653">
 <link rel="icon" href="logo.png" type="image/png">
@@ -24,11 +24,13 @@
 </main>
 <section id="panel" hidden aria-label="Mesa de trabajo"></section>
 <div id="aviso" role="status" aria-live="polite"></div>
+<div id="cine" hidden><div id="velo"></div><button class="b claro" type="button" data-a="saltar">Saltar</button></div>
 <dialog id="ventana"></dialog>
 <script src="three.min.js"></script>
 <script src="logo.js"></script>
 <script src="datos.js"></script>
 <script src="dibujos.js"></script>
+<script src="lugares.js"></script>
 <script>
 // El mundo dibuja letreros con estas fuentes, así que se cargan antes.
 Promise.race([

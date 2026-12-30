@@ -24,6 +24,7 @@ p { margin: 0; }
 #titulo h1 span { display: block; }
 .cinta { background: var(--rosa2); color: #fff6ea; font-size: 20px; padding: 11px 26px 8px; margin-top: -14px; border-radius: 14px 20px 12px 22px; transform: rotate(-1.5deg); }
 #abrir { margin-top: auto; background: var(--crema); border-radius: 34px 38px 32px 40px; padding: 18px 22px; width: min(400px, 100%); display: grid; gap: 10px; text-align: center; box-shadow: 0 5px 0 #e4d2ad, 0 14px 26px #2d4d1a40; }
+@media (min-aspect-ratio: 115/100) { #titulo { align-items: flex-start; padding-left: max(5vw, 20px); } #titulo h1, .cinta { align-self: flex-start; } .cinta { margin-left: 60px; } #abrir { width: min(400px, 44vw); } }
 #nombre { width: 100%; font-size: 18px; text-align: center; padding: 12px 14px 9px; border: 0; border-radius: 18px; background: var(--crema2); }
 
 .b { background: var(--rosa2); color: #fff8ef; min-height: 50px; padding: 13px 24px 10px; border-radius: 26px; font-weight: 700; font-size: 18px; box-shadow: 0 4px 0 #7b3557; line-height: 1.15; }
@@ -86,7 +87,12 @@ a.enlace { display: inline-block; justify-self: start; padding: 12px 0 4px; }
 .compra { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 18px; padding: 8px 8px 8px 15px; } .compra span { flex: 1; } .compra small { display: block; font-size: 15px; color: var(--suave); }
 .compra button { background: var(--verde); color: #fff; border-radius: 16px; min-height: 44px; padding: 5px 13px 1px; font-weight: 700; display: flex; gap: 6px; align-items: center; } .compra button:disabled { background: var(--crema2); color: #6a5442; cursor: default; } .mon { width: 20px; height: 20px; margin-top: -4px; }
 
-#aviso { position: fixed; left: 50%; top: calc(72px + var(--st)); transform: translate(-50%, -20px); background: var(--tinta); color: #fff8ea; border-radius: 22px; padding: 11px 20px 8px; opacity: 0; transition: .25s; pointer-events: none; max-width: min(430px, 92vw); width: max-content; text-align: center; } #aviso.on { opacity: 1; transform: translate(-50%, 0); }
+#cine { position: fixed; inset: 0; z-index: 5; } #cine .b { position: absolute; right: 18px; bottom: calc(22px + var(--sb)); }
+#velo { position: absolute; inset: 0; background: #3a2230; opacity: 0; pointer-events: none; } #cine.sale { pointer-events: none; } #cine.sale .b { display: none; } #cine.sale #velo { opacity: 0 !important; transition: opacity .7s; }
+.sucs { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 12px; }
+.suc { background: #fff; border-radius: 20px; padding: 8px 8px 10px; display: flex; flex-direction: column; gap: 6px; line-height: 1.15; } .suc img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; display: block; } .suc.falta img { filter: grayscale(.75) brightness(1.08); opacity: .6; }
+.suc b { font-size: 17px; } .suc small { font-size: 15px; color: var(--suave); flex: 1; } .suc button { background: var(--verde); color: #fff; border-radius: 14px; min-height: 44px; padding: 6px 10px 2px; font-weight: 700; display: flex; gap: 6px; align-items: center; justify-content: center; } .suc button:disabled { background: var(--crema2); color: #6a5442; } .suc button.va { background: var(--rosa2); } .suc p { font-size: 15px; font-weight: 700; color: var(--rosa2); min-height: 44px; display: grid; place-items: center; text-align: center; }
+#aviso { z-index: 4; position: fixed; left: 50%; top: calc(72px + var(--st)); transform: translate(-50%, -20px); background: var(--tinta); color: #fff8ea; border-radius: 22px; padding: 11px 20px 8px; opacity: 0; transition: .25s; pointer-events: none; max-width: min(430px, 92vw); width: max-content; text-align: center; } #aviso.on { opacity: 1; transform: translate(-50%, 0); }
 
 dialog { border: 0; padding: 0; background: var(--crema); color: inherit; border-radius: 36px 40px 32px 38px; width: min(620px, calc(100vw - 20px)); max-height: 86dvh; box-shadow: 0 20px 60px #1c2c1080; } dialog::backdrop { background: #2b3a1e8c; }
 dialog .in { padding: 24px 22px; display: grid; gap: 15px; } dialog .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }

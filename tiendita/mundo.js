@@ -1,7 +1,7 @@
 // El mundo en 3D: la tiendita, el jardín, Patito y los clientes.
 // juego.js le dice qué mostrar con Mundo.sync({...}); aquí no hay reglas del juego.
 const Mundo = (() => {
-  const nada = { sync() {}, vista() {}, libre() {}, volar(l, g, f) { f && f(); }, sacudir() {}, sellar(p, f) { f(); }, corazones() {}, retrato() { return ''; }, alTocar: null };
+  const nada = { sync() {}, vista() {}, libre() {}, volar(l, g, f) { f && f(); }, sacudir() {}, sellar(p, f) { f(); }, corazones() {}, retrato() { return ''; }, alTocar: null, opening(f) { f(); } };
   if (!window.THREE) return nada;
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z);
   T.ColorManagement.enabled = true;
@@ -52,8 +52,10 @@ const Mundo = (() => {
   const letra = (x, s, tam, ancho, fuente = 'Croissant One') => { do { x.font = `${tam}px "${fuente}", Georgia, serif`; tam -= 2; } while (tam > 10 && x.measureText(s).width > ancho); };
 
   /* ---------- Escena, luz y cámara ---------- */
-  const E = new T.Scene(); E.background = new T.Color('#8fce5a');
-  const cam = new T.PerspectiveCamera(26, 1, 1, 220);
+  // El jardín y las sucursales se turnan de fondo; el puesto (libreros, mesa y Patito) es siempre el mismo.
+  const E = new T.Scene(); E.fog = new T.Fog('#ffffff', 900, 1000);
+  const jardin = new T.Group(), puesto = new T.Group(); E.background = new T.Color('#8fce5a');
+  const cam = new T.PerspectiveCamera(26, 1, .3, 220);
   const cielo = new T.HemisphereLight('#fff6e0', '#7fae5c', .75); E.add(cielo);
   const sol = new T.DirectionalLight('#ffe9c0', 1.15); sol.position.set(-7, 12, 7); sol.castShadow = true;
   sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 });
@@ -73,6 +75,9 @@ const Mundo = (() => {
   // Carga una imagen; si el navegador no deja leerla (archivo abierto sin servidor), se queda el color liso.
   const imagen = (u, f) => { const i = new Image(); i.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 1, 1); x.getImageData(0, 0, 1, 1); f(i); } catch (e) { /* sin textura */ } }; i.src = u; };
   { const i = new Image(); i.onload = () => { LOGO_M.map = tela(256, 256, x => x.drawImage(i, 0, 0, 256, 256)); LOGO_M.color.set('#fff'); LOGO_M.opacity = 1; LOGO_M.needsUpdate = true; }; i.src = LOGO; }
+
+  const luces = E.children.length; // lo que venga después es escenografía
+  const junta = g => { E.children.slice(luces).filter(o => o !== jardin && o !== puesto).forEach(o => g.add(o)); E.add(g); };
 
   /* ---------- Suelo ---------- */
   const pasto = tela(512, 512, (x, w) => {
@@ -161,6 +166,8 @@ const Mundo = (() => {
   M(casa, new T.PlaneGeometry(2.58, .47), letrero, 0, 2.5, 1.355, { r: [-.12, 0, 0], s: false });
   const rotula = s => { if (s === nombre) return; nombre = s; letrero.map = tela(1024, 187, (x, w, h) => { x.fillStyle = '#fff4df'; x.fillRect(0, 0, w, h); x.fillStyle = '#8c3f66'; x.textAlign = 'center'; x.textBaseline = 'middle'; letra(x, s, 110, w - 90); x.fillText(s, w / 2, h / 2 + 6); }); letrero.needsUpdate = true; };
 
+  junta(jardin);
+
   /* ---------- Libreros por género ---------- */
   const PUESTO = { romance: [-2.16, -1.75, .1], misterio: [-.72, -1.95, .03], romantasy: [.72, -1.95, -.03], cozy: [2.16, -1.75, -.1], gotico: [-3.42, -.95, .62], historica: [3.42, -.95, -.62] };
   // Portada real de cada cita. La secreta lleva solo a su Patito, sin el nombre del género. Sin género, va en blanco.
@@ -229,6 +236,7 @@ const Mundo = (() => {
       [-.09, .09].forEach(q => { M(g, cono(.06, .12, 4), c, -.2 + q, .46, .1); M(g, aro(.032, .009, Math.PI), '#5b3524', -.2 + q * .8, .31, .262, { r: [0, 0, Math.PI], s: false }); }); B(g, '#c2557f', -.2, .275, .268, .018); [-.06, .06, .18].forEach(x => M(g, aro(.185, .02, 2), '#cc7d38', x, .28, -.02, { r: [0, Math.PI / 2, 0], s: false })); M(g, tubo([V(.28, .24, -.1), V(.36, .22, .12), V(.18, .22, .28), V(-.02, .21, .3)], .05), c); }
   };
   const decos = {};
+  junta(puesto);
 
   /* ---------- Personajes ---------- */
   const NEG = '#33222a', CARA = mat(NEG, { roughness: .3 });
@@ -317,7 +325,7 @@ const Mundo = (() => {
   });
   const papel = {};
   const matPapel = k => { if (papel[k]) return papel[k]; const m = papel[k] = new T.MeshStandardMaterial({ color: PAPELES[k].c, roughness: .8 }); const i = new Image(); i.onload = () => { m.map = tela(256, 256, (x, w) => { for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) x.drawImage(i, a * w / 2, b * w / 2, w / 2, w / 2); }); m.map.wrapS = m.map.wrapT = T.RepeatWrapping; m.map.repeat.set(2.6, 2.6); m.color.set('#fff'); m.needsUpdate = true; }; i.src = papelURI(k); return m; };
-  const paqueteEn = G(0, TAPA, .72); E.add(paqueteEn);
+  const paqueteEn = G(0, TAPA, .72); puesto.add(paqueteEn);
   let frente = null; // el grupo del paquete, para saber dónde cae el sello
   const timbre = G(); { M(timbre, cil(.1, .1, .05, 28), '#d28dae', 0, .025, 0); M(timbre, cil(.105, .085, .05, 28), MAD2, 0, .07, 0); M(timbre, cil(.03, .045, .14), MAD2, 0, .16, 0); B(timbre, MAD3, 0, .27, 0, .065); timbre.rotation.x = Math.PI / 2; }
   const sellar = (p, fin) => { if (quieto || !frente) { fin(); return; } const g = frente; timbre.position.set(p.x, p.y, 1); g.add(timbre);
@@ -342,8 +350,8 @@ const Mundo = (() => {
   let libroMesa = null, vuelos = 0;
   const enMesa = (l, k = null) => {
     if (libroMesa && libroMesa.id === l?.id && libroMesa.k === k) return; const mismo = libroMesa && libroMesa.id === l?.id;
-    if (libroMesa) E.remove(libroMesa.g); libroMesa = null; if (!l) return;
-    const g = libro3(k, true); g.scale.setScalar(1.45); g.rotation.set(-.16, .12, 0); g.position.set(.1, TAPA, .72); E.add(g); libroMesa = { id: l.id, k, g };
+    if (libroMesa) puesto.remove(libroMesa.g); libroMesa = null; if (!l) return;
+    const g = libro3(k, true); g.scale.setScalar(1.45); g.rotation.set(-.16, .12, 0); g.position.set(.1, TAPA, .72); puesto.add(g); libroMesa = { id: l.id, k, g };
     if (mismo) tw(.35, t => { if (libroMesa && libroMesa.g === g) g.rotation.y = .12 + (1 - suave(t)) * 1.4; }); else tw(.35, t => g.position.y = TAPA + (1 - rebote(t)) * .5);
   };
 
@@ -351,14 +359,15 @@ const Mundo = (() => {
   const camina = (g, a, b, dur, fin) => { g.anda = true; const d = b.clone().sub(a), r = Math.atan2(d.x, d.z); tw(dur, t => { g.position.lerpVectors(a, b, t); g.rotation.y = r; }, () => { g.anda = false; fin && fin(); }); };
   const cliente = (id, feliz) => {
     if (cli && cli.id === id) { if (cli.feliz !== feliz) { cli.feliz = feliz; animar(cli.g, feliz); if (feliz) tw(1, t => cli && (cli.g.position.y = Math.abs(Math.sin(t * Math.PI * 3)) * .22 * (1 - t))); } return; }
-    if (cli) { const v = cli; cli = null; camina(v.g, v.g.position.clone(), PUERTA, 3.4, () => E.remove(v.g)); }
+    if (cli) { const v = cli; cli = null; camina(v.g, v.g.position.clone(), PUERTA, 3.4, () => puesto.remove(v.g)); }
     if (!id) return;
-    const c = CLIENTES.find(q => q.id === id), g = SERES[c.e](); E.add(g); cli = { id, g, feliz: false };
+    const c = CLIENTES.find(q => q.id === id), g = SERES[c.e](); puesto.add(g); cli = { id, g, feliz: false };
     camina(g, V(8.6, 0, 4.3), SITIO, 2.5, () => tw(.4, t => g.rotation.y = -1.98 + t * 1.38)); g.position.set(8.6, 0, 4.3); if (quieto) { g.position.copy(SITIO); g.rotation.y = -.6; }
     animar(g, feliz); cli.feliz = feliz;
   };
 
   const VISTAS = { titulo: { t: [0, 1.05, -1], w: 7, h: 5, el: .56, a: 0 }, orden: { t: [0, .85, -.75], w: 7.5, h: 4.1, el: .5, a: 0 }, ordenG: { t: [0, .85, -.7], w: 8.6, h: 4.2, el: .5, a: 0 }, atiende: { t: [.1, .75, .25], w: 4.4, h: 3.2, el: .38, a: .05 }, empaca: { t: [0, 1.12, .8], w: 3, h: 1.5, el: .3, a: .04 }, entrega: { t: [.2, .8, .7], w: 3.7, h: 2.2, el: .3, a: .08 }, noche: { t: [0, 1.15, -1.1], w: 7.4, h: 4.6, el: .52, a: -.06 }, nocheG: { t: [0, 1.15, -1], w: 9, h: 4.8, el: .52, a: -.06 } };
+  const VITRINA = { titulo: { t: [0, 1.75, -3], w: 7.6, h: 5, el: .12, a: -.18 }, orden: { t: [0, 1.25, -1], w: 7.6, h: 4.6, el: .36, a: 0 }, ordenG: { t: [0, 1.25, -1], w: 8.8, h: 4.7, el: .36, a: 0 }, noche: { t: [0, 1.5, -1.4], w: 7.6, h: 5.2, el: .3, a: 0 }, nocheG: { t: [0, 1.5, -1.4], w: 8.8, h: 5.4, el: .3, a: 0 } };
   const ca = { t: V(0, 1, -1), w: 11, h: 8, el: .7, a: .3, x: 0, y: 0, fw: 1, fh: 1 }; let meta = VISTAS.titulo, lib = null, inicio = true;
   let W = 0, H = 0;
   const medir = () => { W = innerWidth; H = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, W < 700 ? 2 : 1.75)); R.setSize(W, H, false); cam.aspect = W / H; lib = lib || { x: 0, y: 0, w: W, h: H }; };
@@ -367,17 +376,47 @@ const Mundo = (() => {
   const parts = [], corG = (() => { const s = new T.Shape(); s.moveTo(0, -.1); s.bezierCurveTo(-.16, .02, -.1, .13, 0, .06); s.bezierCurveTo(.1, .13, .16, .02, 0, -.1); return new T.ExtrudeGeometry(s, { depth: .03, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2 }); })();
   const corazones = n => { if (quieto || !cli) return; for (let i = 0; i < n * 2; i++) { const m = M(E, corG, ['#e0487e', '#f3a9c6'][i % 2], SITIO.x + (Math.random() - .5) * .9, 1.1, SITIO.z + .2, { s: false }); m.scale.setScalar(.01); const x = m.position.x, k = Math.random() * 6; tw(1.6 + i * .12, t => { m.position.set(x + Math.sin(t * 5 + k) * .08, 1.05 + t * 1.25, SITIO.z + .2); m.scale.setScalar(Math.sin(Math.min(1, t * 1.1) * Math.PI) * 1.1 + .01); }, () => E.remove(m)); } };
 
+  /* ---------- Sucursales y opening ---------- */
+  const FONDO = -3.9; // dónde queda la vitrina, detrás de los libreros
+  const construye = LUGARES({ T, V, G, M, caja, bola, cil, aro, cono, tubo, tela, letra, memo, mat, instancias, hojaGeo, libro3, REG, SERES, LOGO_M, NEG, MAD, MAD2, MAD3, VERDE, OSCURO, ROSA, az, animar });
+  let lugar3 = null, donde = 'jardin', peli = null; const VERDOR = E.background, FOCOS = focos.map(f => f.position.clone());
+  const muda = id => { if (id === donde) return; if (lugar3) { E.remove(lugar3.g); lugar3.libera(); lugar3 = null; } donde = id; jardin.visible = id === 'jardin'; if (id !== 'jardin') { lugar3 = construye(id); lugar3.g.position.z = FONDO; E.add(lugar3.g); lugar3.nombre = ''; } inicio = true; };
+  // La luz mezcla la del lugar con la hora del día
+  const ambiente = h => { const n = h === 'noche' || donde === 'noche'; E.background = lugar3 ? lugar3.cielo[n ? 'noche' : 'dia'] : VERDOR;
+    if (!lugar3) { E.fog.near = 900; E.fog.far = 1000; metaH = HORAS[h]; return; }
+    const { hs, so, g, cie } = lugar3.P; E.fog.near = 26; E.fog.far = 75; E.fog.color.set(n ? '#5a5590' : cie[1]);
+    metaH = n ? { cc: '#98a0e8', cs: '#4d4868', ci: .4, sc: '#9fb0ff', si: .24, f: .95, g: 1.2 } : { cc: hs[0], cs: hs[1], ci: hs[2] * .95, sc: h === 'tarde' ? '#ffb27a' : so[0], si: so[1] * (h === 'tarde' ? .85 : 1), f: g * (h === 'tarde' ? .5 : .3), g };
+  };
+  const PLANOS = [3.6, 5.9, 9.6]; // en qué segundo termina cada toma
+  const tarima = patito.position.clone(), giro = patito.rotation.y;
+  const rueda = dt => {
+    const p = peli, L = lugar3; p.t += dt; const [a, b, c] = PLANOS, t = p.t, alto = cam.aspect < 1, n = t < a ? 0 : t < b ? 1 : 2, s = suave(Math.min(1, n === 0 ? t / a : n === 1 ? (t - a) / (b - a) : (t - b) / (c - b)));
+    const T0 = [[[-5.2, .95, 6.6], [-2.6, 1.15, 5.3], [-.7, 2.1, 0], [.5, 1.75, 0], alto ? 56 : 44], [[1.4, 1.5, alto ? 4.4 : 3.3], [1.4, 1.5, alto ? 4 : 2.7], [1.4, 1.5, -1], [1.4, 1.5, -1], 40], [[.75, 1.95, .2], [.3, 1.75, -.25], [-.45, 1.32, -2.6], [-.7, 1.3, -2.6], alto ? 64 : 46]][n];
+    cam.clearViewOffset(); cam.fov = T0[4]; cam.position.lerpVectors(V(...T0[0]), V(...T0[1]), s); cam.position.z += FONDO; const m = V(...T0[2]).lerp(V(...T0[3]), s); m.z += FONDO; cam.lookAt(m); cam.updateProjectionMatrix();
+    L.F.visible = n < 2; L.visitas.visible = n === 2; L.grande.visible = n === 1; L.chico.visible = n !== 1;
+    const gi = Math.min(1, Math.max(0, (t - a - .75) / .7)); L.grande.rotation.y = suave(gi) * Math.PI; if (gi > 0 && !p.din) { p.din = 1; p.suena('puerta'); }
+    // Patito hace el lazo y pone el sello
+    const q = t - b; patito.position.set(-.85, .52, FONDO - 2.78); patito.rotation.y = .12; patito.brazos.forEach((z, i) => { z.rotation.x = -1.15 + Math.sin(t * 7 + i * 2.2) * .16; z.rotation.z = (i ? 1 : -1) * .12; }); patito.ca.rotation.x = n === 2 ? .12 : 0; animar(patito, n === 2 && q > 2);
+    L.enMano.lazo.scale.setScalar(n < 2 ? 1 : Math.max(.01, rebote(Math.min(1, Math.max(0, (q - .7) / .45))))); L.enMano.sello.visible = n < 2 || q > 1.9; if (q > .7 && !p.lazo) { p.lazo = 1; p.suena('toc'); } if (q > 1.9 && !p.sello) { p.sello = 1; p.suena('sello'); }
+    const borde = Math.min(t / .5, ...PLANOS.map(x => Math.abs(t - x) / .3)); p.velo(Math.max(0, 1 - borde)); if (t >= c) corta();
+  };
+  const corta = () => { if (!peli) return; const p = peli; peli = null; puesto.visible = true; patito.position.copy(tarima); patito.rotation.y = giro; patito.ca.rotation.x = 0; patito.brazos.forEach((b, i) => { b.rotation.x = 0; b.rotation.z = (i ? 1 : -1) * .5; });
+    if (lugar3) { lugar3.F.visible = true; lugar3.visitas.visible = lugar3.grande.visible = false; lugar3.chico.visible = true; lugar3.enMano.lazo.scale.setScalar(1); lugar3.enMano.sello.visible = true; }
+    focos.forEach((f, i) => f.position.copy(FOCOS[i])); cam.fov = 26; cam.updateProjectionMatrix(); inicio = true; p.velo(1); p.fin(); };
+
   const rj = new T.Clock(); let tiempo = 0;
   const cuadro = () => {
-    requestAnimationFrame(cuadro); const dt = Math.min(.1, rj.getDelta()); if (document.hidden) return; tiempo += dt;
+    requestAnimationFrame(cuadro); const dt = Math.min(.1, rj.getDelta()); if (document.hidden) return; tiempo += dt; if (lugar3) lugar3.mueve(tiempo, dt);
     for (let i = tws.length - 1; i >= 0; i--) { const w = tws[i]; w.t += dt / w.dur; w.f(Math.min(1, w.t)); if (w.t >= 1) { tws.splice(i, 1); w.fin && w.fin(); } }
     const k = quieto || inicio ? 1 : 1 - Math.exp(-dt * 3.2); inicio = false; const L = (a, b) => a + (b - a) * k;
+    if (!peli) {
     ca.t.lerp(V(...meta.t), k); for (const q of ['w', 'h', 'el', 'a']) ca[q] = L(ca[q], meta[q]);
     ca.x = L(ca.x, lib.x + lib.w / 2 - W / 2); ca.y = L(ca.y, lib.y + lib.h / 2 - H / 2); ca.fw = L(ca.fw, lib.w); ca.fh = L(ca.fh, lib.h);
     const d = Math.max(ca.w / ca.fw, ca.h / ca.fh) * H / (2 * Math.tan(cam.fov * Math.PI / 360));
     cam.position.set(ca.t.x + Math.sin(ca.a) * Math.cos(ca.el) * d, ca.t.y + Math.sin(ca.el) * d, ca.t.z + Math.cos(ca.a) * Math.cos(ca.el) * d); cam.lookAt(ca.t); cam.setViewOffset(W, H, -ca.x, -ca.y, W, H);
+    } else rueda(dt);
     const kh = quieto ? 1 : 1 - Math.exp(-dt * 1.6), C = c => new T.Color(c); hora.cc.lerp(C(metaH.cc), kh); hora.cs.lerp(C(metaH.cs), kh); hora.sc.lerp(C(metaH.sc), kh); for (const q of ['ci', 'si', 'f', 'g']) hora[q] += (metaH[q] - hora[q]) * kh;
-    cielo.color.copy(hora.cc); cielo.groundColor.copy(hora.cs); cielo.intensity = hora.ci; sol.color.copy(hora.sc); sol.intensity = hora.si; focos.forEach(f => f.intensity = hora.f * f.k); brillo.emissiveIntensity = .12 + hora.g * .75;
+    cielo.color.copy(hora.cc); cielo.groundColor.copy(hora.cs); cielo.intensity = hora.ci; sol.color.copy(hora.sc); sol.intensity = hora.si; focos.forEach(f => f.intensity = (peli && peli.t > PLANOS[1] ? .62 : hora.f) * f.k); brillo.emissiveIntensity = .12 + hora.g * .75;
     if (!quieto) [patito, cli && cli.g].forEach((g, i) => { if (!g) return; const an = g.anda; g.cu.scale.y = 1 + Math.sin(tiempo * 2.4 + i) * .014; g.cu.position.y = an ? Math.abs(Math.sin(tiempo * 9)) * .06 : 0; g.ca.rotation.z = Math.sin(tiempo * (an ? 9 : 1.3) + i) * .045; g.pies.forEach((p, j) => p.rotation.x = an ? Math.sin(tiempo * 9 + j * Math.PI) * .7 : 0); g.brazos.forEach((b, j) => b.rotation.x = an ? Math.sin(tiempo * 9 + (1 - j) * Math.PI) * .6 : Math.sin(tiempo * 2 + j) * .05); });
     R.render(E, cam);
   };
@@ -392,19 +431,22 @@ const Mundo = (() => {
 
   const fotos = {};
   const api = {
+    corta, opening(fin, velo, suena) { if (!lugar3 || quieto) { fin(); return; } peli = { t: 0, fin, velo, suena }; puesto.visible = false; [[-.9, 2.3, -.9], [1.6, 2.3, -1.4], [-1.2, 1.8, 1.6]].forEach((p, i) => focos[i].position.set(p[0], p[1], p[2] + FONDO)); },
+    get peli() { return peli; },
     alTocar: null, alSellar: null, tocable: false, sellando: false, sellar,
-    vista(v) { meta = VISTAS[v]; }, libre(r) { lib = r; }, corazones,
+    vista(v) { meta = lugar3 && VITRINA[v] || VISTAS[v]; }, libre(r) { lib = r; }, corazones,
     sacudir(k) { const g = libroMesa && libroMesa.g; if (g) tw(.45, t => g.rotation.z = Math.sin(t * 20) * .16 * (1 - t)); animar(patito, false); },
     volar(l, k, fin) {
       if (!libroMesa) { fin(); return; } const g = libroMesa.g, n = libreros[k].lib.children.length; libroMesa = null; const a = g.position.clone(), q = libreros[k].g, b = q.localToWorld(lugar(n)); vuelos++;
-      tw(.6, t => { const s = suave(t); g.position.lerpVectors(a, b, s); g.position.y += Math.sin(t * Math.PI) * 1.1; g.scale.setScalar(1.45 - .45 * s); g.rotation.set(-.12, .12 + (q.rotation.y - .12) * s, 0); }, () => { E.remove(g); vuelos--; api.sync(api.ult); });
+      tw(.6, t => { const s = suave(t); g.position.lerpVectors(a, b, s); g.position.y += Math.sin(t * Math.PI) * 1.1; g.scale.setScalar(1.45 - .45 * s); g.rotation.set(-.12, .12 + (q.rotation.y - .12) * s, 0); }, () => { puesto.remove(g); vuelos--; api.sync(api.ult); });
       fin();
     },
     sync(s) {
-      api.ult = s; rotula(s.nombre); metaH = HORAS[s.hora]; api.tocable = s.tocable; api.sellando = s.sellando;
+      api.ult = s; muda(s.lugar || 'jardin'); rotula(s.nombre); if (lugar3) { if (lugar3.nombre !== s.nombre) lugar3.rotula(lugar3.nombre = s.nombre); lugar3.chico.rotation.y = s.abierto ? Math.PI : 0; } ambiente(s.hora); api.tocable = s.tocable; api.sellando = s.sellando;
       for (const k in libreros) { const l = libreros[k], hay = s.generos.includes(k), ls = s.stock.filter(b => b.g === k); if (l.g.visible !== hay || l.nuevo === undefined) { l.g.visible = hay; if (l.nuevo === undefined) l.nuevo = 1; else if (hay) pop(l.g); }
         const f = ls.map(b => b.id).join(); if (vuelos || f === l.firma) continue; l.firma = f; l.lib.clear(); ls.forEach((b, i) => { const g = libro3(b.g); g.position.copy(lugar(i)); g.rotation.x = -.12; l.lib.add(g); }); }
-      for (const k in DECOS) { const hay = s.deco.includes(k); if (hay && !decos[k]) { const g = decos[k] = G(); DECOS[k](g); E.add(g); if (api.listo) { const e = g.scale.clone(); tw(.5, t => g.scale.copy(e).multiplyScalar(Math.max(.01, rebote(t)))); } } else if (!hay && decos[k]) { E.remove(decos[k]); delete decos[k]; } }
+      for (const k in DECOS) { const hay = s.deco.includes(k); if (hay && !decos[k]) { const g = decos[k] = G(); DECOS[k](g); puesto.add(g); if (api.listo) { const e = g.scale.clone(); tw(.5, t => g.scale.copy(e).multiplyScalar(Math.max(.01, rebote(t)))); } } else if (!hay && decos[k]) { puesto.remove(decos[k]); delete decos[k]; } }
+      if (decos.luces) decos.luces.scale.y = lugar3 ? 1.24 : 1; // sobre el letrero, no delante
       api.listo = true; enMesa(s.libro, s.portada); cliente(s.cliente, s.feliz); animar(patito, !!s.feliz || s.patitoFeliz);
       const fp = JSON.stringify(s.paquete || 0); if (fp !== api.fp) { api.fp = fp; armar(s.paquete); pila.visible = !s.paquete; }
     },

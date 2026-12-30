@@ -11,8 +11,12 @@ const GENEROS = {
   romantasy: { n: 'Romantasy', c: '#7a5a9e', pide: ['Quiero magia, y que además alguien se enamore de su enemigo.', 'Busco reinos lejanos y corazones acelerados.', 'Hoy quiero hechizos, criaturas y mucha tensión romántica.'] },
   cozy:      { n: 'Cozy', c: '#b0601f', pide: ['Quiero un pueblito donde todos se conocen y siempre hay algo en el horno.', 'Busco un libro que se sienta como una casa calentita.', 'Dame algo acogedor, con café y olor a canela.'] },
   gotico:    { n: 'Gótico', c: '#5b3a4e', pide: ['Quiero mansiones oscuras y secretos en el ático.', 'Busco sombras, velas y un amor un poco peligroso.', 'Dame algo lúgubre, elegante y con niebla.'] },
-  historica: { n: 'Ficción histórica', c: '#2a7d74', pide: ['Quiero vivir en otra época por unos días.', 'Busco vestidos de antes, cartas y grandes acontecimientos.', 'Me gustan las novelas que me enseñan cómo se vivía antes.'] }
+  historica: { n: 'Ficción histórica', c: '#2a7d74', pide: ['Quiero vivir en otra época por unos días.', 'Busco vestidos de antes, cartas y grandes acontecimientos.', 'Me gustan las novelas que me enseñan cómo se vivía antes.'] },
+  romcom:    { n: 'Romcom', c: '#cf5f8d', pide: ['Quiero una pareja que discuta por todo y termine de la mano.', 'Dame enredos, citas desastrosas y un beso al final.', 'Busco una historia de amor con carcajadas incluidas.'] },
+  fantasia:  { n: 'Fantasía', c: '#3f7a62', pide: ['Quiero mundos inventados. Si no hay romance, no importa.', 'Busco lugares imposibles, con sus propias reglas.', 'Dame una aventura en un mundo que no sea este.'] }
 };
+// Lo que alguien del club de lectura no quiere leer
+const NO_QUIERE = { romance: 'De todo, menos amores suspirados. Ando con el corazón en reparación.', misterio: 'De todo, menos crímenes. Después sospecho de mi familia.', romantasy: 'De todo, menos reinos con príncipes peligrosos y guapos. Me enamoro y no duermo.', cozy: 'De todo, menos pueblitos con olor a canela. Me da hambre.', gotico: 'De todo, menos mansiones oscuras. Vivo en una.', historica: 'De todo, menos épocas pasadas. Me dan ganas de usar corsé.', romcom: 'De todo, menos parejas que se pelean y se besan. Me pongo impaciente.', fantasia: 'De todo, menos mundos inventados. Me pierdo hasta en este.' };
 
 const ANIMOS = {
   llorar:  { n: 'Para llorar', pide: ['Y si me hace llorar un poquito, mejor.', 'Traje pañuelos, así que puede ser triste.'] },
@@ -29,11 +33,11 @@ const LIBROS = [
   { sku: 3877, n: "Romance BL (Gay), 2 libros", c: "BL en 2 libros", g: 'romance', m: ["reir", "calma"], p: ["BL ligero y bonito", "Cómico, para sonreír", "Vienen los 2 libros"], u: 'romance-bl-gay-2-libros' },
   { sku: 2742, n: "Romance Navideño Grumpy x Sunshine", c: "Navideño Grumpy x Sunshine", g: 'romance', m: ["calma", "reir"], p: ["Grumpy x sunshine", "Rivals to lovers", "Navidad en un pueblo pequeño"], u: 'romance-navideno-grumpy-x-sunshine' },
   { sku: 2632, n: "Romance Sport Ligero", c: "Sport Ligero", g: 'romance', m: ["calma"], p: ["Romance sport ligero", "Insta-love ardiente", "Él es demasiado famoso y guapo"], u: 'romance-sport-ligero' },
-  { sku: 2460, n: "Comedia Romántica BL Jefe x Empleado", c: "Jefe x Empleado", g: 'romance', m: ["reir"], p: ["Jefe x empleado", "Una cita de mentira", "BL, grumpy x sunshine"], u: 'comedia-romantica-gay-fake-date' },
+  { sku: 2460, n: "Comedia Romántica BL Jefe x Empleado", c: "Jefe x Empleado", g: 'romcom', m: ["reir"], p: ["Jefe x empleado", "Una cita de mentira", "BL, grumpy x sunshine"], u: 'comedia-romantica-gay-fake-date' },
   { sku: 2453, n: "Romance Friends to Lovers", c: "Friends to Lovers", g: 'romance', m: ["llorar", "pensar"], p: ["Friends to lovers", "Dos corazones rotos", "Superación de duelo"], u: 'romance-friends-to-lovers' },
   { sku: 2001, n: "Romance Matrimonio por Conveniencia", c: "Matrimonio por Conveniencia", g: 'romance', m: ["calma"], p: ["Romance de época", "Matrimonio por conveniencia", "Si te gustó Bridgerton…"], u: 'romance-matrimonio-por-conveniencia' },
   { sku: 2004, n: "Romance en Italia", c: "Verano en Italia", g: 'romance', m: ["viaje", "calma"], p: ["Romance de verano en Italia", "Como una película de domingo", "Nueva vida y telas preciosas"], u: 'romance-en-italia' },
-  { sku: 1998, n: "Comedia Romántica en New York", c: "New York", g: 'romance', m: ["reir", "viaje"], p: ["Comedia romántica", "Noches de verano en Nueva York", "Él parece inalcanzable"], u: 'comedia-romantica-en-new-york' },
+  { sku: 1998, n: "Comedia Romántica en New York", c: "New York", g: 'romcom', m: ["reir", "viaje"], p: ["Comedia romántica", "Noches de verano en Nueva York", "Él parece inalcanzable"], u: 'comedia-romantica-en-new-york' },
   { sku: 1933, n: "Romance de Historias Cruzadas", c: "Historias Cruzadas", g: 'romance', m: ["llorar", "pensar"], p: ["El pasado y el presente se cruzan", "Romance histórico y contemporáneo", "Un viaje de transformación"], u: 'romance-de-historias-cruzadas' },
   { sku: 3880, n: "Romance y una librería", c: "Romance y una Librería", g: 'romance', m: ["calma", "pensar"], p: ["Romance ligero", "Reflexiones en una librería", "Se siente como encontrar un hogar"], u: 'romance-y-una-libreria' },
   { sku: 4073, n: "Romantasy Mitología Asiática", c: "Mitología Asiática", g: 'romantasy', m: ["viaje", "vertigo"], p: ["Mitología asiática", "Dragones y magia", "“El monstruo que me hicieron”"], u: 'romantasy-mitologia-asiatica' },
@@ -46,7 +50,7 @@ const LIBROS = [
   { sku: 2540, n: "Romantasy Reyes y Sombras", c: "Reyes y Sombras", g: 'romantasy', m: ["vertigo", "viaje"], p: ["Magia y maldiciones", "Un gobernante que se vuelve sombra", "Reinos contra una diosa"], u: 'romantasy-reyes-y-sombras' },
   { sku: 1968, n: "Romantasy Mitología Nórdica", c: "Mitología Nórdica", g: 'romantasy', m: ["viaje", "vertigo"], p: ["Mitología nórdica", "Dioses y gigantes", "Slow burn y amor prohibido"], u: 'romantasy-mitologia-nordica' },
   { sku: 1977, n: "Romantasy Mitología Celta", c: "Mitología Celta", g: 'romantasy', m: ["viaje"], p: ["Mitología celta", "Slow burn", "“Incendiaste mi mundo”"], u: 'romantasy-mitologia-celta' },
-  { sku: 2629, n: "Fantasía Espacial y Romance", c: "Fantasía Espacial", g: 'romantasy', m: ["viaje", "vertigo"], p: ["Fantasía en una nave espacial", "Siete desconocidos", "Todo el universo los busca"], u: 'fantasia-espacial-y-romance' },
+  { sku: 2629, n: "Fantasía Espacial y Romance", c: "Fantasía Espacial", g: 'fantasia', m: ["viaje", "vertigo"], p: ["Fantasía en una nave espacial", "Siete desconocidos", "Todo el universo los busca"], u: 'fantasia-espacial-y-romance' },
   { sku: 3971, n: "Thriller Psicológico en Mansión", c: "Thriller en Mansión", g: 'misterio', m: ["vertigo", "pensar"], p: ["Thriller psicológico", "Una gran mansión", "Una puerta que solo se cierra por fuera"], u: 'thriller-psicologico-en-mansion' },
   { sku: 3968, n: "Thriller Habitación Secreta", c: "Habitación Secreta", g: 'misterio', m: ["vertigo"], p: ["Thriller trepidante y retorcido", "Una habitación secreta", "Desapariciones"], u: 'thriller-habitacion-secreta' },
   { sku: 3962, n: "Thriller Sin Brújula Moral", c: "Sin Brújula Moral", g: 'misterio', m: ["vertigo"], p: ["Nadie tiene brújula moral", "Thriller de ritmo trepidante", "Giros inesperados"], u: 'thriller-sin-brujula-moral' },
@@ -74,13 +78,24 @@ const LIBROS = [
   { sku: 1992, n: "Ficción Histórica Inspiradora", c: "Ficción Inspiradora", g: 'historica', m: ["llorar", "pensar"], p: ["Vencer la adversidad con la danza", "Histórico y sobrecogedor", "El perfeccionismo bajo la lupa"], u: 'ficcion-historica-inspiradora' },
   { sku: 1974, n: "Ficción Histórica Romance en Italia", c: "Riviera Italiana", g: 'historica', m: ["viaje", "calma"], p: ["Glamour de los años 20", "Clima y cocina italiana", "Un hotel exclusivo en la riviera"], u: 'ficcion-historica-romance-en-italia' },
   { sku: 1944, n: "Ficción Histórica de Romance en París", c: "Romance en París", g: 'historica', m: ["viaje", "pensar"], p: ["Moda de los años veinte", "París de otra época", "Personajes complejos"], u: 'ficcion-historica-de-romance-en-paris' },
-  { sku: 550, n: "Ficción Histórica de Drama y Romance", c: "Drama y Ópera", g: 'historica', m: ["pensar"], p: ["Mundo artístico y ópera", "Hechos reales", "Poder femenino"], u: 'ficcion-historica-drama-romance' }
+  { sku: 550, n: "Ficción Histórica de Drama y Romance", c: "Drama y Ópera", g: 'historica', m: ["pensar"], p: ["Mundo artístico y ópera", "Hechos reales", "Poder femenino"], u: 'ficcion-historica-drama-romance' },
+  // Desde aquí, las citas que se sumaron después. Siempre van al final, para no mover las partidas guardadas.
+  { sku: 2457, n: "Comedia Romántica BL Dulce", c: "BL Dulce", g: 'romcom', m: ["reir", "calma"], p: ["BL dulce y cómico", "Citas falsas con aroma a pastelitos", "Chico rico x chico pobre"], u: 'comedia-romantica-gay-y-dulce' },
+  { sku: 1986, n: "Comedia Romántica Histórica", c: "Comedia de Época", g: 'romcom', m: ["reir", "viaje"], p: ["Comedia romántica histórica", "Película de domingo, con vestidos", "Enredos al estilo Bridgerton"], u: 'comedia-romantica-historica' },
+  { sku: 1908, n: "Comedia Romántica LGBTQ+", c: "Comedia GL", g: 'romcom', m: ["reir"], p: ["Comedia romántica chica x chica", "Un toque sobrenatural ligero", "Protagonista de más de 30"], u: 'comedia-romantica-lgbtq' },
+  { sku: 2514, n: "Fantasía Realismo Mágico Sudamericano", c: "Realismo Mágico", g: 'fantasia', m: ["pensar", "viaje"], p: ["Realismo mágico sudamericano", "Maldiciones familiares", "Evoca a Márquez, Cortázar y Allende"], u: 'fantasia-realismo-magico-sudamericano' },
+  { sku: 2495, n: "Fantasía Épica Antiguo Egipto", c: "Antiguo Egipto", g: 'fantasia', m: ["viaje", "vertigo"], p: ["Inspirada en el antiguo Egipto", "Fantasía épica y aventura", "Si te gustó Juego de Tronos…"], u: 'fantasia-epica-antiguo-egipto' },
+  { sku: 2635, n: "Fantasía Distópica y Ciencia Ficción", c: "Fantasía Distópica", g: 'fantasia', m: ["pensar", "vertigo"], p: ["Ciencia ficción distópica", "Un mundo de androides y humanos", "Grumpy x sunshine del futuro"], u: 'fantasia-distopica-y-ciencia-ficcion' },
+  { sku: 1983, n: "Romance Navideño", c: "Romance Navideño", g: 'romance', m: ["calma"], p: ["Amor en Navidad", "Friends to lovers", "Un crush de toda la vida"], u: 'romance-navideno' },
+  { sku: 2626, n: "Romance BL adorable y tierno", c: "BL Tierno", g: 'romance', m: ["calma", "reir"], p: ["BL adorable y tierno", "Citas falsas y un toque de picardía", "Si te gustó Heartstopper…"], u: 'romance-bl-adorable-y-tierno' },
+  { sku: 2531, n: "Romantasy Retelling Cuento de Hadas", c: "Retelling de Cuento", g: 'romantasy', m: ["viaje"], p: ["Retelling de cuento de hadas", "Magia y profecías", "“Una vez robado, jamás se puede recuperar”"], u: 'romantasy-retelling-cuento-de-hadas' },
+  { sku: 2498, n: "Romantasy Dark Academia", c: "Academia Paranormal", g: 'romantasy', m: ["vertigo"], p: ["Academia de paranormales rebeldes", "Enemies to lovers", "“Estoy atrapada aquí”"], u: 'romantasy-dark-academia' }
 ];
 LIBROS.forEach((l, i) => { l.id = i; });
 
 // Portadas de la tienda (carpeta portadas/), una por género y cada una con su Patito: color de fondo
-const PATITOS = { romance: 'con lazo y corazones', misterio: 'con lupa', romantasy: 'con corona y espada', cozy: 'en su sillón con manta', gotico: 'con rosa negra', historica: 'con bastón y vela' };
-const PORTADAS = {'romance': '#c28fa5', 'romantasy': '#91b6a5', 'misterio': '#2f7681', 'cozy': '#b69a83', 'gotico': '#6d2627', 'historica': '#2c5b98'};
+const PATITOS = { romance: 'con lazo y corazones', misterio: 'con lupa', romantasy: 'con corona y espada', cozy: 'en su sillón con manta', gotico: 'con rosa negra', historica: 'con bastón y vela', romcom: 'con gorro de bufón', fantasia: 'con espada' };
+const PORTADAS = {'romance': '#c28fa5', 'romantasy': '#91b6a5', 'misterio': '#2f7681', 'cozy': '#b69a83', 'gotico': '#6d2627', 'historica': '#2c5b98', 'romcom': '#e3a5c2', 'fantasia': '#739f8b'};
 
 // Cómo insinúan los clientes el regalo que les gustaría. Lo dicen de pasada, sin nombrarlo.
 // Sirve cualquier regalo de la misma familia (f); el favorito exacto del cliente deja propina.
@@ -160,13 +175,22 @@ const SUCURSALES = {
 
 const DECO = {
   banderines: { n: 'Banderines de colores', pr: 40 },
-  farol:      { n: 'Farol del jardín', pr: 55 },
-  mesita:     { n: 'Mesita de té', pr: 65 },
+  farol:      { n: 'Farol del jardín', pr: 55, sitio: 1 },
+  mesita:     { n: 'Mesita de té', pr: 65, sitio: 1 },
   luces:      { n: 'Guirnalda de luces', pr: 80 },
-  estanque:   { n: 'Estanque con nenúfares', pr: 110 },
-  gato:       { n: 'Gato de librería', pr: 140 }
+  estanque:   { n: 'Estanque con nenúfares', pr: 110, sitio: 1 },
+  gato:       { n: 'Gato de librería', pr: 140, sitio: 1 },
+  buzon:      { n: 'Buzón de cartas', pr: 45, sitio: 1 },
+  banca:      { n: 'Banca de lectura', pr: 60, sitio: 1 },
+  flores:     { n: 'Carrito de flores', pr: 95, sitio: 1 },
+  bici:       { n: 'Bicicleta con libros', pr: 125, sitio: 1 }
 };
-const PRECIO_GENERO = { gotico: 80, historica: 110 };
+// sitio: los que van en el suelo se pueden mover
+const SITIOS = { a: 'Izquierda, atrás', b: 'Izquierda', c: 'Izquierda, adelante', d: 'Derecha, adelante', e: 'Derecha', f: 'Derecha, atrás' };
+const PINTURAS = { rosa: '#e79ab9', frutilla: '#d95763', durazno: '#f4a87c', sol: '#f5c93e', menta: '#8fcbab', celeste: '#7dc3df', lavanda: '#b79adf', ciruela: '#7d3459', crema: '#fff1da' };
+// Los de eventos llegan con cada evento; los demás, al terminar una historia.
+const GORROS = { lluvia: 'Paraguas', libro: 'Gorro de fiesta', terror: 'Sombrero de bruja', navidad: 'Gorro navideño', amor: 'Lazo', detective: 'Gorra de detective', flores: 'Corona de flores', graduado: 'Birrete', boina: 'Boina', marino: 'Gorra de capitanía', lana: 'Gorro tejido', explora: 'Sombrero de expedición' };
+const PRECIO_GENERO = { gotico: 80, historica: 110, romcom: 140, fantasia: 170 };
 
 // g: géneros favoritos, rg: regalo favorito, pa: papel favorito
 const CLIENTES = [
@@ -189,10 +213,18 @@ const CLIENTES = [
   { id: 'maite', n: 'Maite', e: 'pudu', g: ['cozy', 'romance'], rg: 'funda', pa: 'celeste', hola: 'Hola... ¿puedo mirar un poquito?',
     cartas: ['Me daba vergüenza venir. Ahora es mi parte favorita de la semana.', 'Mi libro duerme en su funda de osito. Copié una frase y la dejé bajo una piedra del bosque, para quien la encuentre.', 'Leí uno de mis poemas en público. Me temblaban las patas, y me aplaudieron.'] },
   { id: 'ignacio', n: 'Ignacio', e: 'pinguino', g: ['romantasy', 'cozy'], rg: 'esquina', pa: 'amarillo', hola: 'Uf, qué calor hace aquí.',
-    cartas: ['Primera vez en años que no doblo una esquina. Estoy orgulloso.', 'Lo leí en la fila del pescado. Dejé pasar a todos para terminar el capítulo.', 'Mandé el libro a la Antártica. Van 600 en la lista de espera.'] }
+    cartas: ['Primera vez en años que no doblo una esquina. Estoy orgulloso.', 'Lo leí en la fila del pescado. Dejé pasar a todos para terminar el capítulo.', 'Mandé el libro a la Antártica. Van 600 en la lista de espera.'] },
+  { id: 'violeta', n: 'Violeta', e: 'oveja', g: ['romcom', 'romance'], rg: 'frutillita', pa: 'rosa', desde: 2, hola: '¡Hola! Me reí sola en la micro y no me arrepiento.',
+    cartas: ['Me reí tan fuerte que mi rebaño creyó que venía el lobo. Venía, pero a pedirme el libro.', 'Tejí un chaleco con la portada. Me quedó un poco grande para el libro.', 'Terminé la novela a las tres de la mañana y desperté a todos para contarles el beso.'] },
+  { id: 'lautaro', n: 'Lautaro', e: 'lobo', g: ['romcom', 'gotico'], rg: 'choco', pa: 'kraft', desde: 2, hola: 'Vengo por una comedia romántica. Es para un amigo.',
+    cartas: ['No era para un amigo.', 'Le aullé a la luna un diálogo completo. Me contestaron desde el otro cerro con el siguiente.', 'Doblé la página del beso. Después la desdoblé, por respeto.'] },
+  { id: 'carmen', n: 'Doña Carmen', e: 'tortuga', g: ['historica', 'fantasia'], rg: 'te', pa: 'verde', desde: 4, hola: 'Llegué. Salí de la casa el martes.',
+    cartas: ['Leo una página al día. Me quedan libros hasta los ciento cuarenta.', 'La protagonista me recordó a mí, a los noventa. Una niña.', 'Me lo llevé al parque. Cuando llegué, ya lo había terminado.'] },
+  { id: 'nina', n: 'Nina', e: 'ajolote', g: ['fantasia', 'romantasy'], rg: 'stickers', pa: 'lila', desde: 4, hola: '¡Hola! ¿Tienes libros que se puedan leer bajo el agua?',
+    cartas: ['¡Se mojó un poquito! Pero ahora las sirenas del capítulo tres se ven más reales.', 'Inventé un idioma para hablar con el dragón. Ya sé decir “sopa”.', 'Hice una espada con una rama. Ahora soy caballera del estanque.'] }
 ];
 
-const FAMA = [[0, 'Tiendita recién abierta'], [25, 'Rincón querido del barrio'], [70, 'Librería con clientela fiel'], [140, 'La cita a ciegas más famosa'], [240, 'Leyenda literaria']];
+const FAMA = [[0, 'Tiendita recién abierta'], [25, 'Rincón querido del barrio'], [70, 'Librería con clientela fiel'], [140, 'La cita a ciegas más famosa'], [240, 'Leyenda literaria'], [450, 'Tesoro del barrio'], [750, 'La tiendita de todos los tiempos']];
 
 // Pedidos especiales: un libro para otra persona. Pagan el doble y, si sale bien, llega una carta contando qué pasó.
 // g, m y f: el género, el ánimo y la familia de regalo que esconde cada historia.
@@ -208,7 +240,11 @@ const ENCARGOS = {
   teatro:   { n: 'Función de medianoche', g: 'gotico', m: 'vertigo', f: 'ambiente', pide: ['Es para mi grupo de teatro. Buscamos nuestra próxima obra.', 'El escenario es una casona que cruje. Queremos que nadie se atreva a salir al baño.', 'Ensayamos sin luces. El director dice que es por estilo, pero no pagó la cuenta.'], luego: 'Estrenamos anoche. Se desmayó una persona del público y pidió entradas para el sábado.' },
   poeta:    { n: 'El poeta de la plaza', g: 'gotico', m: 'pensar', f: 'papel', pide: ['Es para el poeta que se sienta en la plaza. Siempre viste de negro, hasta en verano.', 'Le gustan las historias antiguas, con niebla y preguntas sin respuesta.', 'Lleva meses con el cuaderno en blanco. A ver si algo lo despierta.'], luego: 'El poeta escribió por fin. Son doce páginas sobre una ventana. Me las leyó todas.' },
   abuela:   { n: 'Los sábados de mi abuela', g: 'historica', m: 'viaje', f: 'caliente', pide: ['Es para mi abuela. Cuando era joven, los sábados se ponía guantes para ir a bailar.', 'Ya no puede salir muy lejos, así que el paseo tendría que llegar a su sillón.', 'A las cinco en punto pone la tetera. A esa hora no recibe ni al cartero.'], luego: 'Mi abuela leyó el libro en voz alta, con acento y todo. Después sacó sus zapatos de baile.' },
-  profe:    { n: 'La última clase', g: 'historica', m: 'pensar', f: 'papel', pide: ['Es para mi profesora. El viernes da su última clase.', 'Nos enseñó que todas las épocas se parecen un poco a la nuestra. Todavía lo pienso.', 'Corregía con tres colores y dibujitos. Guardo todas mis pruebas.'], luego: 'Mi profesora llenó el libro de notas en los márgenes y me lo prestó. Al final decía: “Muy bien. Sigue así”.' }
+  profe:    { n: 'La última clase', g: 'historica', m: 'pensar', f: 'papel', pide: ['Es para mi profesora. El viernes da su última clase.', 'Nos enseñó que todas las épocas se parecen un poco a la nuestra. Todavía lo pienso.', 'Corregía con tres colores y dibujitos. Guardo todas mis pruebas.'], luego: 'Mi profesora llenó el libro de notas en los márgenes y me lo prestó. Al final decía: “Muy bien. Sigue así”.' },
+  novios:   { n: 'Cincuenta años peleando', g: 'romcom', m: 'reir', f: 'dulce', pide: ['Es para mis abuelos. Llevan cincuenta años discutiendo por la temperatura de la sopa.', 'Se casaron por una apuesta. Los dos dicen que la ganaron.', 'Esconden galletas y las buscan de noche. Los dos saben dónde están.'], luego: 'Mis abuelos leyeron el libro a medias: ella las páginas pares, él las impares. Discutieron por el final. Están felices.' },
+  mudanza:  { n: 'La vecina del 4B', g: 'romcom', m: 'reir', f: 'marcar', pide: ['Es para mi vecina. Nos conocimos porque se le inundó el baño encima del mío.', 'Me pidió perdón con un queque y el queque se le cayó. Quiero seguir conociéndola.', 'Lee en el ascensor y siempre pierde la página cuando llega a su piso.'], luego: 'La vecina bajó a devolverme el libro. Lleva cuatro horas aquí. Ahora sí que se inundó la cocina.' },
+  dragon:   { n: 'El guardián del faro', g: 'fantasia', m: 'viaje', f: 'papel', pide: ['Es para mi tío, que cuida un faro. Hace años que no ve a nadie.', 'Dice que ya se sabe este mundo de memoria. Que le presenten otro.', 'Anota cada barco que pasa. Llena un cuaderno al mes.'], luego: 'Mi tío dibujó el mapa del libro en la pared del faro. Dice que ahora pasan barcos que no existen, y también los anota.' },
+  familia:  { n: 'Lo que cuenta mi familia', g: 'fantasia', m: 'pensar', f: 'caliente', pide: ['Es para mi mamá. En mi familia hay un tío que salió volando y nadie lo discute.', 'Le gusta lo raro que se cuenta como si fuera normal, y quedarse días dándole vueltas.', 'Conversa mejor cuando está el agua hirviendo.'], luego: 'Mi mamá leyó el libro y dijo: “Qué realista”. Después me contó lo del tío. Parece que volvió.' }
 };
 
 // El álbum: cada Patito de la tienda se gana con un logro (si) y muestra su avance (va). Las postales llegan al abrir cada lugar.
@@ -221,7 +257,7 @@ const STICKERS = {
   historica: { n: 'Patito de época', d: '3 citas perfectas de ficción histórica', va: L => [L.g.historica || 0, 3] },
   romcom:    { n: 'Patito bufón', d: 'Acierta 6 veces el regalo exacto', va: L => [L.ex, 6] },
   ingles:    { n: 'Patito estudioso', d: 'Ordena una caja completa sin equivocarte', va: L => [L.caja, 1] },
-  ebook:     { n: 'Patito conectado', d: 'Conoce a los 10 clientes', va: (L, S) => [Object.values(S.clientes).filter(k => k.n).length, 10] },
+  ebook:     { n: 'Patito conectado', d: 'Conoce a los 14 clientes', va: (L, S) => [Object.values(S.clientes).filter(k => k.n).length, 14] },
   vintage:   { n: 'Patito de la vela', d: 'Cumple 3 pedidos especiales', va: L => [L.enc.length, 3] },
   fantasia:  { n: 'Patito valiente', d: 'Logra 7 citas perfectas seguidas', va: L => [L.mejor, 7] },
   dark:      { n: 'Patito rebelde', d: 'Cumple 10 pedidos especiales', va: L => [L.enc.length, 10] }

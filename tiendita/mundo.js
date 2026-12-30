@@ -148,18 +148,19 @@ const Mundo = (() => {
   /* ---------- La casita ---------- */
   const MAD = '#8a4f2f', MAD2 = '#a9683d', MAD3 = '#c98d56', CREMA = '#fff1da';
   const casa = G(0, 0, -4.1); E.add(casa);
-  M(casa, caja(3.5, 1.9, 1.8, .1), CREMA, 0, .95, 0);
+  const casaM = new T.MeshStandardMaterial({ color: CREMA, roughness: .72 }); let tejas = null; M(casa, caja(3.5, 1.9, 1.8, .1), casaM, 0, .95, 0);
   M(casa, caja(3.62, .3, 1.92, .08), '#c9a78a', 0, .13, 0);
   [-1.72, 1.72].forEach(x => M(casa, caja(.16, 1.9, .16, .04), MAD2, x, .97, .88));
   const incl = .72, faldon = 1.62;
   [1, -1].forEach(s => M(casa, caja(3.95, .12, faldon, .04), '#a8577f', 0, 2.42, s * .6, { r: [s * incl, 0, 0] }));
-  { const f = 7, n = 12; instancias(memo('teja', () => { const g = new T.CylinderGeometry(.18, .18, .05, 16); return g; }), mat('#ffffff', { roughness: .6 }), f * n, (d, i, c) => {
+  { const f = 7, n = 12; tejas = instancias(memo('teja', () => { const g = new T.CylinderGeometry(.18, .18, .05, 16); return g; }), mat('#ffffff', { roughness: .6 }), f * n, (d, i, c) => {
       const k = i / n | 0, j = i % n, u = .12 + k * .225; d.rotation.x = incl + .06; d.position.set(-1.86 + j * .325 + (k % 2 ? .16 : 0), 3 - Math.sin(incl) * u + .03, Math.cos(incl) * u + .06); d.scale.set(1.02, 1, 1.25); c.set(['#e19abd', '#d98cb0', '#e8aac8'][(i * 7 + k) % 3]);
     }, { p: casa }); }
   M(casa, cap(.1, 3.85), '#b9668f', 0, 3.02, 0, { r: [0, 0, Math.PI / 2] });
   M(casa, caja(.42, .8, .42, .06), '#d9b492', 1.15, 3.02, -.35); M(casa, caja(.54, .14, .54, .05), '#b98a66', 1.15, 3.44, -.35);
   [-1.05, 1.05].forEach(x => { M(casa, caja(.72, .72, .1, .05), MAD2, x, 1.22, .9); M(casa, caja(.56, .56, .06, .03), brillo, x, 1.22, .94); M(casa, caja(.05, .56, .06, .02), MAD2, x, 1.22, .97); M(casa, caja(.56, .05, .06, .02), MAD2, x, 1.22, .97); });
   M(casa, caja(.78, 1.35, .12, .06), MAD, 0, .72, .9); M(casa, cil(.13, .13, .06), brillo, 0, 1.1, .96, { r: [Math.PI / 2, 0, 0] }); B(casa, '#f5c518', .25, .68, .99, .045);
+  const colorea = (t, m) => { casaM.color.set(m || CREMA); const c = new T.Color(), cs = ['#e19abd', '#d98cb0', '#e8aac8']; for (let i = 0; i < 84; i++) { const q = (i * 7 + (i / 12 | 0)) % 3; if (t) c.set(t).offsetHSL(0, 0, [0, -.035, .035][q]); else c.set(cs[q]); tejas.setColorAt(i, c); } tejas.instanceColor.needsUpdate = true; };
   let nombre = '';
   const letrero = new T.MeshStandardMaterial({ color: '#fff', roughness: .8 });
   M(casa, caja(2.75, .62, .12, .1), MAD, 0, 2.5, 1.28, { r: [-.12, 0, 0] });
@@ -169,7 +170,7 @@ const Mundo = (() => {
   junta(jardin);
 
   /* ---------- Libreros por género ---------- */
-  const PUESTO = { romance: [-2.16, -1.75, .1], misterio: [-.72, -1.95, .03], romantasy: [.72, -1.95, -.03], cozy: [2.16, -1.75, -.1], gotico: [-3.42, -.95, .62], historica: [3.42, -.95, -.62] };
+  const PUESTO = { romance: [-2.16, -1.75, .1], misterio: [-.72, -1.95, .03], romantasy: [.72, -1.95, -.03], cozy: [2.16, -1.75, -.1], gotico: [-3.42, -.95, .62], historica: [3.42, -.95, -.62], romcom: [-4.28, .3, 1.12], fantasia: [4.28, .3, -1.12] };
   // Portada real de cada cita. La secreta lleva solo a su Patito, sin el nombre del género. Sin género, va en blanco.
   const cubiertas = {}, BLANCA = '#f6e8cf';
   const cubierta = (k, secreta) => { const q = k + (secreta ? '?' : ''); if (cubiertas[q]) return cubiertas[q]; const m = cubiertas[q] = new T.MeshStandardMaterial({ color: PORTADAS[k] || BLANCA, roughness: .75 });
@@ -194,6 +195,8 @@ const Mundo = (() => {
     if (k === 'romance') { M(d, cil(.075, .055, .13), CREMA, 0, .065, 0); for (let i = 0; i < 5; i++) B(d, i % 2 ? '#f7a9c8' : '#fff', Math.cos(i * 1.26) * .06, .2 + i % 2 * .04, Math.sin(i * 1.26) * .06, .045); }
     else if (k === 'cozy') { B(d, '#f08a36', 0, .09, 0, .12, .09, .12); M(d, cil(.015, .02, .07), '#5b7a3c', 0, .19, 0); }
     else if (k === 'romantasy') { M(d, cil(.06, .08, .06), '#f5c518', 0, .03, 0); B(d, mat('#b9a1f0', { roughness: .15 }), 0, .16, 0, .11); }
+    else if (k === 'romcom') { for (let i = 0; i < 8; i++) M(d, caja(.05, .15, .012, .004), i % 2 ? '#fff' : '#e0487e', Math.sin(i * .785) * .07, .075, Math.cos(i * .785) * .07, { r: [0, i * .785, 0] }); for (let i = 0; i < 9; i++) B(d, i % 3 ? '#fff3c9' : '#ffe08a', Math.cos(i * 2.4) * .05, .17 + i % 3 * .025, Math.sin(i * 2.4) * .05, .034); }
+    else if (k === 'fantasia') { M(d, cil(.1, .12, .06, 10), '#9aa38f', 0, .03, 0); B(d, '#aab39f', 0, .08, 0, .09, .05, .09); M(d, caja(.03, .22, .012, .004), '#dfe6ee', 0, .2, 0); M(d, caja(.11, .022, .025, .006), '#f5c518', 0, .3, 0); M(d, cil(.012, .012, .07, 8), '#8a4f2f', 0, .345, 0); B(d, '#e0487e', 0, .39, 0, .02); }
     else if (k === 'gotico') { M(d, cil(.07, .08, .03), '#3a2a33', 0, .015, 0); M(d, cil(.04, .045, .17), '#8f2f45', 0, .11, 0); B(d, brillo, 0, .235, 0, .02, .035, .02); }
     else { M(d, cil(.06, .08, .03), MAD2, 0, .015, 0); B(d, '#6fb7d6', 0, .16, 0, .1); M(d, aro(.125, .012), '#f5c518', 0, .16, 0, { r: [0, 0, .4] }); }
     libreros[k] = { g, lib, toque, firma: '' };
@@ -233,8 +236,15 @@ const Mundo = (() => {
       for (let i = 0; i < 17; i++) { const a = i / 17 * 6.283; B(g, ['#a59a8d', '#b8ac9d', '#93897e'][i % 3], Math.cos(a) * 1.12, .07, Math.sin(a) * 1.12, az(.17, .24), az(.12, .2), az(.16, .22)); }
       [[-.4, .2, .24], [.35, -.35, .2], [.3, .4, .17]].forEach(([x, z, r], i) => { M(g, new T.CylinderGeometry(r, r, .025, 20, 1, false, i, 5.7), '#6fb04c', x, .065, z); if (i < 2) for (let k = 0; k < 6; k++) B(g, k % 2 ? '#fbc3d7' : '#f3a9c6', x + Math.cos(k) * .05, .12, z + Math.sin(k) * .05, .04, .07, .04); }); },
     gato: g => { g.position.set(-3.45, 0, 1.3); g.rotation.y = .5; M(g, cil(.42, .45, .13, 24), '#d28dae', 0, .08, 0); B(g, '#e9a3c2', 0, .15, 0, .38, .07, .38); const c = '#eda55d'; g.cuerpo = B(g, c, .05, .28, -.02, .28, .19, .22); B(g, c, -.2, .3, .12, .17, .15, .15);
-      [-.09, .09].forEach(q => { M(g, cono(.06, .12, 4), c, -.2 + q, .46, .1); M(g, aro(.032, .009, Math.PI), '#5b3524', -.2 + q * .8, .31, .262, { r: [0, 0, Math.PI], s: false }); }); B(g, '#c2557f', -.2, .275, .268, .018); [-.06, .06, .18].forEach(x => M(g, aro(.185, .02, 2), '#cc7d38', x, .28, -.02, { r: [0, Math.PI / 2, 0], s: false })); M(g, tubo([V(.28, .24, -.1), V(.36, .22, .12), V(.18, .22, .28), V(-.02, .21, .3)], .05), c); }
+      [-.09, .09].forEach(q => { M(g, cono(.06, .12, 4), c, -.2 + q, .46, .1); M(g, aro(.032, .009, Math.PI), '#5b3524', -.2 + q * .8, .31, .262, { r: [0, 0, Math.PI], s: false }); }); B(g, '#c2557f', -.2, .275, .268, .018); [-.06, .06, .18].forEach(x => M(g, aro(.185, .02, 2), '#cc7d38', x, .28, -.02, { r: [0, Math.PI / 2, 0], s: false })); M(g, tubo([V(.28, .24, -.1), V(.36, .22, .12), V(.18, .22, .28), V(-.02, .21, .3)], .05), c); },
+    buzon: g => { M(g, cil(.05, .06, .85), MAD2, 0, .42, 0); M(g, caja(.34, .3, .5, .06), '#d95763', 0, .98, 0); M(g, cil(.17, .17, .5, 24), '#d95763', 0, 1.08, 0, { r: [Math.PI / 2, 0, 0] }); M(g, caja(.2, .025, .02, .008), NEG, 0, 1.06, .252, { s: false }); M(g, caja(.16, .11, .012, .004), '#fff6e6', .02, 1.0, .27, { r: [.15, 0, .15] }); M(g, caja(.02, .2, .04, .008), '#f5c518', .185, 1.2, -.05); M(g, caja(.02, .08, .12, .008), '#f5c518', .185, 1.28, 0); },
+    banca: g => { [-.52, .52].forEach(x => { M(g, caja(.07, .42, .42, .02), '#5f7d55', x, .21, 0); M(g, caja(.07, .55, .07, .02), '#5f7d55', x, .66, -.19, { r: [-.16, 0, 0] }); }); [-.13, 0, .13].forEach(z => M(g, caja(1.24, .05, .11, .02), MAD3, 0, .44, z)); [.62, .77, .9].forEach((y, i) => M(g, caja(1.24, .1, .04, .015), MAD3, 0, y, -.19 - i * .022, { r: [-.16, 0, 0] })); M(g, caja(.3, .26, .1, .05), '#f3a9c6', -.38, .61, -.08, { r: [-.25, .1, .1] }); [['#2b6f92', 0], ['#f5c518', .055], ['#c2557f', .11]].forEach(([c, y], i) => M(g, caja(.26, .05, .19, .015), c, .33, .495 + y, .02, { r: [0, i * .3, 0] })); },
+    flores: g => { M(g, caja(1, .32, .56, .04), '#8fcbab', 0, .5, 0); M(g, caja(1.06, .06, .62, .02), '#fff6e6', 0, .66, 0); [-.32, .32].forEach(x => [-.3, .3].forEach(z => { M(g, aro(.17, .025), MAD, x, .19, z); [0, 1.05, 2.1].forEach(a => M(g, cil(.012, .012, .33, 6), MAD, x, .19, z, { r: [0, 0, a] })); B(g, '#f5c518', x, .19, z, .035); })); [-.46, .46].forEach(x => M(g, cil(.02, .02, 1.05, 8), MAD2, x, 1.15, -.2)); for (let i = 0; i < 6; i++) M(g, caja(.19, .035, .62, .015), i % 2 ? '#fff6e6' : '#f3a9c6', -.475 + i * .19, 1.68, -.02, { r: [.25, 0, 0] });
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) { const x = -.38 + i * .19, z = -.12 + j * .24, c = ['#e0487e', '#f5c518', '#b79adf', '#fff', '#f4a87c'][(i + j * 2) % 5]; B(g, '#5d9a45', x, .73, z, .09, .1, .09); for (let k = 0; k < 4; k++) B(g, c, x + Math.cos(k * 1.57) * .05, .85 + k % 2 * .03, z + Math.sin(k * 1.57) * .05, .045); } },
+    bici: g => { const c = '#6fb7d6'; [-.42, .42].forEach(x => { M(g, aro(.29, .025), NEG, x, .31, 0); for (let i = 0; i < 4; i++) M(g, cil(.005, .005, .56, 4), '#dfe6ee', x, .31, 0, { r: [0, 0, i * .785], s: false }); B(g, '#f5c518', x, .31, 0, .03); });
+      const t = (...p) => M(g, tubo(p.map(q => V(...q)), .022), c); t([-.42, .31, 0], [-.2, .72, 0]); t([-.42, .31, 0], [-.02, .3, 0]); t([-.02, .3, 0], [-.22, .78, 0]); t([-.2, .72, 0], [.3, .74, 0]); t([-.02, .3, 0], [.32, .7, 0]); t([.42, .31, 0], [.28, .92, 0]); M(g, tubo([V(.28, .92, -.2), V(.22, .96, 0), V(.28, .92, .2)], .018), MAD); B(g, MAD, -.23, .82, 0, .13, .04, .07); M(g, caja(.26, .2, .34, .03), '#c98d56', .52, .76, 0); [['#c2557f', -.1], ['#2b6f92', -.02], ['#f5c518', .07]].forEach(([k, z], i) => M(g, caja(.17, .26, .055, .01), k, .52, .86 + i % 2 * .03, z, { r: [0, 0, .08 * i] })); }
   };
+  const PUNTOS = { a: [-3.05, 1.15, .45], b: [-3.2, 2.35, .6], c: [-.1, 3.35, .1], d: [.95, 3.1, -.1], e: [3.05, 2.75, -.5], f: [3.15, 1.15, -.45] }, GIROS = { mesita: 2.8, estanque: 0, farol: 0, gato: .2, bici: .25 };
   const decos = {};
   junta(puesto);
 
@@ -277,6 +287,14 @@ const Mundo = (() => {
       [.24, .36, .48].forEach((y, i) => M(g.cu, aro([.262, .243, .205][i], .018), '#ffe6d0', 0, y, 0, { r: [Math.PI / 2, 0, 0], s: false })); for (let i = 0; i < 5; i++) B(g.cu, i % 2 ? '#484a57' : c, .08 + i * .05, .25 + i * .075, -.32 - i * .05, .1); return g; },
     carpincho() { const c = '#b57a48', g = criatura(c, '#5f9fae'), h = g.ca; B(h, c, 0, .12, 0, .37, .36, .34); B(h, '#a1693b', 0, -.0, .24, .25, .2, .24); [-1, 1].forEach(s => B(h, CARA, s * .08, .1, .455, .025, .018, .015)); boca(h, -.03, .478, 1.3); oreja(h, o => B(o, '#8a5530', .28, .4, -.03, .075, .08, .05)); g.cara = rostro(h, 0, { x: .215, y: .2, z: .265, k: .9 }); B(h, '#f5a03a', 0, .55, 0, .11, .1, .11); B(h, '#5d9a45', .05, .65, 0, .06, .015, .035); return g; },
     pudu() { const c = '#c57d4b', g = criatura(c, '#a8577f', { pie: '#6b4030' }), h = g.ca; B(h, c, 0, .12, 0, .35, .34, .33); B(h, '#f8e3c8', 0, -.0, .24, .15, .125, .15); B(h, CARA, 0, .055, .375, .055, .04, .03); boca(h, -.03, .388); oreja(h, o => { B(o, c, .36, .27, -.04, .16, .085, .05, { r: [0, 0, .35] }); B(o, '#f3c9ab', .37, .27, -.0, .11, .05, .03, { r: [0, 0, .35] }); M(o, cono(.035, .17, 10), '#7a5038', .11, .5, .02, { r: [0, 0, -.12] }); }); g.cara = rostro(h, 0, { x: .175, y: .13, z: .285, k: 1.1 }); [[-.08, .37], [.07, .39], [0, .33]].forEach(([x, y]) => B(h, '#f8e3c8', x, y, .225, .025, .025, .015)); bufanda(g, '#fff1da'); g.scale.setScalar(.92); return g; },
+    oveja() { const c = '#f6ddd0', l = '#fffaf2', g = criatura(c, '#f3b0cb', { pie: '#7a5a50' }), h = g.ca; B(h, l, 0, .2, -.06, .36, .33, .32); for (let i = 0; i < 16; i++) { const a = i * 2.4, y = 1 - i / 16 * 1.05, q = Math.sqrt(1 - y * y * .8); B(h, l, Math.cos(a) * q * .31, .2 + y * .27, Math.sin(a) * q * .28 - .08, .12); } B(h, c, 0, .06, .1, .29, .27, .27); B(h, '#e08a9c', 0, .02, .365, .03, .02, .015); boca(h, -.025, .362); oreja(h, o => { B(o, c, .39, .1, .0, .13, .055, .06, { r: [0, 0, -.35] }); B(o, '#f6b8ca', .4, .095, .03, .08, .03, .04, { r: [0, 0, -.35] }); }); g.cara = rostro(h, 0, { x: .135, y: .1, z: .325 }); for (let i = 0; i < 10; i++) B(g.cu, l, Math.cos(i * .628) * .17, .6, Math.sin(i * .628) * .16, .075); B(g.cu, l, 0, .28, -.27, .1); return g; },
+    lobo() { const c = '#6f7690', g = criatura(c, '#3f4a63'), h = g.ca; B(h, c, 0, .1, 0, .4, .34, .35); [-1, 1].forEach(s => { B(h, '#dfe3ec', s * .16, -.01, .13, .19, .17, .19); M(h, cono(.09, .2, 10), '#dfe3ec', s * .35, -.02, .04, { r: [0, 0, s * -2.1] }); }); B(h, '#eef0f5', 0, .0, .3, .13, .1, .19); B(h, CARA, 0, .06, .475, .05, .038, .03); boca(h, -.035, .468, 1.2); [-1, 1].forEach(s => M(h, cono(.014, .04, 8), '#fff', s * .045, -.055, .455, { r: [Math.PI, 0, 0], s: false })); oreja(h, o => { M(o, cono(.13, .3, 16), c, .23, .44, 0, { e: [1, 1, .6], r: [0, 0, -.16] }); M(o, cono(.075, .19, 16), '#e9a9bd', .228, .42, .055, { e: [1, 1, .4], r: [.05, 0, -.16] }); }); g.cara = rostro(h, 0, { x: .165, y: .13, z: .31 }); [-1, 1].forEach(s => M(h, cap(.016, .08), '#4b5168', s * .165, .235, .315, { r: [0, 0, 1.57 + s * .25], s: false }));
+      M(g.cu, tubo([V(0, .25, -.2), V(-.14, .3, -.42), V(-.3, .48, -.46)], .1), c); B(g.cu, '#dfe3ec', -.34, .54, -.46, .11, .14, .11); bufanda(g, '#e79ab9'); g.scale.setScalar(1.08); return g; },
+    tortuga() { const c = '#a9c98a', g = criatura(c, '#d9b0c8'), h = g.ca; B(g.cu, '#8a6a42', 0, .36, -.16, .33, .34, .24); for (let i = 0; i < 6; i++) B(g.cu, '#b08c58', Math.cos(i * 1.047) * .17, .36 + Math.sin(i * 1.047) * .17, -.34, .08, .08, .05); B(g.cu, '#b08c58', 0, .36, -.385, .085, .085, .04); B(h, c, 0, .08, 0, .35, .33, .33); B(h, c, 0, .0, .2, .19, .14, .17); boca(h, .0, .372, 1.5); g.cara = rostro(h, 0, { x: .15, y: .14, z: .29 }); [-1, 1].forEach(s => M(h, aro(.105, .012), '#c98d3a', s * .15, .14, .33, { r: [0, s * .22, 0] })); M(h, cap(.01, .06), '#c98d3a', 0, .15, .355, { r: [0, 0, 1.57] });
+      B(h, '#f0edf2', 0, .36, -.08, .27, .14, .25); B(h, '#f0edf2', 0, .52, -.12, .13, .12, .12); B(h, '#e0487e', .16, .42, .12, .045, .045, .03); for (let i = 0; i < 9; i++) B(g.cu, '#fffaf0', Math.cos(i * .698) * .165, .58, Math.sin(i * .698) * .16, .032); return g; },
+    ajolote() { const c = '#f8b9c9', g = criatura(c, '#7dc3df'), h = g.ca; B(h, c, 0, .08, 0, .42, .31, .34); B(h, '#fbd3dc', 0, -.02, .16, .28, .17, .2); [-1, 1].forEach(s => [[.55, .34], [.12, .4], [-.3, .33]].forEach(([a, l], i) => { const o = G(s * .36, .14 + (1 - i) * .09, -.05); o.rotation.z = s * (a - 1.57 + 0) * 1; h.add(o); M(o, cono(.05, l, 10), '#e0567f', 0, l / 2, 0); for (let k = 0; k < 4; k++) [-1, 1].forEach(q => B(o, '#ee7f9f', q * .05, .08 + k * l * .2, 0, .035, .022, .025)); })); g.cara = rostro(h, 0, { x: .2, y: .1, z: .29, k: .95 }); M(h, aro(.09, .011, Math.PI * .8), CARA, 0, .06, .325, { r: [.1, 0, Math.PI * 1.1], s: false }); B(h, '#f5c518', .0, .4, .1, .05, .05, .03);
+      M(g.cu, tubo([V(0, .22, -.2), V(.08, .16, -.42), V(.2, .22, -.6)], .075), c); M(g.cu, aro(.17, .035), '#fff', 0, .59, 0, { r: [Math.PI / 2, 0, 0] }); g.scale.setScalar(.86); return g; },
+    misterio() { const c = '#5b4a80', g = criatura('#e9dcf5', c), h = g.ca; M(g.cu, cono(.4, .75, 24), c, 0, .42, -.02); B(h, c, 0, .1, -.04, .4, .37, .36); B(h, '#2c2340', 0, .07, .12, .29, .26, .24); const o = new T.MeshBasicMaterial({ color: '#ffe9a8' }); [-1, 1].forEach(s => B(h, o, s * .1, .1, .345, .035, .055, .02, { s: false })); M(h, cono(.2, .34, 20), c, 0, .5, -.14, { r: [-.5, 0, 0] }); M(g.cu, aro(.2, .04), '#f5c518', 0, .56, 0, { r: [1.57, 0, 0] }); B(g.cu, '#e0487e', 0, .52, .21, .05); return g; },
     pinguino() { const c = '#44506f', g = criatura(c, c, { pie: '#f29d38' }), h = g.ca; B(g.cu, '#fff', 0, .35, .08, .2, .22, .19); B(h, c, 0, .1, 0, .38, .34, .34); [-1, 1].forEach(s => B(h, '#fff', s * .12, .06, .14, .2, .2, .22)); B(h, '#f5a03a', 0, .055, .38, .07, .035, .07); g.cara = rostro(h, 0, { x: .15, y: .11, z: .34 }); M(h, memo('gorro', () => new T.SphereGeometry(.385, 24, 12, 0, 7, 0, 1.25)), '#d28dae', 0, .13, -.01); M(h, aro(.36, .055), '#a8577f', 0, .26, -.01, { r: [Math.PI / 2, 0, 0] }); B(h, CREMA, 0, .54, 0, .085); return g; }
   };
   const patito = (() => { const c = '#ffd63d', g = criatura(c, c, { pie: '#f2902e' }), h = g.ca;
@@ -357,6 +375,25 @@ const Mundo = (() => {
 
   const PUERTA = V(12, 0, 5.7), SITIO = V(1.32, 0, .82); let cli = null;
   const camina = (g, a, b, dur, fin) => { g.anda = true; const d = b.clone().sub(a), r = Math.atan2(d.x, d.z); tw(dur, t => { g.position.lerpVectors(a, b, t); g.rotation.y = r; }, () => { g.anda = false; fin && fin(); }); };
+  // Visitas de noche: dos amigos que conversan, tres del club de lectura o el cliente misterioso
+  const CORRO = { 1: [[.95, 1.75, -.35]], 2: [[.25, 1.75, .75], [1.45, 1.75, -.75]], 3: [[-.05, 1.8, .4], [.9, 2.0, 0], [1.8, 1.7, -.45]] }; let grupo = [], firmaG = '';
+  const reune = (ids, feliz) => { const f = (ids || []).join(); if (f !== firmaG) { firmaG = f; grupo.forEach(g => puesto.remove(g)); grupo = (ids || []).map((id, i) => { const c = CLIENTES.find(q => q.id === id), g = SERES[c ? c.e : 'misterio'](), p = CORRO[ids.length][i], e = g.scale.x; g.position.set(p[0], 0, p[1]); g.rotation.y = p[2]; puesto.add(g); if (!quieto) tw(.45, t => g.scale.setScalar(e * Math.max(.01, rebote(t)))); return g; }); } grupo.forEach((g, i) => animar(g, feliz === true || feliz === i)); };
+  // El rincón de lectura: una mesita, un cojín y el cliente que se queda leyendo
+  const RINCON = V(-1.95, 0, 2.5); let rinc = null;
+  const rincon = r => {
+    if (rinc && (!r || r.id !== rinc.id)) { const v = rinc; rinc = null; v.libro.removeFromParent(); v.g.position.y = 0; if (r || !quieto) camina(v.g, v.g.position.clone(), V(-8.5, 0, 5.2), 3.2, () => puesto.remove(v.g)); else puesto.remove(v.g); puesto.remove(v.m); }
+    if (!r) return;
+    if (!rinc) {
+      const m = G(RINCON.x, 0, RINCON.z), c = CLIENTES.find(q => q.id === r.id); puesto.add(m);
+      M(m, cil(.85, .85, .02, 32), '#f3d9e4', .2, .012, .05, { s: false }); M(m, cil(.36, .4, .16, 28), '#e79ab9', 0, .1, 0); M(m, cil(.27, .27, .04, 24), MAD3, .72, .44, .1); M(m, cil(.035, .05, .44), MAD2, .72, .22, .1); M(m, cil(.16, .18, .03, 20), MAD2, .72, .03, .1);
+      const taza = G(.72, .46, .1); m.add(taza); M(taza, cil(.075, .06, .12, 20), '#fffaf2', 0, .06, 0); M(taza, aro(.04, .012), '#fffaf2', .085, .06, 0); M(taza, cil(.068, .068, .01, 20), '#6b3f26', 0, .117, 0); taza.visible = false;
+      const llega = cli && cli.id === r.id, g = llega ? cli.g : SERES[c.e](), libro = G(0, .44, .36); if (llega) cli = null; else { puesto.add(g); animar(g, true); }
+      libro.rotation.x = -.75; [-1, 1].forEach(s => { M(libro, caja(.2, .27, .025, .008), '#c2557f', s * .1, 0, 0, { r: [0, s * -.28, 0] }); M(libro, caja(.18, .25, .02, .006), '#fffaf0', s * .095, 0, .018, { r: [0, s * -.28, 0] }); });
+      rinc = { id: r.id, g, m, taza, libro }; const sienta = () => { if (!rinc || rinc.g !== g) return; g.position.set(RINCON.x, .16, RINCON.z); g.rotation.y = .3; g.add(libro); };
+      if (llega && !quieto) camina(g, g.position.clone(), V(.1, 0, 2.3), 1, () => camina(g, V(.1, 0, 2.3), V(RINCON.x + .1, 0, RINCON.z + .1), 1.1, sienta)); else sienta();
+    }
+    rinc.taza.visible = !!r.taza; animar(rinc.g, !!r.feliz);
+  };
   const cliente = (id, feliz) => {
     if (cli && cli.id === id) { if (cli.feliz !== feliz) { cli.feliz = feliz; animar(cli.g, feliz); if (feliz) tw(1, t => cli && (cli.g.position.y = Math.abs(Math.sin(t * Math.PI * 3)) * .22 * (1 - t))); } return; }
     if (cli) { const v = cli; cli = null; camina(v.g, v.g.position.clone(), PUERTA, 3.4, () => puesto.remove(v.g)); }
@@ -366,11 +403,11 @@ const Mundo = (() => {
     animar(g, feliz); cli.feliz = feliz;
   };
 
-  const VISTAS = { titulo: { t: [0, 1.05, -1], w: 7, h: 5, el: .56, a: 0 }, orden: { t: [0, .85, -.75], w: 7.5, h: 4.1, el: .5, a: 0 }, ordenG: { t: [0, .85, -.7], w: 8.6, h: 4.2, el: .5, a: 0 }, atiende: { t: [.1, .75, .25], w: 4.4, h: 3.2, el: .38, a: .05 }, empaca: { t: [0, 1.12, .8], w: 3, h: 1.5, el: .3, a: .04 }, entrega: { t: [.2, .8, .7], w: 3.7, h: 2.2, el: .3, a: .08 }, noche: { t: [0, 1.15, -1.1], w: 7.4, h: 4.6, el: .52, a: -.06 }, nocheG: { t: [0, 1.15, -1], w: 9, h: 4.8, el: .52, a: -.06 } };
-  const VITRINA = { titulo: { t: [0, 1.75, -3], w: 7.6, h: 5, el: .12, a: -.18 }, orden: { t: [0, 1.25, -1], w: 7.6, h: 4.6, el: .36, a: 0 }, ordenG: { t: [0, 1.25, -1], w: 8.8, h: 4.7, el: .36, a: 0 }, noche: { t: [0, 1.5, -1.4], w: 7.6, h: 5.2, el: .3, a: 0 }, nocheG: { t: [0, 1.5, -1.4], w: 8.8, h: 5.4, el: .3, a: 0 } };
+  const VISTAS = { titulo: { t: [0, 1.05, -1], w: 7, h: 5, el: .56, a: 0 }, orden: { t: [0, .85, -.75], w: 7.5, h: 4.1, el: .5, a: 0 }, ordenG: { t: [0, .85, -.7], w: 8.6, h: 4.2, el: .5, a: 0 }, ordenX: { t: [0, .85, -.5], w: 10, h: 4.3, el: .5, a: 0 }, decora: { t: [0, 1, .3], w: 8.2, h: 5.6, el: .5, a: 0 }, cafe: { t: [-1.45, .78, 1.9], w: 3.4, h: 2.3, el: .32, a: .06 }, grupo: { t: [.55, .8, 1.2], w: 4.4, h: 2.7, el: .24, a: .05 }, atiende: { t: [.1, .75, .25], w: 4.4, h: 3.2, el: .38, a: .05 }, empaca: { t: [0, 1.12, .8], w: 3, h: 1.5, el: .3, a: .04 }, entrega: { t: [.2, .8, .7], w: 3.7, h: 2.2, el: .3, a: .08 }, noche: { t: [0, 1.15, -1.1], w: 7.4, h: 4.6, el: .52, a: -.06 }, nocheG: { t: [0, 1.15, -1], w: 9, h: 4.8, el: .52, a: -.06 } };
+  const VITRINA = { titulo: { t: [0, 1.75, -3], w: 7.6, h: 5, el: .12, a: -.18 }, orden: { t: [0, 1.25, -1], w: 7.6, h: 4.6, el: .36, a: 0 }, ordenG: { t: [0, 1.25, -1], w: 8.8, h: 4.7, el: .36, a: 0 }, ordenX: { t: [0, 1.25, -.8], w: 10, h: 4.9, el: .36, a: 0 }, decora: { t: [0, 1.3, 0], w: 8, h: 6, el: .38, a: 0 }, noche: { t: [0, 1.5, -1.4], w: 7.6, h: 5.2, el: .3, a: 0 }, nocheG: { t: [0, 1.5, -1.4], w: 8.8, h: 5.4, el: .3, a: 0 } };
   const ca = { t: V(0, 1, -1), w: 11, h: 8, el: .7, a: .3, x: 0, y: 0, fw: 1, fh: 1 }; let meta = VISTAS.titulo, lib = null, inicio = true;
   let W = 0, H = 0;
-  const medir = () => { W = innerWidth; H = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, W < 700 ? 2 : 1.75)); R.setSize(W, H, false); cam.aspect = W / H; lib = lib || { x: 0, y: 0, w: W, h: H }; };
+  let nivel = 0; const medir = () => { W = innerWidth; H = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, [W < 700 ? 2 : 1.75, 1.3, 1, 1][nivel])); R.setSize(W, H, false); cam.aspect = W / H; lib = lib || { x: 0, y: 0, w: W, h: H }; };
   addEventListener('resize', medir); medir();
 
   const parts = [], corG = (() => { const s = new T.Shape(); s.moveTo(0, -.1); s.bezierCurveTo(-.16, .02, -.1, .13, 0, .06); s.bezierCurveTo(.1, .13, .16, .02, 0, -.1); return new T.ExtrudeGeometry(s, { depth: .03, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2 }); })();
@@ -382,6 +419,7 @@ const Mundo = (() => {
   const armaEvento = EVENTOS3D({ T, V, G, M, B, caja, cil, aro, cono, tubo, memo, mat, instancias, libro3, brillo, az, NEG }); let ev3 = null, evento = null;
   const NUBLADO = tela(4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#8b9bb0'); g.addColorStop(1, '#cdd6de'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
   const celebra = id => { if (id === evento) return; if (ev3) { ev3.g.removeFromParent(); ev3.gorro.removeFromParent(); ev3 = null; } evento = id; if (id) { ev3 = armaEvento(id); E.add(ev3.g); patito.ca.add(ev3.gorro); } };
+  let gorro3 = null, puestoG = ''; const abriga = id => { if (evento) id = null; if ((id || '') === puestoG) return; puestoG = id || ''; if (gorro3) gorro3.removeFromParent(); gorro3 = null; if (id) { gorro3 = armaEvento.gorro(id); patito.ca.add(gorro3); if (api.listo && !quieto) tw(.4, t => gorro3 && gorro3.scale.setScalar(Math.max(.01, rebote(t)))); } };
   let lugar3 = null, donde = 'jardin', peli = null; const VERDOR = E.background, FOCOS = focos.map(f => f.position.clone());
   const muda = id => { if (id === donde) return; if (lugar3) { E.remove(lugar3.g); lugar3.libera(); lugar3 = null; } donde = id; jardin.visible = id === 'jardin'; if (id !== 'jardin') { lugar3 = construye(id); lugar3.g.position.z = FONDO; E.add(lugar3.g); lugar3.nombre = ''; } inicio = true; };
   // La luz mezcla la del lugar con la hora del día
@@ -408,9 +446,12 @@ const Mundo = (() => {
     if (lugar3) { lugar3.F.visible = true; lugar3.visitas.visible = lugar3.grande.visible = false; lugar3.chico.visible = true; lugar3.enMano.lazo.scale.setScalar(1); lugar3.enMano.sello.visible = true; }
     focos.forEach((f, i) => f.position.copy(FOCOS[i])); cam.fov = 26; cam.updateProjectionMatrix(); inicio = true; p.velo(1); p.fin(); };
 
+  // Si el teléfono va lento, baja de a poco la nitidez y luego las sombras, para que el juego siga fluido.
+  let lenta = 0, muestras = 0;
+  const cuida = dt => { if (nivel > 2 || window.CALIDAD_FIJA || tiempo < 4 || peli) return; lenta += dt; if (++muestras < 60) return; const m = lenta / muestras; lenta = muestras = 0; if (m < .042) return; nivel++; if (nivel === 3) { sol.castShadow = false; } medir(); };
   const rj = new T.Clock(); let tiempo = 0;
   const cuadro = () => {
-    requestAnimationFrame(cuadro); const dt = Math.min(.1, rj.getDelta()); if (document.hidden) return; tiempo += dt; if (lugar3) lugar3.mueve(tiempo, dt); if (ev3) ev3.mueve(tiempo, dt);
+    requestAnimationFrame(cuadro); const dt = Math.min(.1, rj.getDelta()); if (document.hidden) return; tiempo += dt; cuida(dt); if (lugar3) lugar3.mueve(tiempo, dt); if (ev3) ev3.mueve(tiempo, dt);
     for (let i = tws.length - 1; i >= 0; i--) { const w = tws[i]; w.t += dt / w.dur; w.f(Math.min(1, w.t)); if (w.t >= 1) { tws.splice(i, 1); w.fin && w.fin(); } }
     const k = quieto || inicio ? 1 : 1 - Math.exp(-dt * 3.2); inicio = false; const L = (a, b) => a + (b - a) * k;
     if (!peli) {
@@ -421,7 +462,7 @@ const Mundo = (() => {
     } else rueda(dt);
     const kh = quieto ? 1 : 1 - Math.exp(-dt * 1.6), C = c => new T.Color(c); hora.cc.lerp(C(metaH.cc), kh); hora.cs.lerp(C(metaH.cs), kh); hora.sc.lerp(C(metaH.sc), kh); for (const q of ['ci', 'si', 'f', 'g']) hora[q] += (metaH[q] - hora[q]) * kh;
     cielo.color.copy(hora.cc); cielo.groundColor.copy(hora.cs); cielo.intensity = hora.ci; sol.color.copy(hora.sc); sol.intensity = hora.si; focos.forEach(f => f.intensity = (peli && peli.t > PLANOS[1] ? .62 : hora.f) * f.k); brillo.emissiveIntensity = .12 + hora.g * .75;
-    if (!quieto) [patito, cli && cli.g].forEach((g, i) => { if (!g) return; const an = g.anda; g.cu.scale.y = 1 + Math.sin(tiempo * 2.4 + i) * .014; g.cu.position.y = an ? Math.abs(Math.sin(tiempo * 9)) * .06 : 0; g.ca.rotation.z = Math.sin(tiempo * (an ? 9 : 1.3) + i) * .045; g.pies.forEach((p, j) => p.rotation.x = an ? Math.sin(tiempo * 9 + j * Math.PI) * .7 : 0); g.brazos.forEach((b, j) => b.rotation.x = an ? Math.sin(tiempo * 9 + (1 - j) * Math.PI) * .6 : Math.sin(tiempo * 2 + j) * .05); });
+    if (!quieto) [patito, cli && cli.g, rinc && rinc.g, ...grupo].forEach((g, i) => { if (!g) return; const an = g.anda; g.cu.scale.y = 1 + Math.sin(tiempo * 2.4 + i) * .014; g.cu.position.y = an ? Math.abs(Math.sin(tiempo * 9)) * .06 : 0; g.ca.rotation.z = Math.sin(tiempo * (an ? 9 : 1.3) + i) * .045; g.pies.forEach((p, j) => p.rotation.x = an ? Math.sin(tiempo * 9 + j * Math.PI) * .7 : 0); g.brazos.forEach((b, j) => b.rotation.x = an ? Math.sin(tiempo * 9 + (1 - j) * Math.PI) * .6 : Math.sin(tiempo * 2 + j) * .05); });
     R.render(E, cam);
   };
   requestAnimationFrame(cuadro);
@@ -446,10 +487,13 @@ const Mundo = (() => {
       fin();
     },
     sync(s) {
-      api.ult = s; muda(s.lugar || 'jardin'); celebra(s.evento || null); rotula(s.nombre); if (lugar3) { if (lugar3.nombre !== s.nombre) lugar3.rotula(lugar3.nombre = s.nombre); lugar3.chico.rotation.y = s.abierto ? Math.PI : 0; } ambiente(s.hora); api.tocable = s.tocable; api.sellando = s.sellando;
+      api.ult = s; muda(s.lugar || 'jardin'); celebra(s.evento || null); abriga(s.gorro); reune(s.grupo, s.grupoFeliz); { const f = [s.lugar, s.toldo, s.muro].join(); if (f !== api.fc) { api.fc = f; (lugar3 ? lugar3.colorea : colorea)(s.toldo, s.muro); } } rincon(s.rincon); rotula(s.nombre); if (lugar3) { if (lugar3.nombre !== s.nombre) lugar3.rotula(lugar3.nombre = s.nombre); lugar3.chico.rotation.y = s.abierto ? Math.PI : 0; } ambiente(s.hora); api.tocable = s.tocable; api.sellando = s.sellando;
       for (const k in libreros) { const l = libreros[k], hay = s.generos.includes(k), ls = s.stock.filter(b => b.g === k); if (l.g.visible !== hay || l.nuevo === undefined) { l.g.visible = hay; if (l.nuevo === undefined) l.nuevo = 1; else if (hay) pop(l.g); }
         const f = ls.map(b => b.id).join(); if (vuelos || f === l.firma) continue; l.firma = f; l.lib.clear(); ls.forEach((b, i) => { const g = libro3(b.g); g.position.copy(lugar(i)); g.rotation.x = -.12; l.lib.add(g); }); }
-      for (const k in DECOS) { const hay = s.deco.includes(k); if (hay && !decos[k]) { const g = decos[k] = G(); DECOS[k](g); puesto.add(g); if (api.listo) { const e = g.scale.clone(); tw(.5, t => g.scale.copy(e).multiplyScalar(Math.max(.01, rebote(t)))); } } else if (!hay && decos[k]) { puesto.remove(decos[k]); delete decos[k]; } }
+      for (const k in DECOS) { const hay = s.deco.includes(k); if (hay && !decos[k]) { const g = decos[k] = G(); DECOS[k](g); puesto.add(g); g.enSitio = ''; } else if (!hay && decos[k]) { puesto.remove(decos[k]); delete decos[k]; } }
+      for (const k in decos) { const p = PUNTOS[(s.sitios || {})[k]], g = decos[k]; if (!p || g.enSitio === s.sitios[k]) continue; const era = g.enSitio; g.enSitio = s.sitios[k]; g.position.set(p[0], 0, p[1]); g.rotation.y = p[2] + (GIROS[k] || 0); if (k === 'estanque') g.scale.set(.66, .8, .66); if (era && !quieto) tw(.4, t => g.position.y = Math.sin(t * Math.PI) * .35); }
+      // Lo de adelante se corre mientras hay visitas o un paquete sobre la mesa, para no taparlos
+      for (const k in decos) decos[k].visible = !((s.grupo || s.paquete) && ['c', 'd'].includes((s.sitios || {})[k]));
       if (decos.luces) decos.luces.scale.y = lugar3 ? 1.24 : 1; // sobre el letrero, no delante
       api.listo = true; enMesa(s.libro, s.portada); cliente(s.cliente, s.feliz); animar(patito, !!s.feliz || s.patitoFeliz);
       const fp = JSON.stringify(s.paquete || 0); if (fp !== api.fp) { api.fp = fp; armar(s.paquete); pila.visible = !s.paquete; }

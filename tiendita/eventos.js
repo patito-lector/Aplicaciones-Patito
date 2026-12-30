@@ -51,5 +51,17 @@ const EVENTOS3D = kit => {
       return (t, dt) => { f(t, dt); vu.forEach(({ b, i }) => { const a = i * 1.57 + t * .22; b.position.set(Math.cos(a) * 2.7, 2.15 + Math.sin(t * 1.1 + i * 2) * .16, -.7 + Math.sin(a) * .7); b.rotation.set(Math.sin(t + i) * .15, Math.sin(t * .6 + i) * .5, Math.sin(t * .9 + i * 2) * .14); }); };
     }
   };
-  return id => { const g = G(), gorro = G(); return { g, gorro, mueve: E[id](g, gorro) }; };
+  // Gorritos que se ganan con las historias
+  const H = {
+    detective(h) { const c = '#b98a5a', d = '#8a5f3a'; M(h, new T.SphereGeometry(.31, 24, 12, 0, 6.3, 0, 1.45), c, 0, .26, -.02, { e: [1.12, 1, 1.05] }); [-1, 1].forEach(s => M(h, cil(.17, .17, .025, 20), d, 0, .3, s * .3, { e: [1.1, 1, .85], r: [s * .22, 0, 0] })); [-.12, 0, .12].forEach(x => M(h, aro(.335, .008, Math.PI), d, x, .27, -.02, { r: [0, Math.PI / 2, 0], s: false })); B(h, d, 0, .585, -.02, .045); [-1, 1].forEach(s => B(h, d, s * .06, .6, -.02, .06, .025, .035)); },
+    flores(h) { for (let i = 0; i < 12; i++) { const a = i * .5236, x = Math.cos(a) * .31, z = Math.sin(a) * .3 - .01; B(h, '#6fae55', x, .37, z, .06, .03, .05); const c = ['#f7a9c8', '#fff', '#f5c518', '#b9a1f0'][i % 4]; for (let k = 0; k < 5; k++) B(h, c, x + Math.cos(k * 1.257) * .035, .405 + Math.sin(k * 1.257) * .02, z + Math.sin(k * 1.257) * .035, .03); B(h, i % 4 === 2 ? '#fff' : '#f5a03a', x, .425, z, .022); } },
+    graduado(h) { M(h, cil(.27, .29, .15, 24), '#3c4a78', 0, .43, -.02); M(h, caja(.74, .035, .74, .015), '#3c4a78', 0, .53, -.02, { r: [0, .6, 0] }); B(h, '#f5c518', 0, .56, -.02, .03); M(h, tubo([V(0, .555, -.02), V(.18, .56, .1), V(.3, .5, .18), V(.31, .34, .19)], .012), '#f5c518'); M(h, cono(.035, .1, 10), '#f5c518', .31, .3, .19); },
+    boina(h) { const c = '#a8577f'; B(h, c, .05, .46, -.03, .37, .12, .34, { r: [0, 0, -.18] }); M(h, aro(.27, .035), '#8c4468', 0, .39, -.01, { r: [1.57, 0, 0] }); M(h, cil(.012, .016, .08, 8), c, .07, .59, -.03, { r: [0, 0, -.18] }); },
+    marino(h) { M(h, cil(.36, .29, .15, 28), '#ffffff', 0, .49, -.02, { r: [-.08, 0, 0] }); M(h, cil(.285, .285, .1, 28), '#34507f', 0, .4, -.02, { r: [-.06, 0, 0] }); M(h, cil(.2, .2, .022, 24), '#26365a', 0, .37, .2, { r: [.28, 0, 0], e: [1.2, 1, .8] }); B(h, '#f5c518', 0, .42, .27, .05, .05, .02); },
+    lana(h) { M(h, new T.SphereGeometry(.335, 24, 14, 0, 6.3, 0, 1.5), '#f3b0cb', 0, .22, -.02, { e: [1.06, 1.05, 1.02] }); M(h, aro(.335, .055), '#fff1da', 0, .28, -.02, { r: [1.57, 0, 0] }); for (let i = 0; i < 8; i++) { const a = i * .785; B(h, '#fff1da', Math.cos(a) * .285, .43, Math.sin(a) * .275 - .02, .03); } for (let i = 0; i < 9; i++) B(h, '#fff1da', Math.cos(i * 2.4) * .05, .6 + i % 3 * .025, Math.sin(i * 2.4) * .05 - .02, .06); },
+    explora(h) { const c = '#d9b57c'; M(h, cil(.5, .52, .028, 32), c, 0, .37, -.02, { r: [-.06, 0, 0] }); M(h, new T.SphereGeometry(.29, 24, 12, 0, 6.3, 0, 1.57), c, 0, .37, -.02, { e: [1, .92, 1] }); M(h, cil(.293, .297, .07, 28), '#7a5236', 0, .41, -.02); B(h, '#6fae55', .27, .47, .08, .03, .1, .05, { r: [0, 0, -.3] }); }
+  };
+  const arma = id => { const g = G(), gorro = G(); return { g, gorro, mueve: E[id](g, gorro) }; };
+  arma.gorro = id => { const h = G(); H[id] ? H[id](h) : E[id](G(), h); return h; };
+  return arma;
 };

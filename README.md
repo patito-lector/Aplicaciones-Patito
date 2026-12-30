@@ -59,7 +59,7 @@ gustos y envuelves cada libro como una cita a ciegas, con pistas y regalos liter
 
 ### Subirla a patitolector.cl
 
-`wordpress/tiendita-patito.zip` es un plugin de WordPress que muestra el juego en `/tiendita/` sin tocar la tienda.
+`wordpress/tiendita-patito.zip` es un plugin de WordPress que muestra el juego en `/tiendita/` y una invitación en el inicio, bajo la franja de la app.
 Se sube en *Plugins → Añadir nuevo → Subir plugin* y se activa. Para una versión nueva: cambia `Version` y
 `TIENDITA_VERSION` en `wordpress/tiendita-patito.php`, ejecuta `wordpress/armar.sh` y sube el zip otra vez
 (*Reemplazar el actual*). Las partidas viven en el navegador de cada persona, así que no se pierden.

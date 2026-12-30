@@ -185,3 +185,36 @@ const CLIENTES = [
 ];
 
 const FAMA = [[0, 'Tiendita recién abierta'], [25, 'Rincón querido del barrio'], [70, 'Librería con clientela fiel'], [140, 'La cita a ciegas más famosa'], [240, 'Leyenda literaria']];
+
+// Pedidos especiales: un libro para otra persona. Pagan el doble y, si sale bien, llega una carta contando qué pasó.
+// g, m y f: el género, el ánimo y la familia de regalo que esconde cada historia.
+const ENCARGOS = {
+  pololeo:  { n: 'Una pregunta importante', g: 'romance', m: 'reir', f: 'dulce', pide: ['Hoy no es para mí. Quiero pedirle pololeo a alguien y me tiemblan las patas.', 'Lo primero que me gustó fue su risa. Se ríe con todo el cuerpo.', 'Guarda los envoltorios de los bombones en una cajita. Eso también me gustó.'], luego: '¡Dijo que sí! Me contestó con una nota escondida en la página 32. Me demoré tres días en encontrarla.' },
+  amiga:    { n: 'Para una amiga que está triste', g: 'romance', m: 'calma', f: 'dulce', pide: ['Es para mi mejor amiga. Le rompieron el corazón y dice que no cree en nada.', 'No la quiero ver llorando. Necesita algo bonito, que le hable bajito.', 'Lleva una semana comiendo pan con pan. Algo rico no le vendría mal.'], luego: 'Mi amiga me llamó a medianoche solo para leerme un párrafo. Hace semanas que no la escuchaba así.' },
+  casa:     { n: 'Una casa que todavía tiene eco', g: 'cozy', m: 'calma', f: 'ambiente', pide: ['Es para mi hermana, que se cambió de casa y todavía no conoce a nadie.', 'Dice que las piezas tienen eco. Quiero que ese lugar empiece a sentirse suyo.', 'Aún no llega la electricidad, así que en las tardes queda todo en penumbra.'], luego: 'Mi hermana puso el libro en la ventana. Una vecina lo reconoció y ahora toman té los jueves.' },
+  horno:    { n: 'El club del horno', g: 'cozy', m: 'calma', f: 'dulce', pide: ['Es para el club de repostería de mi tía. Son cuatro señoras y un gato.', 'Se juntan los domingos a no hacer nada con mucho cuidado.', 'Lo que traigas se lo van a comer. Aunque sea un adorno.'], luego: 'El club leyó un capítulo por cada bandeja. El gato engordó dos kilos y pidió la segunda parte.' },
+  sobrino:  { n: 'El detective de la familia', g: 'misterio', m: 'vertigo', f: 'papel', pide: ['Es para mi sobrino. Ayer interrogó al refrigerador durante media hora.', 'Se aburre rápido, así que tiene que atraparlo desde la primera página.', 'Escribe todo lo que ve en una libreta. Yo aparezco como “sospechoso”.'], luego: 'Mi sobrino resolvió el libro antes del final. Después resolvió quién rompía los floreros. Era él.' },
+  insomnio: { n: 'El vecino que no duerme', g: 'misterio', m: 'vertigo', f: 'caliente', pide: ['Es para mi vecino. Se pasa las noches despierto mirando el techo.', 'Si igual no va a dormir, que por lo menos se quede en vela por algo bueno.', 'A las tres de la mañana siempre escucho su hervidor.'], luego: 'Mi vecino sigue sin dormir, pero ahora golpea la muralla para contarme quién es el culpable.' },
+  dragones: { n: 'La espada de cartón', g: 'romantasy', m: 'vertigo', f: 'marcar', pide: ['Es para mi hermana mayor. Todavía guarda su espada de cartón debajo de la cama.', 'Lee como si la persiguieran. Se salta el almuerzo y hasta la comida.', 'Eso sí, usa cualquier cosa para saber dónde quedó. Ayer fue una tostada.'], luego: 'Mi hermana terminó el libro y sacó la espada. Me nombró caballero en la cocina.' },
+  mar:      { n: 'Noches en el bote', g: 'romantasy', m: 'viaje', f: 'ambiente', pide: ['Es para mi papá, que es pescador y pasa las noches en el bote.', 'Me contaba de islas que no salen en ningún mapa. Quiero devolverle una.', 'Allá afuera está oscurísimo. Él dice que así se imagina mejor.'], luego: 'Mi papá le puso al bote el nombre de la protagonista. Dice que ahora pesca mejor.' },
+  teatro:   { n: 'Función de medianoche', g: 'gotico', m: 'vertigo', f: 'ambiente', pide: ['Es para mi grupo de teatro. Buscamos nuestra próxima obra.', 'El escenario es una casona que cruje. Queremos que nadie se atreva a salir al baño.', 'Ensayamos sin luces. El director dice que es por estilo, pero no pagó la cuenta.'], luego: 'Estrenamos anoche. Se desmayó una persona del público y pidió entradas para el sábado.' },
+  poeta:    { n: 'El poeta de la plaza', g: 'gotico', m: 'pensar', f: 'papel', pide: ['Es para el poeta que se sienta en la plaza. Siempre viste de negro, hasta en verano.', 'Le gustan las historias antiguas, con niebla y preguntas sin respuesta.', 'Lleva meses con el cuaderno en blanco. A ver si algo lo despierta.'], luego: 'El poeta escribió por fin. Son doce páginas sobre una ventana. Me las leyó todas.' },
+  abuela:   { n: 'Los sábados de mi abuela', g: 'historica', m: 'viaje', f: 'caliente', pide: ['Es para mi abuela. Cuando era joven, los sábados se ponía guantes para ir a bailar.', 'Ya no puede salir muy lejos, así que el paseo tendría que llegar a su sillón.', 'A las cinco en punto pone la tetera. A esa hora no recibe ni al cartero.'], luego: 'Mi abuela leyó el libro en voz alta, con acento y todo. Después sacó sus zapatos de baile.' },
+  profe:    { n: 'La última clase', g: 'historica', m: 'pensar', f: 'papel', pide: ['Es para mi profesora. El viernes da su última clase.', 'Nos enseñó que todas las épocas se parecen un poco a la nuestra. Todavía lo pienso.', 'Corregía con tres colores y dibujitos. Guardo todas mis pruebas.'], luego: 'Mi profesora llenó el libro de notas en los márgenes y me lo prestó. Al final decía: “Muy bien. Sigue así”.' }
+};
+
+// El álbum: cada Patito de la tienda se gana con un logro (si) y muestra su avance (va). Las postales llegan al abrir cada lugar.
+const STICKERS = {
+  romance:   { n: 'Patito enamorado', d: '3 citas perfectas de romance', va: L => [L.g.romance || 0, 3] },
+  misterio:  { n: 'Patito detective', d: '3 citas perfectas de misterio', va: L => [L.g.misterio || 0, 3] },
+  romantasy: { n: 'Patito de la realeza', d: '3 citas perfectas de romantasy', va: L => [L.g.romantasy || 0, 3] },
+  cozy:      { n: 'Patito acurrucado', d: '3 citas perfectas de cozy', va: L => [L.g.cozy || 0, 3] },
+  gotico:    { n: 'Patito de medianoche', d: '3 citas perfectas de gótico', va: L => [L.g.gotico || 0, 3] },
+  historica: { n: 'Patito de época', d: '3 citas perfectas de ficción histórica', va: L => [L.g.historica || 0, 3] },
+  romcom:    { n: 'Patito bufón', d: 'Acierta 6 veces el regalo exacto', va: L => [L.ex, 6] },
+  ingles:    { n: 'Patito estudioso', d: 'Ordena una caja completa sin equivocarte', va: L => [L.caja, 1] },
+  ebook:     { n: 'Patito conectado', d: 'Conoce a los 10 clientes', va: (L, S) => [Object.values(S.clientes).filter(k => k.n).length, 10] },
+  vintage:   { n: 'Patito de la vela', d: 'Cumple 3 pedidos especiales', va: L => [L.enc.length, 3] },
+  fantasia:  { n: 'Patito valiente', d: 'Logra 7 citas perfectas seguidas', va: L => [L.mejor, 7] },
+  dark:      { n: 'Patito rebelde', d: 'Cumple 10 pedidos especiales', va: L => [L.enc.length, 10] }
+};

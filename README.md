@@ -46,6 +46,7 @@ gustos y envuelves cada libro como una cita a ciegas, con pistas y regalos liter
   Las citas y los accesorios salen de patitolector.cl (catálogo revisado el 30-12-2026). El título real
   de cada libro es secreto y no aparece.
 - `lugares.js`: la tiendita con vitrina y sus sucursales (se construyen de a una). El opening está en `mundo.js` y los precios en `SUCURSALES`, en `datos.js`. `sucursales/`: sus fotos.
+- `musica.js`: compone y toca la música de cada lugar, sin archivos de audio. Los pedidos especiales (`ENCARGOS`) y el álbum (`STICKERS`) están en `datos.js`.
 - `portadas/`: las portadas de la tienda y el Patito de cada género. `img/`: fotos de los accesorios. `logo.js`: el logo, incrustado para el delantal y los paquetes.
 - `juego.js`: reglas y pantallas. `mundo.js`: la escena 3D. `dibujos.js`: iconos. `estilo.css`: estilos.
 - `three.min.js`: Three.js 0.149 (licencia MIT), incluido para que funcione sin conexión.

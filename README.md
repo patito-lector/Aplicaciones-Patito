@@ -35,3 +35,13 @@ python3 -m http.server 8000
 - `sw.js`: caché para usarla sin conexión.
 - `icons/`: logo de Patito Lector.
 - `fonts/`: tipografías Croissant One y Josefin Sans (SIL Open Font License).
+
+## La tiendita de Patito (juego)
+
+En `tiendita/` hay un juego cozy en 3D: ordenas libros por género, atiendes a clientes según sus
+gustos y envuelves cada libro como una cita a ciegas, con pistas y regalos literarios. Se abre en
+`/tiendita/` y la partida se guarda en el navegador.
+
+- `datos.js`: libros, pistas, clientes, regalos, papeles y precios. Es el archivo para sumar contenido.
+- `juego.js`: reglas y pantallas. `mundo.js`: la escena 3D. `dibujos.js`: iconos. `estilo.css`: estilos.
+- `three.min.js`: Three.js 0.149 (licencia MIT), incluido para que funcione sin conexión.

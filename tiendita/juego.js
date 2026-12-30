@@ -1,0 +1,200 @@
+// Reglas del juego. Un día: ordenar → abrir → atender → empacar → entregar → noche.
+(() => {
+  const CLAVE = 'tiendita-patito-v1';
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const al = a => a[Math.floor(Math.random() * a.length)];
+  const mezcla = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  const cli = id => CLIENTES.find(c => c.id === id);
+  const LOMO = ['#b04a72', '#2b6f92', '#477f59', '#7a5a9e', '#a86a12', '#b5503f', '#4b6f4a', '#b05c80', '#2d7683', '#8a4f2f'];
+
+  let S = null;
+  try { S = JSON.parse(localStorage.getItem(CLAVE)); if (S && S.v !== 1) S = null; } catch (e) { S = null; }
+  const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) { /* sin guardado */ } };
+
+  /* ---------- Sonido ---------- */
+  let ac;
+  const nota = (f, t = 0, d = .18, v = .07) => { if (S?.mudo) return; try { ac = ac || new (window.AudioContext || webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime + t; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .012); g.gain.exponentialRampToValueAtTime(.0001, n + d); o.connect(g).connect(ac.destination); o.start(n); o.stop(n + d); } catch (e) { /* sin audio */ } };
+  const son = { toc: () => nota(520, 0, .08, .04), bien: () => { nota(659); nota(988, .09); }, mal: () => { nota(330, 0, .16, .05); nota(277, .1, .2, .05); }, puerta: () => { nota(1319, 0, .5); nota(1047, .16, .6); }, fiesta: () => [523, 659, 784, 1047].forEach((f, i) => nota(f, i * .1, .32)) };
+
+  /* ---------- Estado ---------- */
+  const caja = () => {
+    const meta = S.generos.length * (S.dia === 1 ? 2 : 3), box = [], usados = new Set(S.stock);
+    while (S.stock.length + box.length < meta) {
+      const cuenta = g => [...S.stock, ...box].filter(i => LIBROS[i].g === g).length;
+      const ops = S.generos.map(g => [cuenta(g), LIBROS.filter(l => l.g === g && !usados.has(l.id))]).filter(o => o[1].length).sort((a, b) => a[0] - b[0]);
+      if (!ops.length) break;
+      const l = al(ops[0][1]); usados.add(l.id); box.push(l.id);
+    }
+    return mezcla(box);
+  };
+  const nueva = nombre => {
+    S = { v: 1, nombre, fase: 'ordena', dia: 1, monedas: 20, corazones: 0, stock: [], caja: [], generos: ['romance', 'misterio', 'fantasia', 'terror'], papeles: ['kraft', 'rosa', 'celeste'], regalos: ['marca', 'te', 'vela', 'galletas', 'lapiz'], deco: [], clientes: {}, cola: [], actual: null, paq: null, res: null, gen: 'romance', hoy: { m: 0, c: 0, n: 0, cartas: [] }, mudo: false };
+    S.caja = caja();
+  };
+  const conoce = id => S.clientes[id] || (S.clientes[id] = { n: 0, rg: false, pa: false, cartas: 0 });
+
+  const siguiente = () => {
+    S.paq = S.res = null;
+    if (!S.cola.length) { S.actual = null; S.fase = 'noche'; return; }
+    const id = S.cola.shift(), c = cli(id), k = conoce(id), stock = S.stock.map(i => LIBROS[i]);
+    const suyos = stock.filter(l => c.g.includes(l.g)), l = al(suyos.length ? suyos : stock), m = al(l.m);
+    const tiene = S.regalos.includes(c.rg), rg = tiene ? c.rg : al(S.regalos), pa = S.papeles.includes(c.pa) ? c.pa : null;
+    const lineas = [c.hola, al(GENEROS[l.g].pide), al(ANIMOS[m].pide)];
+    lineas.push(tiene && k.rg ? 'Y de regalito... ya sabes lo que me gusta.' : REGALOS[rg].pide);
+    if (pa && !k.pa) lineas.push(PAPELES[pa].pide);
+    S.actual = { id, g: l.g, m, rg, pa, lineas, claro: false }; S.fase = 'atiende'; S.gen = S.generos[0]; son.puerta();
+  };
+
+  const empacar = id => {
+    const l = LIBROS[id], ajeno = al(LIBROS.filter(o => o.g !== l.g));
+    S.paq = { libro: id, papel: 'kraft', cinta: 'ciruela', pistas: [], regalos: [], tab: 'pistas', ops: mezcla([...l.p.map(t => [t, 'ok']), [l.x, 'spoiler'], [al(ajeno.p), 'ajena']]) };
+    S.fase = 'empaca';
+  };
+
+  const entregar = () => {
+    const a = S.actual, p = S.paq, l = LIBROS[p.libro], c = cli(a.id), k = conoce(a.id);
+    const tipos = p.pistas.map(i => p.ops[i][1]), spoiler = tipos.includes('spoiler'), ajena = tipos.includes('ajena');
+    const f = [
+      [l.g === a.g, 2, l.g === a.g ? `Quería ${GENEROS[a.g].n.toLowerCase()} y acertaste` : `Buscaba ${GENEROS[a.g].n.toLowerCase()}`],
+      [l.m.includes(a.m), 1, l.m.includes(a.m) ? `${ANIMOS[a.m].n}, tal como quería` : `Lo quería ${ANIMOS[a.m].n.toLowerCase().replace('no se suelta', 'de los que no se sueltan')}`],
+      [p.regalos.includes(a.rg), 1, p.regalos.includes(a.rg) ? `${REGALOS[a.rg].n}: su regalo ideal` : 'El regalito no era lo suyo'],
+      [!spoiler && !ajena, 1, spoiler ? 'Una pista delató el libro' : ajena ? 'Una pista era de otro libro' : 'Pistas intrigantes y sin spoilers']
+    ];
+    const cor = Math.max(1, f.reduce((s, x) => s + (x[0] ? x[1] : 0), 0)), papel = !!a.pa && p.papel === a.pa, pago = 8 + cor * 3 + (papel ? 5 : 0);
+    k.n++; if (a.rg === c.rg) k.rg = true; if (a.pa) k.pa = true;
+    let carta = false; if (cor === 5 && k.cartas < c.cartas.length) { S.hoy.cartas.push([a.id, k.cartas]); k.cartas++; carta = true; }
+    S.stock = S.stock.filter(i => i !== p.libro); S.monedas += pago; S.corazones += cor; S.hoy.m += pago; S.hoy.c += cor; S.hoy.n++;
+    S.res = { cor, f, papel, pago, carta, frase: cor === 5 ? al(['¡Perfecto! ¿Cómo lo supiste?', '¡Me leíste la mente!', '¡Es la mejor cita a ciegas de mi vida!']) : cor >= 3 ? al(['¡Qué linda sorpresa! Creo que nos llevaremos bien.', 'Me gusta. Tiene cara de buena compañía.']) : al(['No es lo que imaginaba, pero le daré una oportunidad.', 'Mmm, qué distinto. A veces eso es bueno.']) };
+    S.fase = 'entrega'; cor >= 3 ? son.fiesta() : son.bien(); setTimeout(() => Mundo.corazones(cor), 250);
+  };
+
+  const TIENDA = () => [
+    ...Object.entries(PRECIO_GENERO).map(([id, pr]) => ['generos', id, `Librero de ${GENEROS[id].n.toLowerCase()}`, pr, 'Suma 6 libros nuevos']),
+    ...Object.entries(REGALOS).filter(r => r[1].pr).map(([id, r]) => ['regalos', id, r.n, r.pr, 'Regalo literario']),
+    ...Object.entries(PAPELES).filter(r => r[1].pr).map(([id, r]) => ['papeles', id, `Papel ${r.n.toLowerCase()}`, r.pr, 'Para envolver']),
+    ...Object.entries(DECO).map(([id, r]) => ['deco', id, r.n, r.pr, 'Para el jardín'])
+  ].filter(x => !S[x[0]].includes(x[1])).sort((a, b) => a[3] - b[3]);
+
+  /* ---------- Vistas ---------- */
+  const tapa = (l, t = 'div', x = '') => `<${t} class="tapa${l.t.length > 26 ? ' l' : ''}" style="background:${LOMO[(l.id * 7 + 3) % 10]}" ${x}><span>${esc(l.t.length > 38 ? l.t.slice(0, 34).replace(/\s\S*$/, '') + '…' : l.t)}</span><small>${esc(l.a.split(' ').pop())}</small></${t}>`;
+  const gen = (g, a, on = true, x = '') => `<button class="gen${on ? '' : ' off'}" style="--c:${GENEROS[g].c}" data-a="${a}" data-v="${g}" ${x}>${GENEROS[g].n}</button>`;
+  const placa = id => id ? `<div class="placa">${cli(id).n}</div>` : '<div class="placa patito">Patito</div>';
+  const marco = (pl, cuerpo, pie = '') => pl + `<div class="cuerpo">${cuerpo}</div>` + (pie ? `<div class="pie">${pie}</div>` : '');
+
+  const PANEL = {
+    ordena() {
+      if (!S.caja.length) return marco(placa(), `<div class="dice"><p>${S.dia === 1 ? '¡Quedó precioso! Cada libro en su lugar. Cuando quieras, damos vuelta el cartel.' : 'Todo ordenado y con olor a libro nuevo. ¿Abrimos?'}</p></div>`, '<button class="b" data-a="abrir">Abrir la tiendita</button>');
+      const l = LIBROS[S.caja[0]];
+      return marco(placa(), `<div class="dice"><p>${S.dia === 1 && !S.stock.length ? '¡Llegó nuestra primera caja! Lee las pistas y dime en qué librero va cada uno.' : `¿En qué librero va este? ${S.caja.length === 1 ? 'Es el último.' : `Quedan ${S.caja.length} en la caja.`}`}</p></div>
+        <div class="libro">${tapa(l)}<div><h3>${esc(l.t)}</h3><p class="nota">${esc(l.a)}</p><ul class="lista">${l.p.map(p => `<li>${p}</li>`).join('')}</ul></div></div>
+        <div class="generos">${S.generos.map(g => gen(g, 'ordenar')).join('')}</div>${S.stock.length >= 3 ? '<button class="enlace" data-a="ayuda">Que Patito ordene el resto</button>' : ''}`);
+    },
+    atiende() {
+      const a = S.actual, ls = S.stock.map(i => LIBROS[i]).filter(l => l.g === S.gen);
+      return marco(placa(a.id), `<div class="dice">${a.lineas.map(t => `<p>${t}</p>`).join('')}${a.claro ? `<p><b>O sea: ${GENEROS[a.g].n.toLowerCase()}, y que sea ${a.m === 'vertigo' ? 'de los que no se sueltan' : ANIMOS[a.m].n.toLowerCase()}.</b></p>` : ''}</div>
+        <div class="fichas" role="group" aria-label="Libreros">${S.generos.map(g => gen(g, 'genero', g === S.gen, `aria-pressed="${g === S.gen}"`)).join('')}</div>
+        ${ls.length ? `<div class="libros">${ls.map(l => tapa(l, 'button', `data-a="mirar" data-v="${l.id}" aria-label="${esc(l.t)}, de ${esc(l.a)}"`)).join('')}</div>` : '<p class="nota">Este librero quedó vacío por hoy. Mañana llega otra caja.</p>'}
+        ${a.claro ? '' : '<button class="enlace" data-a="claro">¿Me cuentas un poco más?</button>'}`);
+    },
+    empaca() {
+      const a = S.actual, p = S.paq, l = LIBROS[p.libro], t = (k, n) => `<button role="tab" aria-selected="${p.tab === k}" data-a="tab" data-v="${k}">${n}</button>`;
+      const cuerpo = {
+        pistas: () => `<p class="nota">Elige 3 pistas para “${esc(l.t)}”. Ojo: una lo delata y otra es de otro libro.</p><div class="ops">${p.ops.map((o, i) => `<button class="pista" aria-pressed="${p.pistas.includes(i)}" data-a="pista" data-v="${i}">${o[0]}</button>`).join('')}</div>`,
+        papel: () => `<div class="rejilla">${S.papeles.map(k => `<button class="op" aria-pressed="${p.papel === k}" data-a="papel" data-v="${k}"><i style="background:url(&quot;${papelURI(k)}&quot;) 0 0/34px"></i>${PAPELES[k].n}</button>`).join('')}</div><div class="cintas"><span>Cinta</span>${Object.entries(CINTAS).map(([k, c]) => `<button style="background:${c}" aria-label="Cinta ${k}" aria-pressed="${p.cinta === k}" data-a="cinta" data-v="${k}"></button>`).join('')}</div>`,
+        regalos: () => `<p class="nota">Agrega hasta 2 regalitos literarios.</p><div class="rejilla">${S.regalos.map(k => `<button class="op" aria-pressed="${p.regalos.includes(k)}" data-a="regalo" data-v="${k}">${icono(k)}${REGALOS[k].n}</button>`).join('')}</div>`
+      }[p.tab]();
+      const pedido = a.lineas.slice(3).join(' ');
+      return marco(placa(a.id), `<div class="dice"><p>${pedido}</p></div><div class="pest" role="tablist">${t('pistas', `Pistas ${p.pistas.length}/3`)}${t('papel', 'Papel')}${t('regalos', `Regalos ${p.regalos.length}/2`)}</div>${cuerpo}`,
+        `<button class="b claro" data-a="volver">Cambiar libro</button><button class="b" data-a="entregar" ${p.pistas.length < 3 ? 'disabled' : ''}>${p.pistas.length < 3 ? `Faltan ${3 - p.pistas.length} pistas`.replace('Faltan 1 pistas', 'Falta 1 pista') : 'Entregar'}</button>`);
+    },
+    entrega() {
+      const r = S.res, a = S.actual;
+      return marco(placa(a.id), `<div class="dice"><p>${r.frase}</p></div><div class="cors" role="img" aria-label="${r.cor} de 5 corazones">${[0, 1, 2, 3, 4].map(i => corazon(i < r.cor).replace('<svg', `<svg style="animation-delay:${.15 + i * .13}s"`)).join('')}</div>
+        <div class="saldo">${r.f.map(x => `<div class="${x[0] ? '' : 'no'}"><span>${x[2]}</span><b>${x[0] ? plural(x[1], 'corazón', 'corazones') : '0'}</b></div>`).join('')}${r.papel ? '<div><span>Su papel favorito</span><b>5 de propina</b></div>' : ''}<div class="tot"><span>Ganaste</span><b>${plural(r.pago, 'moneda', 'monedas')}</b></div></div>
+        ${r.carta ? `<p class="nota">${cli(a.id).n} prometió escribirte una carta.</p>` : ''}`, `<button class="b" data-a="siguiente">${S.cola.length ? 'Atender al siguiente' : 'Cerrar la tiendita'}</button>`);
+    },
+    noche() {
+      const h = S.hoy, i = FAMA.filter(f => S.corazones >= f[0]).length - 1, sig = FAMA[i + 1], t = TIENDA();
+      return marco(placa(), `<div class="dice"><p>¡Qué lindo día! ${plural(h.n, 'cita a ciegas', 'citas a ciegas')}, ${plural(h.c, 'corazón', 'corazones')} y ${plural(h.m, 'moneda', 'monedas')}.</p></div>
+        <p><b>${FAMA[i][1]}</b><br><span class="nota">${sig ? `Te faltan ${sig[0] - S.corazones} corazones para ser “${sig[1]}”.` : 'No hay quien no conozca tu tiendita.'}</span></p>
+        ${h.cartas.map(([id, n]) => `<div class="carta"><img src="${Mundo.retrato(id)}" alt=""><div>${cli(id).cartas[n]}<b>${cli(id).n}</b></div></div>`).join('')}
+        <h3>Para la tiendita</h3>${t.length ? t.map(x => `<div class="compra"><span>${x[2]}<small>${x[4]}</small></span><button data-a="comprar" data-v="${x[0]}:${x[1]}" ${S.monedas < x[3] ? 'disabled' : ''} aria-label="Comprar ${x[2]} por ${x[3]} monedas">${moneda}${x[3]}</button></div>`).join('') : '<p class="nota">Ya tienes todo lo del catálogo. ¡Qué tiendita!</p>'}`,
+        '<button class="b" data-a="dormir">Ir a dormir</button>');
+    }
+  };
+
+  const LIB = '<svg viewBox="0 0 24 24" fill="none" stroke="#4a3423" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 3 4.500V19Q8 17.500 12 20.500Q16 17.500 21 19V4.500Q16 3 12 6ZM12 6V20"/></svg>';
+  const SONIDO = m => `<svg viewBox="0 0 24 24" fill="none" stroke="#4a3423" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z"/>${m ? '<path d="M16 9.500l5 5M21 9.500l-5 5"/>' : '<path d="M15.500 9q2.500 3 0 6M18.500 6.500q4.500 5.500 0 11"/>'}</svg>`;
+  const NOMBRE_HORA = { manana: 'mañana', dia: 'mediodía', tarde: 'tarde', noche: 'noche' };
+
+  let faseAntes = '', enTitulo = true;
+  const mundo = () => {
+    const f = S.fase, hora = f === 'noche' ? 'noche' : f === 'ordena' ? 'manana' : S.cola.length ? 'dia' : 'tarde';
+    Mundo.sync({ nombre: S.nombre, hora, generos: S.generos, stock: S.stock.map(i => LIBROS[i]), deco: S.deco, libro: f === 'ordena' && S.caja.length ? LIBROS[S.caja[0]] : null, cliente: S.actual && !enTitulo ? S.actual.id : null, feliz: !!S.res && S.res.cor >= 3, patitoFeliz: f === 'noche' || (f === 'ordena' && !S.caja.length), paquete: S.paq && !enTitulo ? { papel: S.paq.papel, cinta: S.paq.cinta, pistas: S.paq.pistas.map(i => S.paq.ops[i][0]), regalos: S.paq.regalos } : null, tocable: !enTitulo && ((f === 'ordena' && !!S.caja.length) || f === 'atiende') });
+    return hora;
+  };
+  const encuadre = () => {
+    const w = innerWidth, h = innerHeight, r = $('#panel').getBoundingClientRect();
+    if (enTitulo) { const a = $('.cinta').getBoundingClientRect().bottom, b = $('#abrir').getBoundingClientRect().top; Mundo.libre({ x: 0, y: a, w, h: Math.max(80, b - a) }); Mundo.vista('titulo'); return; }
+    const lado = r.left > w * .3; Mundo.libre(lado ? { x: 0, y: 64, w: r.left, h: h - 76 } : { x: 0, y: 62, w, h: Math.max(90, r.top - 74) });
+    Mundo.vista({ ordena: S.generos.length > 4 ? 'ordenG' : 'orden', atiende: 'atiende', empaca: 'empaca', entrega: 'entrega', noche: S.generos.length > 4 ? 'nocheG' : 'noche' }[S.fase]);
+  };
+  const pinta = () => {
+    const foco = document.activeElement?.closest?.('#panel [data-a]'), fk = foco && [foco.dataset.a, foco.dataset.v], sc = $('.cuerpo')?.scrollTop || 0;
+    const hora = mundo(); document.body.dataset.fase = S.fase;
+    $('#barra').innerHTML = `<div class="dia">Día ${S.dia}<span>, ${NOMBRE_HORA[hora]}</span></div><div aria-label="${S.monedas} monedas">${moneda}${S.monedas}</div><div aria-label="${S.corazones} corazones">${corazon(true).replace('cor si', '')}${S.corazones}</div><button data-a="libreta" aria-label="Libreta de clientes">${LIB}</button><button data-a="mudo" aria-label="${S.mudo ? 'Activar' : 'Silenciar'} sonido">${SONIDO(S.mudo)}</button>`;
+    $('#panel').innerHTML = PANEL[S.fase]();
+    const llave = S.fase + (S.actual?.id || '') + (S.paq?.tab || ''); if (llave === faseAntes) $('.cuerpo').scrollTop = sc; faseAntes = llave;
+    if (fk) { const q = [...document.querySelectorAll('#panel [data-a]')].find(b => b.dataset.a === fk[0] && b.dataset.v === fk[1]) || $('#panel button:not(:disabled)'); q && q.focus({ preventScroll: true }); }
+    encuadre(); guarda();
+  };
+
+  let ta; const avisa = t => { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(ta); ta = setTimeout(() => a.classList.remove('on'), 2600); };
+  const ventana = h => { const d = $('#ventana'); d.innerHTML = `<div class="in">${h}</div>`; if (!d.open) d.showModal(); };
+
+  /* ---------- Acciones ---------- */
+  const A = {
+    ordenar(g) {
+      if (!S.caja.length) return; const l = LIBROS[S.caja[0]];
+      if (l.g !== g) { son.mal(); Mundo.sacudir(); return avisa(`Mmm, en ${GENEROS[g].n.toLowerCase()} no se ve a gusto. Mira las pistas otra vez.`); }
+      Mundo.volar(l, g, () => { S.caja.shift(); S.stock.push(l.id); son.bien(); pinta(); });
+    },
+    ayuda() { S.stock.push(...S.caja); S.caja = []; son.bien(); pinta(); },
+    abrir() { S.hoy = { m: 0, c: 0, n: 0, cartas: [] }; const n = Math.min(S.dia === 1 ? 3 : S.dia < 4 ? 4 : 5, S.stock.length); S.cola = mezcla(CLIENTES).sort((a, b) => (S.clientes[a.id]?.n || 0) - (S.clientes[b.id]?.n || 0) + (Math.random() - .5) * 2.5).slice(0, n).map(c => c.id); siguiente(); pinta(); },
+    genero(g) { S.gen = g; son.toc(); pinta(); },
+    claro() { S.actual.claro = true; son.toc(); pinta(); },
+    mirar(i) { const l = LIBROS[i]; son.toc(); ventana(`<div class="libro">${tapa(l)}<div><h2>${esc(l.t)}</h2><p class="nota">${esc(l.a)}</p><span class="eti">${GENEROS[l.g].n}</span>${l.m.map(m => `<span class="eti">${ANIMOS[m].n}</span>`).join('')}</div></div><ul class="lista">${l.p.map(p => `<li>${p}</li>`).join('')}</ul><div class="pie" style="padding:4px 0"><button class="b claro" data-a="cerrar">Seguir mirando</button><button class="b" data-a="elegir" data-v="${i}">Empacar este libro</button></div>`); },
+    elegir(i) { $('#ventana').close(); empacar(+i); son.bien(); pinta(); },
+    volver() { S.paq = null; S.fase = 'atiende'; pinta(); },
+    tab(t) { S.paq.tab = t; son.toc(); pinta(); },
+    pista(i) { const p = S.paq.pistas; i = +i; if (p.includes(i)) p.splice(p.indexOf(i), 1); else if (p.length < 3) p.push(i); else return avisa('En la etiqueta caben 3 pistas. Quita una para cambiarla.'); son.toc(); pinta(); },
+    papel(k) { S.paq.papel = k; son.toc(); pinta(); },
+    cinta(k) { S.paq.cinta = k; son.toc(); pinta(); },
+    regalo(k) { const r = S.paq.regalos; if (r.includes(k)) r.splice(r.indexOf(k), 1); else if (r.length < 2) r.push(k); else return avisa('Caben 2 regalitos. Quita uno para cambiarlo.'); son.toc(); pinta(); },
+    entregar() { if (!S.paq.regalos.length && !S.paq.sinRegalo) { S.paq.sinRegalo = true; S.paq.tab = 'regalos'; pinta(); return avisa('¿Le agregamos un regalito? Si no, entrégalo así.'); } entregar(); pinta(); },
+    siguiente() { siguiente(); pinta(); },
+    comprar(v) { const x = TIENDA().find(t => t[0] + ':' + t[1] === v); if (!x || S.monedas < x[3]) return; S.monedas -= x[3]; S[x[0]].push(x[1]); son.fiesta(); pinta(); avisa(`${x[2]}: ¡ya es de tu tiendita!`); },
+    dormir() { S.dia++; S.fase = 'ordena'; S.actual = null; S.caja = caja(); pinta(); },
+    libreta() {
+      const ks = CLIENTES.map(c => [c, S.clientes[c.id]]);
+      ventana(`<div class="top"><h2>Libreta de clientes</h2><button class="b claro" data-a="cerrar">Cerrar</button></div>${ks.filter(k => k[1]?.n).map(([c, k]) => `<div class="ficha"><img src="${Mundo.retrato(c.id)}" alt=""><div><h3>${c.n}</h3><p class="nota">${plural(k.n, 'visita', 'visitas')}, ${plural(k.cartas, 'carta', 'cartas')} de ${c.cartas.length}</p><p>Regalo favorito: ${k.rg ? REGALOS[c.rg].n.toLowerCase() : 'aún no lo sabes'}</p><p>Papel favorito: ${k.pa ? PAPELES[c.pa].n.toLowerCase() : 'aún no lo sabes'}</p>${c.cartas.slice(0, k.cartas).map(t => `<q>${t}</q>`).join('')}</div></div>`).join('') || '<p>Todavía no conoces a nadie. Cuando entregues tu primera cita a ciegas, anotaré aquí los gustos de cada cliente.</p>'}${(n => n && n < CLIENTES.length ? `<p class="nota">Faltan ${CLIENTES.length - n} por conocer.</p>` : '')(ks.filter(k => k[1]?.n).length)}`);
+    },
+    mudo() { S.mudo = !S.mudo; son.toc(); pinta(); },
+    cerrar() { $('#ventana').close(); },
+    nueva() { ventana('<h2>¿Empezar de cero?</h2><p>Se borrarán tus monedas, corazones, cartas y decoraciones.</p><div class="pie" style="padding:4px 0"><button class="b claro" data-a="cerrar">Conservar mi tiendita</button><button class="b" data-a="borrar">Empezar de cero</button></div>'); },
+    borrar() { $('#ventana').close(); nueva($('#nombre').value.trim() || 'La tiendita de Patito'); entra(); }
+  };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); else if (e.target.id === 'ventana') e.target.close(); });
+  Mundo.alTocar = g => { if (enTitulo) return; if (S.fase === 'ordena') A.ordenar(g); else if (S.fase === 'atiende') A.genero(g); };
+
+  const entra = () => { enTitulo = false; $('#titulo').hidden = true; $('#barra').hidden = $('#panel').hidden = false; pinta(); };
+  const hay = !!S; if (!S) nueva('La tiendita de Patito');
+  $('#nombre').value = S.nombre;
+  $('#nombre').addEventListener('input', e => { S.nombre = e.target.value.trim() || 'La tiendita de Patito'; clearTimeout(ta); ta = setTimeout(mundo, 250); });
+  const bt = $('#abrir .b'); bt.disabled = false; bt.textContent = hay ? `Continuar el día ${S.dia}` : 'Abrir mi tiendita'; $('#abrir .enlace').hidden = !hay;
+  $('#abrir').addEventListener('submit', e => { e.preventDefault(); son.puerta(); entra(); });
+  addEventListener('resize', encuadre);
+  mundo(); encuadre();
+})();

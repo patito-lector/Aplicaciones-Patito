@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La tiendita de Patito</title>
+<meta name="claude:search" content="Juego cozy de tiendita de libros en 3D: se ordenan libros por género, se atiende a clientes animales según sus gustos y se envuelven libros como citas a ciegas con pistas y regalos literarios. Diorama de jardín con árboles frondosos y muebles de madera. Simulador de librería, estilo vida en la isla.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#86c653">
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-fase="titulo">
+<canvas id="mundo" aria-hidden="true"></canvas>
+<header id="barra" hidden></header>
+<main id="titulo">
+  <h1><span>La tiendita</span> <span>de Patito</span></h1>
+  <p class="cinta">Citas a ciegas con libros</p>
+  <form id="abrir">
+    <label for="nombre">¿Cómo se llama tu tiendita?</label>
+    <input id="nombre" maxlength="26" autocomplete="off" value="La tiendita de Patito">
+    <button class="b" type="submit" disabled>Preparando la tienda…</button>
+    <button class="enlace" type="button" data-a="nueva" hidden>Empezar de cero</button>
+  </form>
+</main>
+<section id="panel" hidden aria-label="Mesa de trabajo"></section>
+<div id="aviso" role="status" aria-live="polite"></div>
+<dialog id="ventana"></dialog>
+<script src="three.min.js"></script>
+<script src="datos.js"></script>
+<script src="dibujos.js"></script>
+<script>
+// El mundo dibuja letreros con estas fuentes, así que se cargan antes.
+Promise.race([
+  Promise.all([document.fonts.load('20px "Croissant One"'), document.fonts.load('20px "Josefin Sans"')]),
+  new Promise(r => setTimeout(r, 3000))
+]).catch(() => {}).then(() => ['mundo.js', 'juego.js'].forEach(u => {
+  const s = document.createElement('script'); s.src = u; s.async = false; document.body.append(s);
+}));
+</script>
+</body>
+</html>

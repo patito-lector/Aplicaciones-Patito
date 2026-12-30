@@ -2,13 +2,13 @@
 /**
  * Plugin Name: La tiendita de Patito
  * Description: El juego de Patito Lector. Se abre en /tiendita/ y agrega una invitación en la página de inicio, bajo la app. No modifica la tienda ni sus pedidos.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Requires PHP: 7.2
  * Author: Patito Lector
  */
 if (!defined('ABSPATH')) exit;
 
-define('TIENDITA_VERSION', '1.1.0');
+define('TIENDITA_VERSION', '1.2.0');
 
 // Responde en /tiendita/ y suma la invitación al inicio. El resto del sitio sigue igual.
 add_action('plugins_loaded', function () {
@@ -28,6 +28,7 @@ add_action('plugins_loaded', function () {
         wp_redirect(home_url('/tiendita/'), 301);
         exit;
     }
+    if (isset($_GET['app'])) tiendita_app($_GET['app']);
     $html = file_get_contents(__DIR__ . '/juego/index.html');
     if ($html === false) return;
 
@@ -40,7 +41,11 @@ add_action('plugins_loaded', function () {
         . "<base href=\"$base\">\n<link rel=\"canonical\" href=\"$aqui\">\n<meta name=\"description\" content=\"$texto\">\n"
         . "<meta property=\"og:type\" content=\"website\"><meta property=\"og:locale\" content=\"es_CL\"><meta property=\"og:url\" content=\"$aqui\">\n"
         . "<meta property=\"og:title\" content=\"La tiendita de Patito\"><meta property=\"og:description\" content=\"$texto\">\n"
-        . "<meta property=\"og:image\" content=\"{$base}compartir.jpg\"><meta name=\"twitter:card\" content=\"summary_large_image\">", $html);
+        . "<meta property=\"og:image\" content=\"{$base}compartir.jpg\"><meta name=\"twitter:card\" content=\"summary_large_image\">\n"
+        . "<link rel=\"manifest\" href=\"{$aqui}?app=ficha\" data-sw=\"{$aqui}?app=sin-conexion\" data-sitio=\"$aqui\">\n"
+        . "<link rel=\"apple-touch-icon\" href=\"iconos/icono-iphone.png\">\n"
+        . "<meta name=\"apple-mobile-web-app-capable\" content=\"yes\"><meta name=\"mobile-web-app-capable\" content=\"yes\"><meta name=\"apple-mobile-web-app-title\" content=\"La tiendita\">", $html);
+    $html = str_replace('href="logo.png" type="image/png"', 'href="iconos/icono-192.png" type="image/png"', $html);
     // La versión en cada archivo evita que quede una copia antigua en el navegador
     $html = preg_replace('/((?:src|href)="[a-z0-9.\-]+\.(?:js|css))"/', '$1' . $v . '"', $html);
     $html = str_replace('s.src = u;', "s.src = u + '$v';", $html);
@@ -81,4 +86,43 @@ HTML;
         if ($n && $r !== null) return $r;
     }
     return $html;
+}
+
+// Lo que necesita el celular para instalar el juego: su ficha y la copia para usarlo sin internet.
+// Van con ?app= porque el servidor no deja pasar direcciones terminadas en .js que no existan.
+function tiendita_app($pide) {
+    $aqui = home_url('/tiendita/');
+    $base = plugins_url('juego/', __FILE__);
+    header('Cache-Control: no-cache');
+    if ($pide === 'ficha') {
+        $icono = function ($archivo, $lado, $uso) use ($base) {
+            return ['src' => $base . 'iconos/' . $archivo, 'sizes' => "{$lado}x{$lado}", 'type' => 'image/png', 'purpose' => $uso];
+        };
+        status_header(200);
+        header('Content-Type: application/manifest+json; charset=utf-8');
+        echo json_encode([
+            'id' => $aqui, 'name' => 'La tiendita de Patito', 'short_name' => 'La tiendita',
+            'description' => 'Un juego de Patito Lector para calmar tu corazón.', 'lang' => 'es-CL',
+            'start_url' => $aqui, 'scope' => $aqui, 'display' => 'standalone',
+            'background_color' => '#7fc4de', 'theme_color' => '#7fc4de', 'categories' => ['games', 'books'],
+            'icons' => [$icono('icono-192.png', 192, 'any'), $icono('icono-512.png', 512, 'any'), $icono('icono-lleno-512.png', 512, 'maskable')],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    if ($pide === 'sin-conexion') {
+        $raiz = __DIR__ . '/juego/';
+        $archivos = [];
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($raiz, FilesystemIterator::SKIP_DOTS)) as $f) {
+            $r = str_replace('\\', '/', substr($f->getPathname(), strlen($raiz)));
+            if (!preg_match('/\.(js|css|png|webp|woff2)$/', $r)) continue;
+            $archivos[] = $base . $r . (preg_match('/\.(js|css)$/', $r) ? '?v=' . TIENDITA_VERSION : '');
+        }
+        status_header(200);
+        header('Content-Type: text/javascript; charset=utf-8');
+        echo strtr(file_get_contents(__DIR__ . '/sin-conexion.js'), [
+            '__VERSION__' => TIENDITA_VERSION, '__PAGINA__' => $aqui, '__BASE__' => $base,
+            '__ARCHIVOS__' => json_encode($archivos, JSON_UNESCAPED_SLASHES),
+        ]);
+        exit;
+    }
 }

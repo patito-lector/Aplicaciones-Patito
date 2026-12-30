@@ -51,8 +51,11 @@ a.enlace { display: inline-block; justify-self: start; padding: 12px 0 4px; }
 .nota { color: var(--suave); font-size: 16px; }
 
 .libro { display: flex; gap: 15px; align-items: center; }
-.tapa { flex: none; width: 88px; height: 122px; border-radius: 6px 12px 12px 6px; padding: 0 7px; display: flex; align-items: center; justify-content: center; background: linear-gradient(90deg, #0002 7px, #0000 7px), linear-gradient(#fff3, #fff3) 24px 0/6px 100% no-repeat, linear-gradient(#fff3, #fff3) 0 20px/100% 6px no-repeat, var(--c); box-shadow: 3px 4px 0 #ecdcbc; }
-.tapa span { background: var(--crema); color: var(--tinta); font: 14px/1.1 'Josefin Sans', sans-serif; font-weight: 700; padding: 9px 5px 6px; border-radius: 9px 9px 5px 5px; width: 100%; text-align: center; transform: rotate(-3deg) translateY(10px); overflow-wrap: break-word; hyphens: auto; }
+.tapa { flex: none; display: block; width: 88px; height: 132px; border-radius: 4px 8px 8px 4px; box-shadow: 3px 4px 0 #ecdcbc; object-fit: cover; }
+.secreta { width: 112px; height: 150px; display: grid; place-items: center; outline: 2px solid #fff6; outline-offset: -8px; } .secreta img { width: 104px; height: 104px; object-fit: contain; }
+.cita { display: grid; gap: 7px; justify-items: center; align-content: start; font-size: 15px; font-weight: 700; line-height: 1.1; width: 96px; transition: transform .15s; } .cita:hover { transform: translateY(-4px); } .cita span { overflow-wrap: break-word; }
+.sello { display: flex; gap: 16px; align-items: center; background: #fff; border-radius: 24px; padding: 14px 16px; } .logo { width: 84px; height: 84px; flex: none; transform: rotate(-8deg); }
+.compra > img, .compra > svg { width: 42px; height: 42px; object-fit: contain; flex: none; }
 .op img { width: 60px; height: 60px; object-fit: contain; }
 .lista { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; } .lista li { padding-left: 17px; position: relative; } .lista li::before { content: ''; position: absolute; left: 1px; top: .42em; width: 8px; height: 8px; border-radius: 50%; background: var(--rosa); }
 
@@ -61,10 +64,9 @@ a.enlace { display: inline-block; justify-self: start; padding: 12px 0 4px; }
 .gen:active { transform: scale(.97); } .gen.off { background: var(--crema2); color: var(--tinta); box-shadow: none; }
 .fichas { display: flex; gap: 7px; flex-wrap: wrap; } .fichas .gen { min-height: 44px; padding: 10px 14px 6px; flex: 1 0 auto; }
 .libros { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 8px; justify-items: center; }
-.libros .tapa { text-align: left; transition: transform .15s; } .libros .tapa:hover { transform: translateY(-5px) rotate(-1deg); }
 .eti { display: inline-block; background: var(--verde2); color: #33591f; border-radius: 12px; padding: 5px 11px 2px; font-weight: 700; font-size: 15px; margin: 5px 5px 0 0; }
 
-.pest { display: flex; background: var(--crema2); border-radius: 22px; padding: 4px; } .pest button { flex: 1; min-height: 44px; border-radius: 18px; padding: 4px 6px 0; font-weight: 700; font-size: 16px; } .pest [aria-selected=true] { background: #fff; color: var(--rosa2); box-shadow: 0 2px 5px #7b5a3030; }
+.pest { display: flex; background: var(--crema2); border-radius: 22px; padding: 4px; } .pest button { flex: 1; min-height: 44px; border-radius: 18px; padding: 4px 6px 0; font-weight: 700; font-size: 16px; } .pest i { display: block; font-style: normal; font-weight: 400; font-size: 14px; line-height: 1; } .pest [aria-selected=true] { background: #fff; color: var(--rosa2); box-shadow: 0 2px 5px #7b5a3030; }
 .ops { display: grid; gap: 8px; }
 .pista { text-align: left; background: #fff; border-radius: 16px 18px 15px 19px; min-height: 46px; padding: 11px 14px 8px 42px; position: relative; }
 .pista::before { content: ''; position: absolute; left: 13px; top: 13px; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid #c9ad84; }

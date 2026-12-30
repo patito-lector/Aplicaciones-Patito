@@ -45,6 +45,6 @@ gustos y envuelves cada libro como una cita a ciegas, con pistas y regalos liter
 - `datos.js`: citas, pistas, clientes, regalos, papeles y precios. Es el archivo para sumar contenido.
   Las citas y los accesorios salen de patitolector.cl (catálogo revisado el 30-12-2026). El título real
   de cada libro es secreto y no aparece.
-- `img/`: fotos de los accesorios. `logo.js`: el logo, incrustado para el delantal y los paquetes.
+- `portadas/`: las portadas de la tienda y el Patito de cada género. `img/`: fotos de los accesorios. `logo.js`: el logo, incrustado para el delantal y los paquetes.
 - `juego.js`: reglas y pantallas. `mundo.js`: la escena 3D. `dibujos.js`: iconos. `estilo.css`: estilos.
 - `three.min.js`: Three.js 0.149 (licencia MIT), incluido para que funcione sin conexión.

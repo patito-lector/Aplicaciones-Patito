@@ -10,9 +10,13 @@ const ICONO = {
   vela: pa('M12 20h24v20q0 3 -3 3h-18q-3 0 -3 -3z', '#fdf3e3', 'stroke="#c99b6b" stroke-width="2"') + pa('M12 27h24v9h-24z', '#d1304f') + li('M24 20v-4', NEGRO, 2) + pa('M24 3q7 8 0 13q-7 -5 0 -13z', '#f5a623'),
   stickers: pa('M6 8h26v26h-26z', '#fff', 'stroke="#d9c6ce" stroke-width="2"') + pa('M19 13l3 6l6 1l-4 4l1 6l-6 -3l-6 3l1 -6l-4 -4l6 -1z', '#f5c518') + el(34, 33, 10, 10, '#a8d5e8', 'stroke="#fff" stroke-width="2.500"') + pa('M34 38q-7 -5 -4 -8q3 -2 4 1q1 -3 4 -1q3 3 -4 8z', '#c2557f'),
   esquina: `<path fill-rule="evenodd" d="M40 42H12Q3 42 4 33Q6 25 16 25Q15 8 28 7Q40 7 42 18V40Q42 42 40 42ZM36 36V20L20 36Z" fill="#e2a3c1"/>`,
+  clip: li('M17 41H34Q44 40 42 28Q40 22 33 24Q30 25 28 22Q32 17 29 11Q24 4 16 9Q12 12 13 17L7 19L13 22Q14 25 17 27Q8 30 9 36Q11 41 17 41M17 35Q27 38 34 32', '#f0bd1c', 3.5),
+  tarjeta: `<g transform="rotate(-6 24 24)">${pa('M11 4h26v40h-26z', '#fffdf4', 'stroke="#cddcb0" stroke-width="2"')}${li('M16 10h16M19 14h10', '#8fb35f', 3)}${li('M15 26h18M15 32h18M15 38h18', '#cddcb0', 2)}${el(24, 20, 3.5, 3.5, '#8fc3d6')}${el(24, 29, 3.5, 3.5, '#b4cf7a')}${el(24, 38, 3.5, 3.5, '#6bb38a')}</g>`,
+  destacador: `<g transform="rotate(40 24 24)">${pa('M18 14h12v28q0 3 -3 3h-6q-3 0 -3 -3z', '#c4b0e6')}${pa('M18 14h12v5h-12z', '#a48bd1')}${pa('M20 14l1 -6h6l1 6z', '#efe9fb')}${pa('M21 8l1 -5l5 2v3z', '#b48cf0')}</g>`,
+  frutillita: `<g transform="rotate(-12 24 24)">${pa('M4 14l3 2.500l3 -2.500v20l-3 -2.500l-3 2.500zM44 14l-3 2.500l-3 -2.500v20l3 -2.500l3 2.500z', '#b92534')}${pa('M8 13h32v22h-32z', '#e0394a')}${pa('M24 33Q14 25 18 20Q24 17 30 20Q34 25 24 33Z', '#ff8d96')}${pa('M18 20l6 -4l6 4l-6 2z', '#6b8f47')}</g>`,
   choco: `<g transform="rotate(-12 24 24)">${pa('M4 14l3 2.500l3 -2.500v20l-3 -2.500l-3 2.500zM44 14l-3 2.500l-3 -2.500v20l3 -2.500l3 2.500z', '#2b6fb8')}${pa('M8 13h32v22h-32z', '#3b86d6')}${el(24, 24, 10, 7, '#6b3f26')}${li('M18 23q6 -4 12 0', '#94603f', 2.5)}</g>`
 };
-const icono = k => REGALOS[k].img ? `<img src="img/${REGALOS[k].img}.webp" alt="">` : svg('0 0 48 48', ICONO[k]);
+const icono = k => REGALOS[k].img ? `<img src="img/${k}.webp" alt="">` : svg('0 0 48 48', ICONO[k]);
 const CORAZON = 'M12 21C2 13 1 9 3 5.500C5.500 2 10 3 12 7C14 3 18.500 2 21 5.500C23 9 22 13 12 21Z';
 const corazon = on => svg('0 0 24 24', pa(CORAZON, on ? '#d23f73' : 'none', on ? '' : 'stroke="#b98a9d" stroke-width="2"'), 'cor' + (on ? ' si' : ''));
 const moneda = svg('0 0 24 24', el(12, 12, 11, 11, '#e0a81c') + el(12, 12, 8, 8, '#f9d857') + pa('M12 6l1.700 4.300l4.300 1.700l-4.300 1.700l-1.700 4.300l-1.700 -4.300l-4.300 -1.700l4.300 -1.700z', '#b67f0a'), 'mon');
@@ -28,3 +32,4 @@ const MOTIVO = {
 };
 const papelURI = k => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="${PAPELES[k].c}"/>${MOTIVO[PAPELES[k].m](PAPELES[k].d)}</svg>`).replace(/'/g, '%27');
 
+const logo = `<img src="${LOGO}" alt="" class="logo">`;

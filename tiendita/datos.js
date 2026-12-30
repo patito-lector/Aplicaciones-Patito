@@ -23,17 +23,18 @@ const ANIMOS = {
   pensar:  { n: 'Para pensar', pide: ['Que me deje pensando varios días.', 'Me gusta subrayar y quedarme mirando el techo.'] }
 };
 
-// sku: producto en la tienda, n: nombre de la cita, c: nombre corto, g: género, m: ánimos, p: tres pistas, u: su página
+// sku: producto en la tienda, n: nombre de la cita, c: nombre corto, g: género, m: ánimos, p: tres pistas, u: su página,
+// k: portada, si no es la de su género
 const LIBROS = [
   { sku: 4065, n: "Romance BL Adorable tipo Cómic", c: "Adorable tipo Cómic", g: 'romance', m: ["calma"], p: ["Romance adorable y tierno", "Es un libro-cómic", "Muy aclamado por la crítica"], u: 'romance-bl-adorable-tipo-comic' },
   { sku: 3877, n: "Romance BL (Gay), 2 libros", c: "BL en 2 libros", g: 'romance', m: ["reir", "calma"], p: ["BL ligero y bonito", "Cómico, para sonreír", "Vienen los 2 libros"], u: 'romance-bl-gay-2-libros' },
   { sku: 2742, n: "Romance Navideño Grumpy x Sunshine", c: "Navideño Grumpy x Sunshine", g: 'romance', m: ["calma", "reir"], p: ["Grumpy x sunshine", "Rivals to lovers", "Navidad en un pueblo pequeño"], u: 'romance-navideno-grumpy-x-sunshine' },
   { sku: 2632, n: "Romance Sport Ligero", c: "Sport Ligero", g: 'romance', m: ["calma"], p: ["Romance sport ligero", "Insta-love ardiente", "Él es demasiado famoso y guapo"], u: 'romance-sport-ligero' },
-  { sku: 2460, n: "Comedia Romántica BL Jefe x Empleado", c: "Jefe x Empleado", g: 'romance', m: ["reir"], p: ["Jefe x empleado", "Una cita de mentira", "BL, grumpy x sunshine"], u: 'comedia-romantica-gay-fake-date' },
+  { sku: 2460, k: 'romcom', n: "Comedia Romántica BL Jefe x Empleado", c: "Jefe x Empleado", g: 'romance', m: ["reir"], p: ["Jefe x empleado", "Una cita de mentira", "BL, grumpy x sunshine"], u: 'comedia-romantica-gay-fake-date' },
   { sku: 2453, n: "Romance Friends to Lovers", c: "Friends to Lovers", g: 'romance', m: ["llorar", "pensar"], p: ["Friends to lovers", "Dos corazones rotos", "Superación de duelo"], u: 'romance-friends-to-lovers' },
   { sku: 2001, n: "Romance Matrimonio por Conveniencia", c: "Matrimonio por Conveniencia", g: 'romance', m: ["calma"], p: ["Romance de época", "Matrimonio por conveniencia", "Si te gustó Bridgerton…"], u: 'romance-matrimonio-por-conveniencia' },
   { sku: 2004, n: "Romance en Italia", c: "Verano en Italia", g: 'romance', m: ["viaje", "calma"], p: ["Romance de verano en Italia", "Como una película de domingo", "Nueva vida y telas preciosas"], u: 'romance-en-italia' },
-  { sku: 1998, n: "Comedia Romántica en New York", c: "New York", g: 'romance', m: ["reir", "viaje"], p: ["Comedia romántica", "Noches de verano en Nueva York", "Él parece inalcanzable"], u: 'comedia-romantica-en-new-york' },
+  { sku: 1998, k: 'romcom', n: "Comedia Romántica en New York", c: "New York", g: 'romance', m: ["reir", "viaje"], p: ["Comedia romántica", "Noches de verano en Nueva York", "Él parece inalcanzable"], u: 'comedia-romantica-en-new-york' },
   { sku: 1933, n: "Romance de Historias Cruzadas", c: "Historias Cruzadas", g: 'romance', m: ["llorar", "pensar"], p: ["El pasado y el presente se cruzan", "Romance histórico y contemporáneo", "Un viaje de transformación"], u: 'romance-de-historias-cruzadas' },
   { sku: 3880, n: "Romance y una librería", c: "Romance y una Librería", g: 'romance', m: ["calma", "pensar"], p: ["Romance ligero", "Reflexiones en una librería", "Se siente como encontrar un hogar"], u: 'romance-y-una-libreria' },
   { sku: 4073, n: "Romantasy Mitología Asiática", c: "Mitología Asiática", g: 'romantasy', m: ["viaje", "vertigo"], p: ["Mitología asiática", "Dragones y magia", "“El monstruo que me hicieron”"], u: 'romantasy-mitologia-asiatica' },
@@ -46,7 +47,7 @@ const LIBROS = [
   { sku: 2540, n: "Romantasy Reyes y Sombras", c: "Reyes y Sombras", g: 'romantasy', m: ["vertigo", "viaje"], p: ["Magia y maldiciones", "Un gobernante que se vuelve sombra", "Reinos contra una diosa"], u: 'romantasy-reyes-y-sombras' },
   { sku: 1968, n: "Romantasy Mitología Nórdica", c: "Mitología Nórdica", g: 'romantasy', m: ["viaje", "vertigo"], p: ["Mitología nórdica", "Dioses y gigantes", "Slow burn y amor prohibido"], u: 'romantasy-mitologia-nordica' },
   { sku: 1977, n: "Romantasy Mitología Celta", c: "Mitología Celta", g: 'romantasy', m: ["viaje"], p: ["Mitología celta", "Slow burn", "“Incendiaste mi mundo”"], u: 'romantasy-mitologia-celta' },
-  { sku: 2629, n: "Fantasía Espacial y Romance", c: "Fantasía Espacial", g: 'romantasy', m: ["viaje", "vertigo"], p: ["Fantasía en una nave espacial", "Siete desconocidos", "Todo el universo los busca"], u: 'fantasia-espacial-y-romance' },
+  { sku: 2629, k: 'fantasia', n: "Fantasía Espacial y Romance", c: "Fantasía Espacial", g: 'romantasy', m: ["viaje", "vertigo"], p: ["Fantasía en una nave espacial", "Siete desconocidos", "Todo el universo los busca"], u: 'fantasia-espacial-y-romance' },
   { sku: 3971, n: "Thriller Psicológico en Mansión", c: "Thriller en Mansión", g: 'misterio', m: ["vertigo", "pensar"], p: ["Thriller psicológico", "Una gran mansión", "Una puerta que solo se cierra por fuera"], u: 'thriller-psicologico-en-mansion' },
   { sku: 3968, n: "Thriller Habitación Secreta", c: "Habitación Secreta", g: 'misterio', m: ["vertigo"], p: ["Thriller trepidante y retorcido", "Una habitación secreta", "Desapariciones"], u: 'thriller-habitacion-secreta' },
   { sku: 3962, n: "Thriller Sin Brújula Moral", c: "Sin Brújula Moral", g: 'misterio', m: ["vertigo"], p: ["Nadie tiene brújula moral", "Thriller de ritmo trepidante", "Giros inesperados"], u: 'thriller-sin-brujula-moral' },
@@ -58,8 +59,8 @@ const LIBROS = [
   { sku: 3883, n: "Cozy Misterio gatuno", c: "Misterio Gatuno", g: 'cozy', m: ["reir", "calma"], p: ["Cozy mystery divertido", "Al estilo de Agatha Christie", "Gato ayudante"], u: 'cozy-misterio-gatuno' },
   { sku: 2479, n: "Cozy Misterio Navideño Corto", c: "Navideño Corto", g: 'cozy', m: ["calma"], p: ["Cozy mystery navideño cortito", "Protagonista repostera", "Incluye recetas navideñas"], u: 'cozy-misterio-navideno-corto' },
   { sku: 2475, n: "Cozy Misterio Navideño", c: "Misterio Navideño", g: 'cozy', m: ["calma", "vertigo"], p: ["Cozy mystery con deliciosos cafés", "Espíritu navideño en peligro", "Algo enterrado en la nieve"], u: 'cozy-misterio-navideno' },
-  { sku: 1923, n: "En Inglés Cottagecore", c: "Cottagecore en Inglés", g: 'cozy', m: ["calma", "viaje"], p: ["Vida en la pradera", "Pan recién horneado", "Se siente como volver al hogar"], u: 'ficcion-historica-libro-vintage-4' },
-  { sku: 2686, n: "Romance GL Navideño", c: "GL Navideño", g: 'cozy', m: ["reir", "calma"], p: ["Comedia ligera y cozy", "Chica x chica en Navidad", "Citas falsas"], u: 'romance-gl-navideno' },
+  { sku: 1923, k: 'ingles', n: "En Inglés Cottagecore", c: "Cottagecore en Inglés", g: 'cozy', m: ["calma", "viaje"], p: ["Vida en la pradera", "Pan recién horneado", "Se siente como volver al hogar"], u: 'ficcion-historica-libro-vintage-4' },
+  { sku: 2686, n: "Romance GL Navideño", c: "GL Navideño", g: 'romance', m: ["reir", "calma"], p: ["Comedia ligera y cozy", "Chica x chica en Navidad", "Citas falsas"], u: 'romance-gl-navideno' },
   { sku: 2736, n: "Gótico de Terror Ilustrado Familiar", c: "Terror Ilustrado Familiar", g: 'gotico', m: ["vertigo"], p: ["Terror para toda la familia", "Cuento de hadas con un secreto oscuro", "Se lee en una sola tarde"], u: 'gotico-de-terror-ilustrado-familiar' },
   { sku: 2505, n: "Gótico Vampiros y Amor Prohibido", c: "Vampiros y Amor Prohibido", g: 'gotico', m: ["vertigo"], p: ["Vampiros", "Fantasía oscura", "“Fuiste mi castigo”"], u: 'gotico-vampiros-y-amor-prohibido' },
   { sku: 1995, n: "Gótico de Romance Victoriano", c: "Romance Victoriano", g: 'gotico', m: ["pensar"], p: ["Clásico de romance gótico", "Una mansión con secretos", "Slow burn victoriano"], u: 'gotico-de-romance' },
@@ -76,23 +77,54 @@ const LIBROS = [
   { sku: 1944, n: "Ficción Histórica de Romance en París", c: "Romance en París", g: 'historica', m: ["viaje", "pensar"], p: ["Moda de los años veinte", "París de otra época", "Personajes complejos"], u: 'ficcion-historica-de-romance-en-paris' },
   { sku: 550, n: "Ficción Histórica de Drama y Romance", c: "Drama y Ópera", g: 'historica', m: ["pensar"], p: ["Mundo artístico y ópera", "Hechos reales", "Poder femenino"], u: 'ficcion-historica-drama-romance' }
 ];
-LIBROS.forEach((l, i) => { l.id = i; });
+LIBROS.forEach((l, i) => { l.id = i; l.k = l.k || l.g; });
 
-// Los primeros cinco van de regalo en las citas de verdad. Los demás (con img) son accesorios de la tienda.
+// Portadas de la tienda (carpeta portadas/), cada una con su Patito. k: color de fondo
+const PORTADAS = {'romance': '#c28fa5', 'romcom': '#eab4cd', 'romantasy': '#91b6a5', 'fantasia': '#719d8a', 'misterio': '#2f7681', 'cozy': '#b69a83', 'gotico': '#6d2627', 'historica': '#2c5b98', 'ingles': '#cc9dcd'};
+
+// Cómo insinúan los clientes el regalo que les gustaría. Lo dicen de pasada, sin nombrarlo.
+// Sirve cualquier regalo de la misma familia (f); el favorito exacto del cliente deja propina.
+const FAMILIAS = {
+  caliente: { pide: ['Los lentes se me empañan en el primer capítulo, y es parte del encanto.', 'Lo empezaría a la hora de la once, sin apuro.', 'Leo con las dos manos ocupadas: una para el libro y la otra bien calentita.'], claro: 'Leo con algo caliente al lado.' },
+  frio:     { pide: ['Leo en el balcón, cuando la tarde está que arde.', 'Voy a una página, un sorbito, una página, un sorbito.', 'En verano leo hasta que se derriten los hielos.'], claro: 'Leo con algo helado para tomar.' },
+  marcar:   { pide: ['Anoche leí el mismo capítulo dos veces. Me di cuenta al final.', 'Mis libros tienen las esquinas un poco cansadas.', 'Me duermo a mitad de página y al otro día, ¿por dónde iba?'], claro: 'Siempre pierdo la página.' },
+  ambiente: { pide: ['Para leer apago la luz grande y dejo la pieza en penumbra.', 'Yo a los libros primero los huelo. No me mires así.', 'Preparo la pieza antes de leer, como si viniera visita.'], claro: 'Me gusta crear ambiente para leer.' },
+  dulce:    { pide: ['A mitad de capítulo siempre termino mirando la despensa.', 'Leer me da un huequito aquí, en la guatita.', 'Dejo miguitas entre las páginas. Perdón.'], claro: 'Leer me da antojo de algo dulce.' },
+  papel:    { pide: ['Mi cuaderno de lecturas me está quedando precioso.', 'Yo converso con los libros en los márgenes.', 'Anoto todo lo que leo, con fecha y colores.'], claro: 'Llevo un diario de lecturas.' },
+  llevar:   { pide: ['Lo leería en la micro, si logro sacarlo sin botar todo.', 'Mis libros salen a pasear más que yo, y se les nota.', 'Siempre ando con tres libros encima, por si acaso.'], claro: 'Llevo mis libros a todas partes.' },
+  tiempo:   { pide: ['Digo “cinco minutitos” y cuando levanto la vista, amaneció.', 'El otro día leí tanto que se me quemó el arroz.'], claro: 'Cuando leo, se me pasa la hora.' },
+  compania: { pide: ['Leo en voz alta, aunque en la casa nadie me conteste.', 'El sillón me queda grande cuando leo.', 'En los capítulos difíciles busco a quién abrazar.'], claro: 'Me gustaría leer con compañía blandita.' }
+};
+
+// Los que tienen pr: 0 van de regalo en las citas de verdad. Los que tienen img son accesorios de la tienda.
 const REGALOS = {
-  te:       { n: 'Tecito', pide: 'Yo leo siempre con una tacita humeante al lado.', pr: 0 },
-  stickers: { n: 'Stickers', pide: 'Me gusta decorar mi diario de lecturas.', pr: 0 },
-  vela:     { n: 'Velita', pide: 'Me encanta leer a la luz de una llamita.', pr: 0 },
-  esquina:  { n: 'Esquinero de corazón', pide: 'Doblo las esquinas de las hojas. Lo sé, lo sé. Necesito ayuda.', pr: 0 },
-  choco:    { n: 'Chocolatito', pide: 'Si leo con hambre me salto párrafos. Un dulcecito ayudaría.', pr: 0 },
-  marca:    { n: 'Marcapáginas Patito Lector', img: 'marca', pide: 'Siempre pierdo la página. Quisiera algo lindo para marcarla.', pr: 25 },
-  tejido:   { n: 'Marcapáginas Tarta de Frambuesa', img: 'tejido', pide: 'Me derriten las cositas tejidas, sobre todo si parecen un postre.', pr: 30 },
-  timer:    { n: 'Temporizador de Lectura', img: 'timer', pide: 'Digo “leo cinco minutos” y se me hace de noche. Necesito medir el tiempo.', pr: 35 },
-  taza:     { n: 'Taza Literaria', img: 'taza', pide: 'Se me quebró mi taza de leer. Fue un día triste.', pr: 40 },
-  vaso:     { n: 'Vaso Literario Matcha Lover', img: 'vaso', pide: 'Lo mío es leer con un matcha bien helado.', pr: 45 },
-  tote:     { n: 'Tote Bag Anti Social Book Club', img: 'tote', pide: 'Llevo los libros en los brazos y se me caen por el camino.', pr: 50 },
-  funda:    { n: 'Funda para Libro Osito', img: 'funda', pide: 'Se me rayan los libros en la mochila. Ojalá fueran abrigaditos.', pr: 55 },
-  patito:   { n: 'Patito Regalón', img: 'patito', pide: 'Me gustaría tener compañía en mi librero. Peludita, si se puede.', pr: 60 }
+  te:         { n: 'Tecito', f: 'caliente', pr: 0 },
+  stickers:   { n: 'Stickers', f: 'papel', pr: 0 },
+  vela:       { n: 'Velita', f: 'ambiente', pr: 0 },
+  esquina:    { n: 'Esquinero de corazón', f: 'marcar', pr: 0 },
+  choco:      { n: 'Chocolatito', f: 'dulce', pr: 0 },
+  clip:       { n: 'Clip de patito', f: 'marcar', pr: 0 },
+  tarjeta:    { n: 'Tarjeta de biblioteca', f: 'papel', pr: 0 },
+  destacador: { n: 'Destacador lila', f: 'papel', pr: 0 },
+  frutillita: { n: 'Dulce de frutilla', f: 'dulce', pr: 0 },
+  marca:      { n: 'Marcapáginas Patito Lector', f: 'marcar', img: 1, pr: 25 },
+  tejido:     { n: 'Marcapáginas Tarta de Frambuesa', f: 'marcar', img: 1, pr: 30 },
+  tejcafe:    { n: 'Marcapáginas Taza de Café', f: 'marcar', img: 1, pr: 30 },
+  spray:      { n: 'Home Spray Literario', f: 'ambiente', img: 1, pr: 30 },
+  termica:    { n: 'Funda Térmica Literaria', f: 'frio', img: 1, pr: 30 },
+  timer:      { n: 'Temporizador de Lectura', f: 'tiempo', img: 1, pr: 35 },
+  taza:       { n: 'Taza Literaria', f: 'caliente', img: 1, pr: 40 },
+  vaso:       { n: 'Vaso Literario Matcha Lover', f: 'frio', img: 1, pr: 45 },
+  cafe:       { n: 'Vaso Literario Café Lover', f: 'frio', img: 1, pr: 45 },
+  tote:       { n: 'Tote Bag Anti Social Book Club', f: 'llevar', img: 1, pr: 50 },
+  amor:       { n: 'Tote Bag Books Are My Love Language', f: 'llevar', img: 1, pr: 50 },
+  funda:      { n: 'Funda para Libro Osito', f: 'llevar', img: 1, pr: 55 },
+  huellita:   { n: 'Funda para Libro Huellita', f: 'llevar', img: 1, pr: 55 },
+  patito:     { n: 'Patito Regalón Fresa', f: 'compania', img: 1, pr: 60 },
+  ranita:     { n: 'Patito Regalón Ranita', f: 'compania', img: 1, pr: 60 },
+  honguito:   { n: 'Patito Regalón Honguito', f: 'compania', img: 1, pr: 60 },
+  positivo:   { n: 'Patito Positivo Literario', f: 'compania', img: 1, pr: 65 },
+  manta:      { n: 'Manta PopCorn', f: 'compania', img: 1, pr: 90 }
 };
 
 const PAPELES = {

@@ -122,7 +122,7 @@ dialog .in { padding: 24px 22px; display: grid; gap: 15px; } dialog .top { displ
 dialog .pie { padding: 0; } .foto { width: 100%; font-size: 16px; } #pistaT:empty { display: none; }
 .tira { display: flex; gap: 9px; overflow-x: auto; padding: 4px; margin: -8px -4px 0; } .tira button { flex: none; width: 70px; height: 70px; padding: 5px; border: 3px solid transparent; border-radius: 18px; background: #fff; } .tira button[aria-pressed=true] { border-color: var(--rosa2); } .tira img, .tira i { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 11px; }
 
-.visita { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; background: #fdeef5; border: 2px dashed var(--rosa2); border-radius: 20px; padding: 11px 15px 8px; line-height: 1.2; } .visita b { display: block; color: var(--rosa2); } .visita.club { background: #eaf4dc; border-color: #6c9a4c; } .visita.club b { color: #47702b; } .visita.reto { background: #efe8f9; border-color: #7a5a9e; } .visita.reto b { color: #644587; }
+.visita { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; background: #fdeef5; border: 2px dashed var(--rosa2); border-radius: 20px; padding: 11px 15px 8px; line-height: 1.2; } .visita b { display: block; color: var(--rosa2); } .visita.taza { background: #fdf0d8; border-color: #c98d56; } .visita.taza b { color: #8a4f22; } .visita.club { background: #eaf4dc; border-color: #6c9a4c; } .visita.club b { color: #47702b; } .visita.reto { background: #efe8f9; border-color: #7a5a9e; } .visita.reto b { color: #644587; }
 .caras { display: flex; flex: none; } .caras img { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #fff; background: var(--celeste); } .caras img + img { margin-left: -14px; }
 .placa.misterio { background: #5b4a80; color: #fff; }
 .dijo { display: flex; gap: 11px; align-items: center; } .dijo img { width: 46px; height: 46px; border-radius: 50%; background: var(--celeste); flex: none; } .dijo p { background: #fff; border-radius: 6px 18px 18px 18px; padding: 9px 14px 6px; line-height: 1.2; flex: 1; }
@@ -146,3 +146,23 @@ body[data-fase=ordena] .guia + .dice { display: none; }
 .cintas { flex-wrap: wrap; } .mono { flex: none; } .muestra { width: 42px; height: 42px; border-radius: 11px; flex: none; }
 .compra.cerrada { background: #fff9; } .compra.cerrada > .muestra, .compra.cerrada > svg, .compra.cerrada > img { opacity: .55; } .compra.cerrada small { color: var(--rosa2); }
 .mono { filter: drop-shadow(0 0 1px #6b4a3a88); }
+
+/* La firma del opening: acompaña la primera toma */
+#credito { position: absolute; left: 50%; top: calc(26px + var(--st)); translate: -50% 0; width: max-content; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 13px; margin: 0; background: var(--crema); color: var(--tinta); border-radius: 30px 34px 28px 32px; padding: 11px 24px 11px 13px; font-size: 17px; line-height: 1.25; box-shadow: 0 5px 0 #e4d2ad, 0 14px 26px #3a223055; animation: credito 5.4s both; }
+#credito[hidden], #cine.sale #credito { display: none; } #credito img { width: 62px; height: 62px; flex: none; } #credito b { display: block; font: 400 21px/1.2 'Croissant One', serif; color: var(--rosa2); }
+@keyframes credito { 0%, 6% { opacity: 0; transform: translateY(-12px); } 14%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (max-width: 480px) { #credito { padding: 10px 18px 10px 11px; gap: 10px; font-size: 14.5px; } #credito b { font-size: 18px; } #credito img { width: 52px; height: 52px; } }
+
+/* La barra de la cafetería */
+#gesto { position: fixed; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; } #gesto[hidden] { display: none; }
+.mano { touch-action: none; -webkit-user-select: none; user-select: none; } .mano.on { transform: translateY(3px); box-shadow: 0 1px 0 #7b3557; }
+.puntos { display: flex; gap: 6px; } .puntos i { flex: 1; height: 7px; border-radius: 4px; background: var(--crema2); } .puntos .si { background: #d9a3be; } .puntos .ya { background: var(--rosa2); }
+.medidor { height: 24px; border-radius: 13px; position: relative; background: linear-gradient(90deg, #a8d5e8 0 var(--a), #8fcb7f var(--a) var(--b), #f3b28a var(--b)); } .medidor i { position: absolute; left: 0; top: -5px; width: 12px; height: 34px; margin-left: -6px; border-radius: 8px; background: #7d3459; border: 3px solid #fff; }
+.avance { height: 12px; border-radius: 7px; background: var(--crema2); overflow: hidden; } .avance i { display: block; height: 100%; width: 0; border-radius: 7px; background: var(--rosa2); }
+.lleno { height: 22px; border-radius: 12px; background: var(--crema2); position: relative; margin: 2px 14px 24px 0; } .lleno i { display: block; height: 100%; border-radius: 12px; background: #b0713f; } .lleno b { position: absolute; top: -4px; height: 30px; border-left: 3px dashed #7d3459; } .lleno small { position: absolute; top: 31px; left: 0; transform: translateX(-50%); font-weight: 700; font-size: 14px; }
+.dos { display: flex; justify-content: space-between; gap: 12px; } .lienzo canvas { width: min(240px, 100%); display: block; margin: auto; border-radius: 50%; touch-action: none; }
+.recetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; } .receta { background: #fff; border-radius: 20px; padding: 12px 10px; display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; line-height: 1.15; } .receta svg { width: 84px; height: 78px; overflow: visible; } .receta small { color: var(--suave); font-size: 14px; } .receta.x { background: var(--crema2); } .receta.x span { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: #dcc7a0; color: #fff; font: 28px 'Croissant One', serif; margin: 8px 0; }
+.hallazgo { background: #fdeef5; border-radius: 26px; padding: 15px; display: grid; justify-items: center; text-align: center; gap: 3px; } .hallazgo small { font-size: 15px; font-weight: 700; color: var(--rosa2); } .hallazgo > b { font: 400 23px 'Croissant One', serif; } .hallazgo svg { width: 128px; height: 120px; overflow: visible; }
+.artes { display: flex; flex-wrap: wrap; gap: 10px; } .artes img { width: 84px; height: 84px; } .miarte { display: flex; align-items: center; gap: 13px; } .miarte img { width: 72px; height: 72px; flex: none; }
+.enlace:disabled { opacity: .45; }
+.receta svg, .barista svg, .hallazgo svg { filter: drop-shadow(0 0 1.5px #8a5b3a99); }

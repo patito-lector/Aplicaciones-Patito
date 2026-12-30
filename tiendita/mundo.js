@@ -1,7 +1,7 @@
 // El mundo en 3D: la tiendita, el jardín, Patito y los clientes.
 // juego.js le dice qué mostrar con Mundo.sync({...}); aquí no hay reglas del juego.
 const Mundo = (() => {
-  const nada = { sync() {}, vista() {}, libre() {}, volar(l, g, f) { f && f(); }, sacudir() {}, sellar(p, f) { f(); }, corazones() {}, retrato() { return ''; }, foto() { return null; }, alTocar: null, opening(f) { f(); } };
+  const nada = { sync() {}, vista() {}, libre() {}, volar(l, g, f) { f && f(); }, sacudir() {}, sellar(p, f) { f(); }, corazones() {}, retrato() { return ''; }, foto() { return null; }, alTocar: null, opening(f) { f(); }, arte() {}, vivo() {}, toca() { return null; }, punto() { return null; } };
   if (!window.THREE) return nada;
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z);
   T.ColorManagement.enabled = true;
@@ -379,6 +379,63 @@ MONO3[p.mono || 'clasico'](g, c);
     p.regalos.forEach((k, i) => { const r = G(.52 + (i ? .0 : 0), 0, i ? -.16 : .22); REG[k](r); r.scale.setScalar(1.05); if (i) r.position.x = -.58; r.position.z = i ? -.1 : .1; paqueteEn.add(r); });
   };
 
+  /* ---------- La barra de la cafetería ---------- */
+const Bola = (...a) => B(...a);
+  let barra = null; const haz = () => {
+    const g = G(0, TAPA, .72); puesto.add(g); const B = barra = { g, v: 0, giro: 0, calor: 0, infu: 0, alto: 0, espuma: 0, echa: false, fuego: false, q: 0 }, metal = mat('#e7a55f', { metalness: .45, roughness: .3 }), loza = mat('#fffaf2', { emissive: '#fff0e0', emissiveIntensity: .22, roughness: .35 }), vid = mat('#dff2f7', { transparent: true, opacity: .34, roughness: .1, depthWrite: false }), LIQ = B.liq = new T.MeshStandardMaterial({ color: '#5d3a26', roughness: .3 });
+    M(g, caja(1.5, .03, .62, .015), '#c98d56', 0, .012, 0);
+    // La taza de vidrio, para ver hasta dónde llega
+    const t = B.taza = G(0, .025, .06); t.scale.setScalar(1.3); g.add(t); M(t, cil(.25, .21, .02, 40), '#f3a9c6', 0, .012, 0); M(t, new T.CylinderGeometry(.17, .125, .26, 44, 1, true), new T.MeshStandardMaterial({ color: '#f4fbff', transparent: true, opacity: .36, side: 2, roughness: .1, depthWrite: false }), 0, .155, 0, { s: false }); M(t, aro(.17, .009), loza, 0, .285, 0, { r: [1.57, 0, 0] }); M(t, cil(.128, .115, .02, 40), loza, 0, .03, 0); M(t, aro(.07, .018), loza, .2, .16, 0, { e: [.85, 1, 1] });
+    B.rayas = G(); t.add(B.rayas); [.5, .74, .94].forEach(v => M(B.rayas, aro(.125 + .045 * (v * .235 + .015) / .26 + .004, .0028), '#7d3459', 0, .04 + v * .235, 0, { r: [1.57, 0, 0], s: false }));
+    B.cuerpo = M(t, new T.CylinderGeometry(1, 1, 1, 40), LIQ, 0, .1, 0, { s: false }); B.tapa = M(t, new T.CircleGeometry(1, 48), new T.MeshStandardMaterial({ roughness: .5 }), 0, .1, 0, { r: [-1.57, 0, 0], s: false }); B.top = G(); t.add(B.top);
+    const tx = new T.CanvasTexture(document.createElement('canvas')); B.tx = tx; B.pinta = new T.MeshStandardMaterial({ map: tx, roughness: .55 });
+    // Remolino de la espuma al batir
+    B.rem = M(t, new T.CircleGeometry(1, 48), new T.MeshStandardMaterial({ roughness: .5, transparent: true, map: tela(256, 256, (x, w) => { x.clearRect(0, 0, w, w); x.strokeStyle = '#ffffff'; x.lineCap = 'round'; x.lineWidth = 11; for (let a = 0; a < 3; a++) { x.beginPath(); for (let i = 0; i < 70; i++) { const r = 8 + i * 1.6, h = i * .12 + a * 2.1; x.lineTo(w / 2 + Math.cos(h) * r, w / 2 + Math.sin(h) * r); } x.stroke(); } }) }), 0, .22, 0, { r: [-1.57, 0, 0], s: false });
+    B.varilla = G(0, .22, 0); t.add(B.varilla); { const v = G(.07, 0, 0); v.rotation.z = -.3; B.varilla.add(v); M(v, cil(.011, .011, .36, 10), metal, 0, .2, 0); rejas(v); }
+    function rejas(v) { M(v, aro(.035, .006), metal, 0, .02, 0, { e: [1, 1.5, 1] }); M(v, aro(.035, .006), metal, 0, .02, 0, { e: [1, 1.5, 1], r: [0, 1.57, 0] }); M(v, cap(.02, .07), '#d28dae', 0, .4, 0); }
+    // Tetera y chorro
+    const te = B.tetera = G(.3, .72, .06); te.scale.setScalar(1.1); g.add(te); Bola(te, metal, 0, 0, 0, .2, .17, .2); M(te, cil(.12, .14, .04, 28), metal, 0, .15, 0); Bola(te, '#5b3a2a', 0, .2, 0, .03); M(te, tubo([V(-.15, -.03, 0), V(-.26, .03, 0), V(-.3, .14, 0), V(-.36, .16, 0)], .028), metal); M(te, aro(.13, .018, 3.3), '#5b3a2a', .12, .1, 0, { r: [0, 0, -.9] }); B.chorro = M(g, cil(.017, .015, 1, 12), LIQ, 0, .4, .06, { s: false });
+    // Cocinilla con su ollita
+    const co = barra.cocina = G(0, .03, .04); co.scale.setScalar(1.35); g.add(co); M(co, cil(.19, .21, .07, 30), '#5a4a52', 0, .035, 0); barra.llamas = G(0, .07, 0); co.add(barra.llamas); for (let i = 0; i < 10; i++) M(barra.llamas, cono(.026, .1, 8), mat(i % 2 ? '#f7a23c' : '#69b8df', { emissive: i % 2 ? '#f07a1c' : '#2a86c4', emissiveIntensity: .6 }), Math.cos(i * .628) * .11, .05, Math.sin(i * .628) * .11, { s: false }); M(co, new T.CylinderGeometry(.15, .13, .19, 34, 1, true), new T.MeshStandardMaterial({ color: '#e79ab9', side: 2, roughness: .4 }), 0, .27, 0); M(co, cil(.13, .13, .012, 34), '#e79ab9', 0, .18, 0); M(co, aro(.15, .01), '#fff6e6', 0, .365, 0, { r: [1.57, 0, 0] }); barra.olla = M(co, cil(.142, .142, .012, 34), LIQ, 0, .325, 0, { s: false }); M(co, cap(.02, .19), '#5b3a2a', .27, .32, 0, { r: [0, 0, 1.57] }); barra.burb = G(0, .335, 0); co.add(barra.burb); for (let i = 0; i < 9; i++) Bola(barra.burb, mat('#ffffff', { transparent: true, opacity: .7 }), Math.cos(i * 2.4) * (.02 + i * .012), 0, Math.sin(i * 2.4) * (.02 + i * .012), .016);
+    // Molinillo
+    const mo = barra.molino = G(0, .03, .04); mo.scale.setScalar(1.55); g.add(mo); M(mo, caja(.3, .22, .26, .02), '#b0713f', 0, .11, 0); M(mo, caja(.34, .03, .3, .012), MAD, 0, .225, 0); M(mo, caja(.16, .08, .02, .008), '#8a5432', 0, .08, .135); Bola(mo, '#f5c518', 0, .08, .15, .016); M(mo, new T.SphereGeometry(.12, 28, 12, 0, 6.3, 1.57, 1.57), metal, 0, .35, 0); M(mo, aro(.12, .01), metal, 0, .35, 0, { r: [1.57, 0, 0] }); for (let i = 0; i < 18; i++) Bola(mo, i % 3 ? '#5d3a26' : '#7a4a30', Math.cos(i * 2.4) * .024 * Math.sqrt(i), .345, Math.sin(i * 2.4) * .024 * Math.sqrt(i), .024, .016, .018); barra.mani = G(0, .37, 0); mo.add(barra.mani); M(barra.mani, cil(.012, .012, .09, 8), metal, 0, .04, 0); M(barra.mani, cap(.013, .2), metal, .1, .085, 0, { r: [0, 0, 1.57] }); M(barra.mani, cil(.013, .013, .07, 8), metal, .2, .12, 0); Bola(barra.mani, '#d95763', .2, .165, 0, .034);
+    // Bolsita de té
+    const bo = barra.bolsa = G(0, .025, .06); g.add(bo); M(bo, caja(.12, .15, .02, .008), '#f6ead2', 0, .3, 0); M(bo, caja(.09, .1, .024, .006), '#a5622f', 0, .285, 0); M(bo, cil(.004, .004, .32, 5), '#fff', 0, .53, 0); M(bo, caja(.1, .08, .008, .003), '#d28dae', 0, .72, 0);
+    // Tarros: las cuatro bebidas, y las leches con los terrones
+    const tarro = (p, x, z, k, clave, tapa, f) => { const j = G(x, .027, z); j.scale.setScalar(k); p.add(j); f(j); M(j, cil(.12, .12, .27, 28), vid, 0, .14, 0, { s: false }); M(j, cil(.125, .125, .045, 28), tapa, 0, .3, 0); Bola(j, tapa, 0, .345, 0, .03); const h = M(j, cil(.17, .17, .42, 10), mat('#ffffff', { transparent: true, opacity: 0, depthWrite: false }), 0, .18, 0, { s: false }); h.clave = clave; j.clave = clave; return j; };
+    const grano = (j, n, c, r) => { for (let i = 0; i < n; i++) Bola(j, c[i % c.length], Math.cos(i * 2.4) * .075, .03 + Math.floor(i / 6) * .035, Math.sin(i * 2.4) * .075, r, r * .75, r * .85); M(j, cil(.075, .075, n / 6 * .035, 16), c[0], 0, n / 12 * .035 + .01, 0); };
+    barra.latas = G(); g.add(barra.latas); tarro(barra.latas, -.54, .06, 1.12, 'bebe:cafe', '#a5622f', j => grano(j, 36, ['#5d3a26', '#7a4a30'], .03)); tarro(barra.latas, -.18, .06, 1.12, 'bebe:te', '#7cc6a2', j => grano(j, 34, ['#6b8f47', '#8a6a34', '#b8662a'], .026)); tarro(barra.latas, .18, .06, 1.12, 'bebe:choco', '#d95763', j => { M(j, cil(.108, .108, .19, 24), '#7a4326', 0, .11, 0); Bola(j, '#7a4326', 0, .2, 0, .1, .035, .1); }); tarro(barra.latas, .54, .06, 1.12, 'bebe:blanca', '#69b8df', j => M(j, cil(.108, .108, .2, 24), '#fffdf6', 0, .115, 0));
+    barra.extra = G(); g.add(barra.extra); tarro(barra.extra, .55, .08, 1, 'azucar:1', '#f5c518', j => { for (let i = 0; i < 24; i++) M(j, caja(.045, .045, .045, .008), '#fff', Math.cos(i * 2.4) * .065, .035 + Math.floor(i / 6) * .05, Math.sin(i * 2.4) * .065, { r: [i, i, 0] }); });
+    [['vaca', -.62, '#a8d5e8', '#fffdf6'], ['avena', -.45, '#e6c48c', '#efdcb8'], ['almendra', -.62, '#e9b7a0', '#f3e2cc']].forEach(([k, x, c, l], i) => { const j = G(x, .027, [-.16, .02, .19][i]); j.clave = 'leche:' + k; j.scale.setScalar(.95); barra.extra.add(j); M(j, cil(.065, .085, .2, 28), c, 0, .1, 0); M(j, cil(.057, .057, .01, 28), l, 0, .2, 0); M(j, aro(.05, .013), c, -.095, .11, 0); M(j, caja(.07, .05, .01, .004), '#fff8ea', 0, .1, .078); });
+    barra.galleta = G(0, .03, .05); g.add(barra.galleta); M(barra.galleta, cil(.3, .24, .03, 40), loza, 0, .015, 0); M(barra.galleta, cil(.215, .215, .05, 40), '#c98d4c', 0, .055, 0); barra.gtapa = M(barra.galleta, new T.CircleGeometry(.212, 56), barra.pinta, 0, .0815, 0, { r: [-1.57, 0, 0], s: false });
+    barra.brillos = G(); g.add(barra.brillos); for (let i = 0; i < 12; i++) { const a = i * .524, d = .36 + i % 3 * .08; M(barra.brillos, cono(.024, .055, 5), brillo, Math.cos(a) * d, .34 + Math.sin(a) * d * .8, -.12, { s: false, r: [0, 0, a] }); }
+  };
+  // Lo que va encima de la bebida
+  const TOPES = (() => { const nube = g => { for (let i = 0; i < 9; i++) Bola(g, '#fffaf2', Math.cos(i * 2.4) * .08 * (i > 5 ? .4 : 1), .02 + (i > 5 ? .055 : 0), Math.sin(i * 2.4) * .08 * (i > 5 ? .4 : 1), .06); }; return { nada() {}, crema: nube,
+    canela: g => { for (let i = 0; i < 34; i++) Bola(g, '#a5521f', Math.cos(i * 2.4) * .022 * Math.sqrt(i), .004, Math.sin(i * 2.4) * .022 * Math.sqrt(i), .006); M(g, cil(.013, .013, .26, 10), '#a5622f', .09, .07, -.03, { r: [.2, 0, -.7] }); },
+    malva: g => { for (let i = 0; i < 9; i++) M(g, caja(.055, .045, .05, .015), i % 2 ? '#fbd3df' : '#fff', Math.cos(i * 2.4) * .034 * Math.sqrt(i), .015 + i % 3 * .012, Math.sin(i * 2.4) * .034 * Math.sqrt(i), { r: [.2 * i, i, .1] }); },
+    limon: g => { M(g, cil(.075, .075, .014, 28), '#f5d327', .14, .06, .03, { r: [1.4, 0, .4] }); M(g, cil(.062, .062, .017, 28), '#fff3a8', .14, .06, .03, { r: [1.4, 0, .4] }); }, menta: g => [0, 1.5, 3, 4.6].forEach((a, i) => Bola(g, i % 2 ? '#5fa652' : '#76bd68', Math.cos(a) * .035, .025, Math.sin(a) * .035, .05, .012, .028, { r: [0, -a, .35] })),
+    frutilla: g => { nube(g); M(g, cono(.045, .085, 16), '#d9304a', 0, .145, .02, { r: [3.14, 0, .2] }); for (let i = 0; i < 5; i++) Bola(g, '#6b8f47', Math.cos(i * 1.26) * .024, .19, .02 + Math.sin(i * 1.26) * .024, .02, .007, .013); }, miel: g => { M(g, tubo([V(-.08, .008, .02), V(-.03, .008, .07), V(.03, .008, 0), V(.08, .008, .05)], .009), '#f2a922'); M(g, cil(.008, .008, .24, 8), MAD3, .1, .12, -.02, { r: [0, 0, -.5] }); [0, .02, .04].forEach(y => Bola(g, '#f2a922', .045 + y * .5, .02 + y, -.02, .032, .012, .032)); },
+    lavanda: g => [-.05, 0, .05].forEach((x, i) => { const r = G(x, 0, 0); r.rotation.z = -x * 5; g.add(r); M(r, cil(.004, .004, .2, 5), '#6b8f47', 0, .09, 0); for (let k = 0; k < 7; k++) Bola(r, i % 2 ? '#a98bdc' : '#8f6fd0', k % 2 ? .012 : -.012, .1 + k * .016, 0, .016); }), galleta: g => { M(g, cil(.09, .09, .02, 28), '#dca460', .11, .06, 0, { r: [1.35, 0, .5] }); [[.09, .09], [.14, .05], [.1, .03]].forEach(([x, y]) => Bola(g, '#6b3f26', x, y, .015, .013)); }, caramelo: g => { nube(g); M(g, tubo([V(-.1, .05, .06), V(-.05, .1, .05), V(0, .07, .085), V(.04, .115, .03), V(.1, .05, .05)], .009), '#c9771f'); } }; })();
+  const enBarra = s => {
+    if (!s) { if (barra) barra.g.visible = false; return; } if (!barra) haz(); const B = barra, p = s.p; B.g.visible = true; B.p = p; B.v = s.v; B.liq.color.set(s.color || '#5d3a26'); if (!s.b) B.liq.color.set('#5d3a26'); B.hecho = s.hecho; if (p !== B.antes) { B.antes = p; B.echa = B.fuego = false; B.calor = B.infu = B.espuma = 0; B.q = p === 'sirve' ? 0 : 1; }
+    B.latas.visible = p === 'elige'; B.latas.children.forEach(j => { const si = j.clave === 'bebe:' + s.b; if (si && !j.si) { const y = .027; tw(.4, t => { j.position.y = y + Math.sin(t * Math.PI) * .12; }); } j.si = si; j.scale.setScalar(si ? 1.25 : 1.12); });
+    B.molino.visible = p === 'muele'; B.cocina.visible = p === 'calienta'; B.bolsa.visible = p === 'infusiona'; B.tetera.visible = p === 'sirve'; B.extra.visible = p === 'arma'; B.taza.visible = !['elige', 'muele', 'calienta'].includes(p) && !(p === 'arte' && s.galleta); B.galleta.visible = p === 'arte' && s.galleta; B.varilla.visible = B.rem.visible = p === 'bate'; B.rayas.visible = p === 'sirve'; B.brillos.visible = p === 'fin';
+    B.liqV = p === 'bate' ? .8 : p === 'infusiona' ? .85 : null; B.rem.material.color.set(s.b === 'blanca' ? '#e3b98c' : '#f2dcc0'); if (p === 'infusiona') B.liq.color.set('#f3e2c0');
+    if (B.toque !== s.toque) { B.toque = s.toque; B.top.clear(); if (s.toque) { TOPES[s.toque](B.top); if (p === 'arma') tw(.45, t => { B.cae = (1 - rebote(t)) * .4; }); } } B.top.visible = p === 'arma' || p === 'fin' || (p === 'arte' && ['limon', 'galleta'].includes(s.toque));
+    if (B.tx.image !== s.lienzo) { B.tx.image = s.lienzo; } B.tx.needsUpdate = true; const foto = p === 'arte' && !s.galleta || (p === 'fin' && !s.galleta && !['crema', 'frutilla', 'caramelo', 'malva'].includes(s.toque)); B.lisa = B.lisa || B.tapa.material; B.tapa.material = foto ? B.pinta : B.lisa; if (!foto) B.lisa.color.copy(B.liq.color).lerp(new T.Color('#fff3de'), .18);
+    if (p === 'arma' && (s.dulce > (B.dulce || 0) || (s.leche !== B.leche && s.leche && s.leche !== 'sola'))) { const terron = s.dulce > (B.dulce || 0), o = terron ? M(B.g, caja(.05, .05, .05, .008), '#fff', 0, 0, .06) : M(B.g, cil(.016, .013, .4, 10), { vaca: '#fffdf6', avena: '#efdcb8', almendra: '#f3e2cc' }[s.leche], 0, .5, .06); tw(terron ? .5 : .8, t => { if (terron) { o.position.set(.5 * (1 - t), .3 + Math.sin(t * Math.PI) * .32 - t * .02, .06); o.rotation.set(t * 5, t * 3, 0); } else o.scale.set(1 - t * .4, t < .7 ? 1 : (1 - t) / .3 + .01, 1); }, () => o.removeFromParent()); }
+    B.dulce = s.dulce; B.leche = s.leche;
+  };
+  const viveBarra = dt => {
+    const B = barra; if (!B || !B.g.visible) return; const k = 1 - Math.exp(-dt * 9), v = B.liqV ?? Math.min(1, B.v), y = .04 + v * .235, r = q => .125 + .045 * (q - .025) / .26 - .004; B.cuerpo.visible = B.tapa.visible = v > .01; B.cuerpo.scale.set(r((.04 + y) / 2), Math.max(.001, y - .04), r((.04 + y) / 2)); B.cuerpo.position.y = (y + .04) / 2; B.tapa.scale.setScalar(r(y)); B.tapa.position.y = y + .001; B.rem.scale.setScalar(r(y)); B.rem.position.y = y + .003; B.top.position.y = y + (B.cae || 0);
+    B.varilla.rotation.y = -B.giro; B.varilla.position.y = y; B.rem.rotation.z = B.giro * .6; B.mani.rotation.y = -B.giro;
+    B.llamas.scale.y = .35 + (B.fuego ? 1 : 0) + B.calor * .6 + Math.sin(tiempo * 22) * .08; B.burb.children.forEach((b, i) => { const a = Math.max(0, B.calor - .35) * 1.6; b.scale.setScalar(Math.max(.001, (.5 + Math.abs(Math.sin(tiempo * (3 + i % 4) + i)) * .8) * a * .016)); });
+    B.bolsa.position.y = .13 + B.alto * .08 + (B.hecho ? .1 : 0); if (B.p === 'infusiona') B.liq.color.set('#f3e2c0').lerp(new T.Color('#b8662a'), B.hecho ? 1 : Math.min(1, B.infu)), B.lisa.color.copy(B.liq.color);
+    B.q += ((B.echa ? 1 : 0) - B.q) * k; B.tetera.rotation.z = B.q * .62; B.tetera.position.set(.34 + B.q * -.03, .74 - B.q * .04, .06); const alto = B.taza.position.y + y * 1.3, c = B.chorro; c.visible = B.p === 'sirve' && B.echa && B.q > .7; if (c.visible) { B.tetera.updateMatrixWorld(); const b = B.g.worldToLocal(B.tetera.localToWorld(V(-.37, .155, 0))); c.position.set(b.x, (b.y + alto) / 2, .06); c.scale.y = Math.max(.01, b.y - alto); }
+    if (B.p === 'fin') B.brillos.rotation.z = Math.sin(tiempo) * .1;
+  };
+
   /* ---------- Animación ---------- */
   const tws = [];
   const tw = (dur, f, fin) => { if (quieto) { f(1); fin && fin(); return; } tws.push({ t: 0, dur, f, fin }); };
@@ -423,7 +480,7 @@ MONO3[p.mono || 'clasico'](g, c);
     animar(g, feliz); cli.feliz = feliz;
   };
 
-  const VISTAS = { titulo: { t: [0, 1.05, -1], w: 7, h: 5, el: .56, a: 0 }, orden: { t: [0, .85, -.75], w: 7.5, h: 4.1, el: .5, a: 0 }, ordenG: { t: [0, .85, -.7], w: 8.6, h: 4.2, el: .5, a: 0 }, ordenX: { t: [0, .85, -.5], w: 10, h: 4.3, el: .5, a: 0 }, decora: { t: [0, 1, .3], w: 9.8, h: 5.6, el: .5, a: 0 }, cafe: { t: [-1.45, .78, 1.9], w: 3.4, h: 2.3, el: .32, a: .06 }, grupo: { t: [.55, .8, 1.2], w: 4.4, h: 2.7, el: .24, a: .05 }, atiende: { t: [.1, .75, .25], w: 4.4, h: 3.2, el: .38, a: .05 }, empaca: { t: [0, 1.12, .8], w: 3, h: 1.5, el: .3, a: .04 }, entrega: { t: [.2, .8, .7], w: 3.7, h: 2.2, el: .3, a: .08 }, noche: { t: [0, 1.15, -1.1], w: 7.4, h: 4.6, el: .52, a: -.06 }, nocheG: { t: [0, 1.15, -1], w: 9, h: 4.8, el: .52, a: -.06 } };
+  const VISTAS = { titulo: { t: [0, 1.05, -1], w: 7, h: 5, el: .56, a: 0 }, orden: { t: [0, .85, -.75], w: 7.5, h: 4.1, el: .5, a: 0 }, ordenG: { t: [0, .85, -.7], w: 8.6, h: 4.2, el: .5, a: 0 }, ordenX: { t: [0, .85, -.5], w: 10, h: 4.3, el: .5, a: 0 }, decora: { t: [0, 1, .3], w: 9.8, h: 5.6, el: .5, a: 0 }, barra: { t: [0, 1.14, .74], w: 1.62, h: 1, el: .34, a: 0 }, barraA: { t: [0, 1.08, .74], w: 1.4, h: .95, el: .62, a: 0 }, arte: { t: [0, 1.03, .78], w: .64, h: .64, el: 1.3, a: 0 }, cafe: { t: [-1.45, .78, 1.9], w: 3.4, h: 2.3, el: .32, a: .06 }, grupo: { t: [.55, .8, 1.2], w: 4.4, h: 2.7, el: .24, a: .05 }, atiende: { t: [.1, .75, .25], w: 4.4, h: 3.2, el: .38, a: .05 }, empaca: { t: [0, 1.12, .8], w: 3, h: 1.5, el: .3, a: .04 }, entrega: { t: [.2, .8, .7], w: 3.7, h: 2.2, el: .3, a: .08 }, noche: { t: [0, 1.15, -1.1], w: 7.4, h: 4.6, el: .52, a: -.06 }, nocheG: { t: [0, 1.15, -1], w: 9, h: 4.8, el: .52, a: -.06 } };
   const VITRINA = { titulo: { t: [0, 1.75, -3], w: 7.6, h: 5, el: .12, a: -.18 }, orden: { t: [0, 1.25, -1], w: 7.6, h: 4.6, el: .36, a: 0 }, ordenG: { t: [0, 1.25, -1], w: 8.8, h: 4.7, el: .36, a: 0 }, ordenX: { t: [0, 1.25, -.8], w: 10, h: 4.9, el: .36, a: 0 }, decora: { t: [0, 1.3, 0], w: 9.8, h: 6, el: .38, a: 0 }, noche: { t: [0, 1.5, -1.4], w: 7.6, h: 5.2, el: .3, a: 0 }, nocheG: { t: [0, 1.5, -1.4], w: 8.8, h: 5.4, el: .3, a: 0 } };
   const ca = { t: V(0, 1, -1), w: 11, h: 8, el: .7, a: .3, x: 0, y: 0, fw: 1, fh: 1 }; let meta = VISTAS.titulo, lib = null, inicio = true;
   let W = 0, H = 0;
@@ -471,7 +528,7 @@ MONO3[p.mono || 'clasico'](g, c);
   const cuida = dt => { if (nivel > 2 || window.CALIDAD_FIJA || tiempo < 4 || peli) return; lenta += dt; if (++muestras < 60) return; const m = lenta / muestras; lenta = muestras = 0; if (m < .042) return; nivel++; if (nivel === 3) { sol.castShadow = false; } medir(); };
   const rj = new T.Clock(); let tiempo = 0;
   const cuadro = () => {
-    requestAnimationFrame(cuadro); const dt = Math.min(.1, rj.getDelta()); if (document.hidden) return; tiempo += dt; cuida(dt); if (!quieto) { if (decos.voladores) decos.voladores.children.forEach((l, i) => { l.position.y = l.y0 + Math.sin(tiempo * .9 + i * 1.7) * .09; l.alas.forEach((a, k) => a.rotation.y = (k ? -1 : 1) * (.45 + Math.sin(tiempo * 3 + i) * .3)); }); if (decos.columpio) decos.columpio.vaiven.rotation.x = Math.sin(tiempo * 1.3) * .13; } if (lugar3) lugar3.mueve(tiempo, dt); if (ev3) ev3.mueve(tiempo, dt);
+    requestAnimationFrame(cuadro); const dt = Math.min(.1, rj.getDelta()); if (document.hidden) return; tiempo += dt; cuida(dt); viveBarra(dt); if (!quieto) { if (decos.voladores) decos.voladores.children.forEach((l, i) => { l.position.y = l.y0 + Math.sin(tiempo * .9 + i * 1.7) * .09; l.alas.forEach((a, k) => a.rotation.y = (k ? -1 : 1) * (.45 + Math.sin(tiempo * 3 + i) * .3)); }); if (decos.columpio) decos.columpio.vaiven.rotation.x = Math.sin(tiempo * 1.3) * .13; } if (lugar3) lugar3.mueve(tiempo, dt); if (ev3) ev3.mueve(tiempo, dt);
     for (let i = tws.length - 1; i >= 0; i--) { const w = tws[i]; w.t += dt / w.dur; w.f(Math.min(1, w.t)); if (w.t >= 1) { tws.splice(i, 1); w.fin && w.fin(); } }
     const k = quieto || inicio ? 1 : 1 - Math.exp(-dt * 3.2); inicio = false; const L = (a, b) => a + (b - a) * k;
     if (!peli) {
@@ -496,6 +553,10 @@ MONO3[p.mono || 'clasico'](g, c);
 
   const fotos = {};
   const api = {
+    tres: true, arte() { if (barra) barra.tx.needsUpdate = true; }, vivo(o) { if (barra) Object.assign(barra, o); },
+    // Qué tarro se tocó, y en qué parte de la espuma va el dedo
+    toca(x, y) { if (!barra) return null; rayo.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), cam); const g = barra.latas.visible ? barra.latas : barra.extra, h = rayo.intersectObject(g, true)[0]; let o = h && h.object; while (o && !o.clave) o = o.parent; return o ? o.clave : null; },
+    punto(x, y) { if (!barra) return null; rayo.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), cam); const h = rayo.intersectObject(barra.galleta.visible ? barra.gtapa : barra.tapa)[0]; return h ? [h.uv.x, 1 - h.uv.y] : null; },
     corta, opening(fin, velo, suena) { if (!lugar3 || quieto) { fin(); return; } peli = { t: 0, fin, velo, suena }; puesto.visible = false; [[-.9, 2.3, -.9], [1.6, 2.3, -1.4], [-1.2, 1.8, 1.6]].forEach((p, i) => focos[i].position.set(p[0], p[1], p[2] + FONDO)); },
     get peli() { return peli; },
     alTocar: null, alSellar: null, tocable: false, sellando: false, sellar,
@@ -516,7 +577,7 @@ MONO3[p.mono || 'clasico'](g, c);
       for (const k in decos) decos[k].visible = !((s.grupo || s.paquete || s.cliente || s.rincon) && ['c', 'd'].includes((s.sitios || {})[k]));
       if (decos.luces) decos.luces.scale.y = lugar3 ? 1.24 : 1; // sobre el letrero, no delante
       api.listo = true; enMesa(s.libro, s.portada); cliente(s.cliente, s.feliz); animar(patito, !!s.feliz || s.patitoFeliz);
-      const fp = JSON.stringify(s.paquete || 0); if (fp !== api.fp) { api.fp = fp; armar(s.paquete); pila.visible = !s.paquete; }
+      const fp = JSON.stringify(s.paquete || 0); if (fp !== api.fp) { api.fp = fp; armar(s.paquete); } enBarra(s.barra); pila.visible = !s.paquete && !s.barra;
     },
     // La tiendita tal como está, en un canvas aparte, para la tarjeta
     foto(w, h) {

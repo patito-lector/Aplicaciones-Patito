@@ -50,7 +50,7 @@ gustos y envuelves cada libro como una cita a ciegas, con pistas y regalos liter
 - `tarjeta.js`: dibuja la imagen para compartir en Instagram, en formato historia y publicación.
 - `historias.js`: las historias de los clientes, por capítulos. El club de lectura, la cita del día, la decoración y la guía del primer día están en `juego.js` (`MODOS` y `guia`).
 - `textos.js`: todas las voces: pistas alternativas de cada cita, saludos, frases y pedidos de la cafetería.
-- `cafe.js`: el juego de preparar café, té y chocolate, y la ventana de música y calma.
+- `cafe.js`: la barra de la cafetería (minijuegos, servir, arte en la espuma, recetario secreto) y la ventana de música y calma.
 - `musica.js`: compone y toca la música de cada lugar, sin archivos de audio. Los pedidos especiales (`ENCARGOS`) y el álbum (`STICKERS`) están en `datos.js`.
 - `portadas/`: las portadas de la tienda y el Patito de cada género. `img/`: fotos de los accesorios. `logo.js`: el logo, incrustado para el delantal y los paquetes.
 - `juego.js`: reglas y pantallas. `mundo.js`: la escena 3D. `dibujos.js`: iconos. `estilo.css`: estilos.

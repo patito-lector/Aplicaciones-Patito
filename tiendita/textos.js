@@ -208,3 +208,35 @@ const RINCON = {
 
 const YA_SABES = ['Lo demás ya lo tienes anotado en tu libreta.', 'De regalito, tú ya me conoces.', '¿Y lo que siempre me encanta? Eso también.', 'Agrégale mi debilidad de siempre.', 'Lo otro no te lo digo: a ver si te acuerdas.'];
 const LLEGA_ENCARGO = ['Hola. Vengo por algo un poco distinto.', 'Esta vez el libro no es para mí.', 'Traigo un encargo delicado. ¿Tienes un minuto?', 'Necesito tu ayuda con alguien especial.', 'Hoy vengo con una misión.', 'Vengo a pedirte un favor, y de los lindos.'];
+
+/* ---------- La barra: bebida nueva, toques nuevos y el recetario secreto ---------- */
+TAZA.bebida.blanca = { n: 'Leche tibia', c: '#fff1dc', pide: ['Una leche tibia, como en pijama.', 'Algo blanquito y calentito, sin cafeína.', 'Una lechecita tibia, que hoy duermo temprano.'] };
+Object.assign(TAZA.toque, {
+  frutilla: { n: 'Crema y frutilla', pide: ['Con una nube rosada y su frutilla.', 'Y arriba, crema con esa fruta roja de pintitas.'] },
+  miel: { n: 'Miel', pide: ['Con eso dorado que hacen las abejas.', 'Con un hilito de miel.'] },
+  lavanda: { n: 'Lavanda', pide: ['Con esas florcitas moradas que dan sueño.', 'Con una ramita de lavanda.'] },
+  galleta: { n: 'Galletita', pide: ['Con una galletita asomada al borde.', 'Y algo crujiente para mojar.'] },
+  caramelo: { n: 'Caramelo', pide: ['Con hilitos de caramelo.', 'Y encima, eso pegajoso que hacía mi abuela con azúcar.'] }
+});
+VAN.cafe.push('caramelo'); VAN.te.push('miel', 'lavanda'); VAN.choco.push('frutilla', 'galleta'); VAN.blanca = ['miel', 'canela', 'galleta', 'lavanda', 'frutilla'];
+// b: bebida, t: toque, l: leche (si importa). pista: lo que se ve antes de descubrirla y lo que dice un cliente antojado.
+const RECETAS = {
+  abrigo:   { n: 'Choco abrigo', b: 'choco', t: 'crema', d: 'Se toma con bufanda, aunque sea verano.', pista: 'algo con cacao y un copete blanco' },
+  otono:    { n: 'Café de otoño', b: 'cafe', t: 'canela', d: 'Suena a hojas secas y a primer capítulo.', pista: 'algo que despierte y huela a otoño' },
+  sol:      { n: 'Sol de invierno', b: 'te', t: 'limon', d: 'Una ventana con sol, pero líquida.', pista: 'una infusión con algo amarillo' },
+  nube:     { n: 'Nube de frutilla', b: 'blanca', t: 'frutilla', d: 'Es rosada hasta en el nombre.', pista: 'algo blanquito con una nube rosada' },
+  abeja:    { n: 'Té de la abeja lectora', b: 'te', t: 'miel', d: 'Zumba un poquito al revolver.', pista: 'una infusión endulzada por abejas' },
+  bosque:   { n: 'Bosque de menta', b: 'choco', t: 'menta', d: 'Como perderse en un bosque, pero de cacao.', pista: 'cacao con olor a jardín' },
+  luna:     { n: 'Luna de lavanda', b: 'blanca', t: 'lavanda', d: 'Después de esto, los monstruos también bostezan.', pista: 'algo tibio con flores que dan sueño' },
+  noche:    { n: 'Leche de medianoche', b: 'blanca', t: 'galleta', d: 'Lo que se come a escondidas mientras todos duermen.', pista: 'algo tibio y crujiente, para comer a escondidas' },
+  abuela:   { n: 'Secreto de la abuela', b: 'cafe', t: 'caramelo', l: 'avena', d: 'Ella decía que no llevaba nada raro. Llevaba avena.', pista: 'grano molido, hilos dorados y leche de cereal' },
+  fogata:   { n: 'Fogata', b: 'choco', t: 'malva', l: 'almendra', d: 'Trae historias de fantasmas incluidas.', pista: 'cacao, almohaditas dulces y leche de árbol florido' },
+  cuentos:  { n: 'Té de los mil cuentos', b: 'te', t: 'canela', l: 'vaca', d: 'Cada sorbo promete seguir mañana.', pista: 'una infusión con polvito de otoño y leche de siempre' },
+  jardin:   { n: 'Jardín secreto', b: 'te', t: 'lavanda', l: 'sola', d: 'Se entra por una puertecita y no se quiere salir.', pista: 'una infusión con flores moradas, solita' }
+};
+const ANTOJO = {
+  libre: ['Hoy sorpréndeme. Confío en tus alitas.', 'Invéntame algo. Lo que quieras.', 'No sé qué tomar. ¿Eliges tú?', 'Dame lo más raro que se te ocurra. Con cariño.'],
+  pista: ['Soñé con PISTA. ¿Existirá?', 'Tengo antojo de PISTA.', 'Mi tía me habló de PISTA. Nunca supo el nombre.', 'Leí en un libro sobre PISTA. ¿Lo intentamos?'],
+  receta: ['¡Quiero NOMBRE! Todo el barrio habla de eso.', 'NOMBRE, por favor. Me la recomendaron mucho.', 'Hoy vengo por NOMBRE. Y por el libro, claro.']
+};
+const DIBUJOS = { patito: { n: 'Patito', pide: ['NN quiere ver una carita conocida.', 'NN espera encontrar un patito.'] }, corazon: { n: 'Corazón', pide: ['NN anda con el corazón contento.', 'A NN le vendría bien un corazón.'] }, hoja: { n: 'Hojita', pide: ['NN pidió algo del jardín.', 'A NN le gustan las plantas.'] }, libro: { n: 'Libro', pide: ['NN solo piensa en leer.', 'Algo con páginas haría feliz a NN.'] } };

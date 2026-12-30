@@ -50,6 +50,7 @@
   // Completa lo que falta en partidas de versiones anteriores
   const repara = () => {
     S.son = S.son || { est: S.sinMusica ? 'silencio' : 'lugar', amb: [], m: .8, a: .8, e: .8 }; S.sinMusica = false; Musica.volumen(S.son.m * 1.25, S.son.a * 1.25);
+    S.recetas = S.recetas || []; S.artes = S.artes || []; if (S.cafe && !S.cafe.n2) Object.assign(S.cafe, { n2: 1, paso: 0, mia: Cafe.vacia(), dib: 'corazon', pideDib: DIBUJOS.corazon.pide[0] }), S.cafe.res = null;
     S.cintas = S.cintas || ['crema', 'ciruela', 'sol', 'mar']; S.monos = S.monos || ['clasico'];
     Object.keys(PAPELES).forEach(k => { const p = PAPELES[k]; if (p.suc && S.lugares?.includes(p.suc) && !S.papeles.includes(k)) S.papeles.push(k); });
     S.hist = S.hist || {}; S.sitios = S.sitios || { farol: 'f', gato: 'a', mesita: 'b', estanque: 'e' };
@@ -99,8 +100,11 @@
 
   /* ---------- El rincón de lectura ---------- */
   const pedido = (id, libro) => {
-    const k = conoce(id), T = TAZA, b = Math.random() < .75 ? SU_TAZA[id] : al(Object.keys(T.bebida)), toque = al(VAN[b]), leche = b === 'te' && ['limon', 'menta'].includes(toque) ? 'sola' : al(Object.keys(T.leche)), nivel = al(Object.keys(T.nivel)), dulce = Math.floor(Math.random() * 4), siempre = k.taza && b === SU_TAZA[id] && Math.random() < .5;
-    return { id, libro, b, nivel, leche, dulce, toque, lineas: [di('q', RINCON.queda), siempre ? di('s', RINCON.siempre) : di('b' + b, T.bebida[b].pide), di('n' + nivel, T.nivel[nivel].pide), di('l' + leche, T.leche[leche].pide), di('d' + dulce, T.dulce[dulce]), di('t' + toque, T.toque[toque].pide)], paso: 0, mia: { b: null, v: 0, leche: null, dulce: 0, toque: null }, res: null };
+    const R = Object.keys(RECETAS), se = S.recetas || [], az = Math.random(), dibujo = al(Object.keys(DIBUJOS)), base = { id, libro, paso: 0, n2: 1, mia: Cafe.vacia(), res: null, dib: dibujo, pideDib: di('dib' + dibujo, DIBUJOS[dibujo].pide) };
+    if (az < .3 || !S.hoy.tazas && S.dia % 3 === 2) { const faltan = R.filter(r => !se.includes(r)), r = faltan.length && Math.random() < .7 ? al(faltan) : null; return { ...base, libre: true, antojo: r, nivel: 'casi', lineas: [di('q', RINCON.queda), r ? di('anp', ANTOJO.pista).replace('PISTA', RECETAS[r].pista) : di('anl', ANTOJO.libre)] }; }
+    if (az < .5 && se.length) { const r = al(se), q = RECETAS[r], T = TAZA, nivel = al(Object.keys(T.nivel)), dulce = Math.floor(Math.random() * 4), leche = q.l || al(Object.keys(T.leche).filter(l => q.b !== 'blanca' || l !== 'sola')); return { ...base, pideRec: r, b: q.b, nivel, leche, dulce, toque: q.t, lineas: [di('q', RINCON.queda), di('anr', ANTOJO.receta).replace('NOMBRE', q.n), di('n' + nivel, T.nivel[nivel].pide), ...(q.l ? [] : [di('l' + leche, T.leche[leche].pide)]), di('d' + dulce, T.dulce[dulce])] }; }
+    const k = conoce(id), T = TAZA, b = Math.random() < .75 ? SU_TAZA[id] : al(Object.keys(T.bebida)), toque = al(VAN[b]), leche = b === 'te' && ['limon', 'menta'].includes(toque) ? 'sola' : al(Object.keys(T.leche).filter(l => b !== 'blanca' || l !== 'sola')), nivel = al(Object.keys(T.nivel)), dulce = Math.floor(Math.random() * 4), siempre = k.taza && b === SU_TAZA[id] && Math.random() < .5;
+    return { ...base, b, nivel, leche, dulce, toque, lineas: [di('q', RINCON.queda), siempre ? di('s', RINCON.siempre) : di('b' + b, T.bebida[b].pide), di('n' + nivel, T.nivel[nivel].pide), di('l' + leche, T.leche[leche].pide), di('d' + dulce, T.dulce[dulce]), di('t' + toque, T.toque[toque].pide)] };
   };
 
   /* ---------- Historias, club de lectura y cita del día ---------- */
@@ -226,6 +230,7 @@
         ${S.visita ? `<button class="visita" data-a="historia"><span class="caras">${HISTORIAS[S.visita].quien.map(id => `<img src="${Mundo.retrato(id)}" alt="">`).join('')}</span><span><b>Alguien toca la puerta</b>${HISTORIAS[S.visita].quien.map(id => cli(id).n).join(' y ')} quieren contarte algo.</span></button>` : ''}
         ${esClub() && S.club?.hecho !== S.dia ? '<button class="visita club" data-a="club"><span><b>Hoy hay club de lectura</b>Llegaron tres lectores y no se ponen de acuerdo.</span></button>' : ''}
         ${tarjetaReto()}
+        ${S.dia > 1 && S.lab !== S.dia && (S.recetas || []).length < Object.keys(RECETAS).length ? '<button class="visita taza" data-a="inventa"><span><b>Inventar una bebida</b>La barra está libre. Una mezcla por noche, y quizás nace una secreta.</span></button>' : ''}
         <button class="b claro foto" data-a="compartir">Crear tarjeta para Instagram</button>
         ${lista.length ? `<button class="enlace" data-a="seccion" data-v="lugares">¡Ya puedes abrir la ${SUCURSALES[lista[0]].n.toLowerCase()}!</button>` : pr ? `<p class="nota">Próxima apertura: ${pr.n.toLowerCase()}, a los ${pr.cor} corazones.</p>` : ''}
         ${S.manana ? `<div class="pron"><b>El pronóstico de Patito</b>${EVENTOS[S.manana].avisa}</div>` : ''}
@@ -242,6 +247,7 @@
   // Pantallas que se abren encima del día, sin mover la partida
   let modo = null, linea = 0, mueble = null, hojaD = 'cosas';
   const MODOS = {
+    lab() { return PANEL.cafe(); },
     historia() {
       const h = HISTORIAS[S.visita], i = S.hist[S.visita]?.c || 0, c = h.caps[i], fin = linea >= c.l.length, quien = n => n === 2 ? null : h.quien[n];
       if (!fin) { const [w, t] = c.l[linea]; return marco(placa(quien(w)), `${linea ? '' : `<p class="nota">${h.n}, capítulo ${i + 1} de ${h.caps.length}</p><h2>${c.t}</h2>`}<div class="dice"><p>${t}</p></div>`, `<button class="b" data-a="sigue">${linea === c.l.length - 1 && !c.q ? 'Terminar' : 'Seguir'}</button>`); }
@@ -286,7 +292,7 @@
   let faseAntes = '', enTitulo = true;
   const mundo = () => {
     const f = S.fase, hora = modo === 'decora' ? 'dia' : f === 'noche' ? 'noche' : f === 'ordena' ? 'manana' : S.cola.length ? 'dia' : 'tarde';
-    Mundo.sync({ nombre: S.nombre, hora, lugar: S.lugar, evento: S.evento || null, abierto: f !== 'ordena' && f !== 'noche', generos: S.generos, stock: S.stock.map(i => LIBROS[i]), deco: S.deco.filter(k => DECO[k].sitio ? S.sitios[k] : !(S.sin || []).includes(k)), sitios: S.sitios, toldo: PINTURAS[S.toldo], muro: PINTURAS[S.muro], gorro: S.gorro || null, grupo: enTitulo ? null : modo === 'historia' ? HISTORIAS[S.visita].quien : modo === 'club' ? S.club.quien : modo === 'cita' ? ['misterio'] : null, grupoFeliz: modo === 'club' ? !!S.club.res && S.club.res.every(Boolean) : modo === 'cita' ? S.reto.cor >= 3 : false, libro: f === 'ordena' && S.caja.length ? LIBROS[S.caja[0]] : null, portada: S.elige || null, cliente: S.actual && !enTitulo && !modo ? S.actual.id : null, rincon: enTitulo || modo ? null : f === 'cafe' ? { id: S.cafe.id, taza: !!S.cafe.res, feliz: !!S.cafe.res && S.cafe.res.ok >= 3 } : S.lector ? { id: S.lector.id, taza: true, feliz: true } : null, feliz: !!S.res && S.res.cor >= 3, patitoFeliz: f === 'noche' || (f === 'ordena' && !S.caja.length), paquete: S.paq && !enTitulo ? { papel: S.paq.papel, cinta: S.paq.cinta, mono: S.paq.mono, pistas: S.paq.pistas.map(i => S.paq.ops[i][0]), regalos: S.paq.regalos, sello: S.paq.sello || null } : null, sellando: !enTitulo && f === 'empaca' && S.paq.tab === 'sello', tocable: !enTitulo && f === 'atiende' });
+    Mundo.sync({ nombre: S.nombre, hora, lugar: S.lugar, evento: S.evento || null, abierto: f !== 'ordena' && f !== 'noche', generos: S.generos, stock: S.stock.map(i => LIBROS[i]), deco: S.deco.filter(k => DECO[k].sitio ? S.sitios[k] : !(S.sin || []).includes(k)), sitios: S.sitios, toldo: PINTURAS[S.toldo], muro: PINTURAS[S.muro], gorro: S.gorro || null, grupo: enTitulo ? null : modo === 'historia' ? HISTORIAS[S.visita].quien : modo === 'club' ? S.club.quien : modo === 'cita' ? ['misterio'] : null, grupoFeliz: modo === 'club' ? !!S.club.res && S.club.res.every(Boolean) : modo === 'cita' ? S.reto.cor >= 3 : false, libro: f === 'ordena' && S.caja.length ? LIBROS[S.caja[0]] : null, portada: S.elige || null, cliente: S.actual && !enTitulo && !modo ? S.actual.id : null, barra: !enTitulo && S.cafe && (modo === 'lab' || (!modo && f === 'cafe')) ? Cafe.escena(S.cafe) : null, rincon: enTitulo || modo ? null : f === 'cafe' ? { id: S.cafe.id, taza: !!S.cafe.res, feliz: !!S.cafe.res && S.cafe.res.ok >= 3 } : S.lector ? { id: S.lector.id, taza: true, feliz: true } : null, feliz: !!S.res && S.res.cor >= 3, patitoFeliz: f === 'noche' || (f === 'ordena' && !S.caja.length), paquete: S.paq && !enTitulo ? { papel: S.paq.papel, cinta: S.paq.cinta, mono: S.paq.mono, pistas: S.paq.pistas.map(i => S.paq.ops[i][0]), regalos: S.paq.regalos, sello: S.paq.sello || null } : null, sellando: !enTitulo && f === 'empaca' && S.paq.tab === 'sello', tocable: !enTitulo && f === 'atiende' });
     return hora;
   };
   const musica = hora => { if (S.mudo) Musica.calla(); else Musica.toca(S.lugar, hora, S.evento, { est: S.son.est === 'lugar' ? null : S.son.est, amb: S.son.amb }); };
@@ -295,6 +301,7 @@
     const w = innerWidth, h = innerHeight, r = $('#panel').getBoundingClientRect();
     if (enTitulo) { if (w > h * 1.15) { const f = $('#abrir').getBoundingClientRect().right; Mundo.libre({ x: f, y: 20, w: w - f, h: h - 40 }); Mundo.vista('titulo'); return; } const a = $('.cinta').getBoundingClientRect().bottom, b = $('#abrir').getBoundingClientRect().top; Mundo.libre({ x: 0, y: a, w, h: Math.max(80, b - a) }); Mundo.vista('titulo'); return; }
     const lado = r.left > w * .3; Mundo.libre(lado ? { x: 0, y: 64, w: r.left, h: h - 76 } : { x: 0, y: 62, w, h: Math.max(90, r.top - 74) });
+    if (S.cafe && (modo === 'lab' || (!modo && S.fase === 'cafe'))) return Mundo.vista(Cafe.vista(S.cafe));
     if (modo) return Mundo.vista(modo === 'decora' ? 'decora' : 'grupo');
     Mundo.vista({ ordena: S.generos.length > 6 ? 'ordenX' : S.generos.length > 4 ? 'ordenG' : 'orden', atiende: 'atiende', empaca: 'empaca', entrega: 'entrega', cafe: 'cafe', noche: S.generos.length > 6 ? 'ordenX' : S.generos.length > 4 ? 'nocheG' : 'noche' }[S.fase]);
   };
@@ -303,9 +310,9 @@
     if (!enTitulo) revisa(); const hora = mundo(); document.body.dataset.fase = S.fase; if (!enTitulo) musica(hora);
     $('#barra').innerHTML = `<div class="dia">Día ${S.dia}<span>, ${S.evento === "terror" ? "noche" : NOMBRE_HORA[hora]}</span></div><div aria-label="${S.monedas} monedas">${moneda}${S.monedas}</div><div aria-label="${S.corazones} corazones">${corazon(true).replace('cor si', '')}${S.corazones}</div><button data-a="libreta" aria-label="Libreta y álbum">${LIB}${logros().nuevo ? '<i class="punto"></i>' : ''}</button><button data-a="sonidos" aria-label="Música y calma">${SONIDO(S.mudo, S.son.est === 'silencio')}</button>`;
     $('#panel').innerHTML = (modo ? MODOS[modo] : PANEL[S.fase])(); const gu = guia(); if (gu) $('.cuerpo').insertAdjacentHTML('afterbegin', gu);
-    const llave = (modo || '') + (modo === 'historia' ? linea : '') + (modo === 'cita' ? S.reto.paso + '/' + S.reto.cor : '') + (modo === 'club' ? !!S.club.res : '') + S.fase + (S.fase === 'cafe' ? S.cafe.paso + !!S.cafe.res : '') + (S.actual?.id || '') + (S.paq?.tab || ''); if (llave === faseAntes) $('.cuerpo').scrollTop = sc; faseAntes = llave;
+    const llave = (modo || '') + (modo === 'historia' ? linea : '') + (modo === 'cita' ? S.reto.paso + '/' + S.reto.cor : '') + (modo === 'club' ? !!S.club.res : '') + S.fase + (S.cafe ? S.cafe.paso + !!S.cafe.res : '') + (S.actual?.id || '') + (S.paq?.tab || ''); if (llave === faseAntes) $('.cuerpo').scrollTop = sc; faseAntes = llave;
     if (fk) { const q = [...document.querySelectorAll('#panel [data-a]')].find(b => b.dataset.a === fk[0] && b.dataset.v === fk[1]) || $('#panel button:not(:disabled)'); q && q.focus({ preventScroll: true }); }
-    encuadre(); guarda();
+    encuadre(); Cafe.monta({ S, activo: !enTitulo && (modo === 'lab' || (!modo && S.fase === 'cafe')), nota, son, avisa, pinta, A }); guarda();
   };
 
   let ocupado = false; Mundo.alSellar = (x, y) => A.sellar('', x, y);
@@ -344,12 +351,13 @@
     mudar(id) { if (!S.lugares.includes(id)) return; S.mudanza = id; son.toc(); pinta(); },
     dormir() { S.visita = null; S.lector = S.queda = S.cafe = null; { const viejas = S.stock.filter(i => LIBROS.filter(l => l.g === LIBROS[i].g).length > 4 && S.dia - (S.visto?.[i] ?? S.dia - 3) >= 3).slice(0, 3); S.stock = S.stock.filter(i => !viejas.includes(i)); S.rota = viejas.length; } const otra = S.mudanza && S.mudanza !== S.lugar; S.dia++; S.fase = 'ordena'; S.actual = null; S.caja = caja(); S.cajaMal = false; S.hoy.st = []; if (otra) S.lugar = S.mudanza; S.mudanza = null; S.evento = S.manana === undefined ? sortea() : S.manana; S.manana = null;
       if (S.evento) { S.diaEv = S.dia; S.vecesEv = { ...S.vecesEv, [S.evento]: (S.vecesEv?.[S.evento] || 0) + 1 }; S.evNuevo = !S.papeles.includes(S.evento); if (S.evNuevo) S.papeles.push(S.evento); }
-      if (otra) { musica(mundo()); guarda(); S.presentar = true; opening(); } else { pinta(); presenta(); } },
+      if (otra) { musica(mundo()); guarda(); S.presentar = true; $('#credito').hidden = true; opening(); } else { pinta(); presenta(); } },
     saltar() { Mundo.corta(); },
     libreta() {
       const ks = CLIENTES.map(c => [c, S.clientes[c.id]]);
-      const L = logros(), tope = Object.keys(STICKERS).length + Object.keys(SUCURSALES).length + Object.keys(EVENTOS).length, HOJAS = [['clientes', 'Clientes'], ['pedidos', 'Historias'], ['album', 'Álbum']]; if (hoja === 'album' && L.nuevo) { L.nuevo = false; pinta(); }
+      const L = logros(), tope = Object.keys(STICKERS).length + Object.keys(SUCURSALES).length + Object.keys(EVENTOS).length, HOJAS = [['clientes', 'Clientes'], ['pedidos', 'Historias'], ['album', 'Álbum'], ['recetas', 'Recetas']]; if (hoja === 'album' && L.nuevo) { L.nuevo = false; pinta(); }
       const cab = `<div class="top"><h2>Tu libreta</h2><button class="b claro" data-a="cerrar">Cerrar</button></div><div class="pest" role="tablist">${HOJAS.map(([k, n]) => `<button role="tab" aria-selected="${hoja === k}" data-a="hoja" data-v="${k}">${n}</button>`).join('')}</div>`;
+      if (hoja === 'recetas') return ventana(cab + Cafe.recetario(S));
       if (hoja === 'album') return ventana(cab + `<p class="nota">Tienes ${L.st.length} de ${tope}. Cada uno trae 10 monedas.</p><button class="b claro foto" data-a="compartir">Crear tarjeta para Instagram</button><div class="album">${[...Object.keys(STICKERS), ...Object.keys(SUCURSALES).map(l => 'l:' + l), ...Object.keys(EVENTOS).map(l => 'e:' + l)].sort((a, b) => L.st.includes(b) - L.st.includes(a)).map(k => stk(k)).join('')}</div>`);
       if (hoja === 'pedidos') return ventana(cab + Object.entries(HISTORIAS).map(([k, h]) => { const c = S.hist[k]?.c || 0; return `<div class="arco${c ? '' : ' x'}"><span class="caras">${h.quien.map(id => `<img src="${Mundo.retrato(id)}" alt="">`).join('')}</span><div><b>${c ? h.n : 'Una historia por descubrir'}</b><small>${c ? h.caps.slice(0, c).map(x => x.t).join(', ') : `${h.quien.map(id => cli(id).n).join(' y ')} aún no se conocen.`}</small><span class="av" role="img" aria-label="${c} de ${h.caps.length} capítulos"><i style="width:${c / h.caps.length * 100}%"></i></span></div>${c ? `<button class="b claro" data-a="recuerda" data-v="${k}">Leer</button>` : ''}</div>`; }).join('') + `<h3>Pedidos especiales</h3><p class="nota">${L.enc.length ? `Has cumplido ${L.enc.length} de ${Object.keys(ENCARGOS).length}.` : 'Desde el segundo día, algún cliente llegará con un encargo para otra persona. Aquí guardaré sus historias.'}</p>${L.enc.map(k => `<div class="carta"><div><b>${ENCARGOS[k].n}</b>${ENCARGOS[k].luego}</div></div>`).join('')}`);
       ventana(cab + `${ks.filter(k => k[1]?.n).map(([c, k]) => `<div class="ficha"><img src="${Mundo.retrato(c.id)}" alt=""><div><h3>${c.n}</h3><p class="nota">${plural(k.n, 'visita', 'visitas')}, ${plural(k.cartas, 'carta', 'cartas')} de ${c.cartas.length}</p><p>Regalo favorito: ${k.rg ? REGALOS[c.rg].n.toLowerCase() : 'aún no lo sabes'}</p><p>Papel favorito: ${k.pa ? PAPELES[c.pa].n.toLowerCase() : 'aún no lo sabes'}</p><p>Bebida favorita: ${k.taza ? TAZA.bebida[SU_TAZA[c.id]].n.toLowerCase() : 'aún no lo sabes'}</p>${c.cartas.slice(0, k.cartas).map(t => `<q>${t}</q>`).join('')}</div></div>`).join('') || '<p>Todavía no conoces a nadie. Cuando entregues tu primera cita a ciegas, anotaré aquí los gustos de cada cliente.</p>'}${(n => n && n < CLIENTES.length ? `<p class="nota">Faltan ${CLIENTES.length - n} por conocer.</p>` : '')(ks.filter(k => k[1]?.n).length)}<button class="enlace" data-a="comojugar">¿Cómo se juega?</button>`);
@@ -396,21 +404,30 @@
     ambiente(k) { const a = S.son.amb; S.mudo = false; a.includes(k) ? a.splice(a.indexOf(k), 1) : a.push(k); pinta(); A.sonidos(); },
     respira() { Calma.respira({ S, ventana }); },
     // La cafetería
-    prepara() { S.cafe.paso = 1; son.toc(); pinta(); },
-    bebe(k) { S.cafe.mia.b = k; son.toc(); pinta(); },
-    vierte() { Cafe.vierte(S.cafe.mia, ok => { ok ? son.bien() : (son.mal(), avisa('¡Se rebalsó! Patito pasa un pañito y lo intentas de nuevo.')); pinta(); }); },
+    prepara() { S.cafe.paso = 1; Cafe.limpia(S.cafe.mia); son.toc(); pinta(); },
+    bebe(k) { const m = S.cafe.mia; if (m.b !== k) { m.q = {}; if (k === 'blanca' && m.leche === 'sola') m.leche = null; } m.b = k; son.toc(); pinta(); },
+    ayudacafe() { const c = S.cafe; c.mia.q[Cafe.paso(c)] = .6; son.bien(); pinta(); },
+    figura(k) { const m = S.cafe.mia; m.dib = k === 'libre' ? null : k; if (m.auto) m.auto = null; son.toc(); pinta(); },
+    limpia() { Cafe.limpia(S.cafe.mia); son.toc(); pinta(); },
+    dibujapatito() { const m = S.cafe.mia; Cafe.limpia(m); m.auto = m.dib || S.cafe.dib || 'corazon'; m.dib = m.auto; son.bien(); pinta(); },
+    recetario() { ventana(`<div class="top"><h2>Recetario secreto</h2><button class="b claro" data-a="cerrar">Cerrar</button></div>${Cafe.recetario(S)}`); },
+    dejalab() { S.cafe = null; modo = null; son.toc(); pinta(); },
+    inventa() { if (S.lab === S.dia) return; S.cafe = { lab: true, libre: true, n2: 1, paso: 1, nivel: 'casi', mia: Cafe.vacia(), res: null }; Cafe.limpia(S.cafe.mia); modo = 'lab'; son.toc(); pinta(); },
     vacia() { S.cafe.mia.v = 0; son.toc(); pinta(); },
     leche(k) { S.cafe.mia.leche = k; son.toc(); pinta(); },
     azucar(k) { const m = S.cafe.mia; m.dulce = Math.max(0, Math.min(3, m.dulce + +k)); nota(700 + m.dulce * 90, 0, .1, .05); pinta(); },
     toque(k) { S.cafe.mia.toque = k; son.toc(); pinta(); },
-    pasocafe() { S.cafe.paso++; son.toc(); pinta(); },
+    pasocafe() { const c = S.cafe; c.paso++; if (Cafe.paso(c) === 'arte' && !c.mia.dib) c.mia.dib = c.dib || 'patito'; son.toc(); pinta(); },
     quepidio() { ventana(`<h2>${cli(S.cafe.id).n} te pidió</h2><div class="dice">${S.cafe.lineas.slice(1).map(t => `<p>${t}</p>`).join('')}</div><button class="b" data-a="cerrar">Seguir preparando</button>`); },
     sirve() {
-      const c = S.cafe, m = c.mia; if (c.res) return; const f = Cafe.revisa(c), ok = f.filter(x => x[0]).length, cor = ok === 5 ? 2 : ok === 4 ? 1 : 0, mon = 4 + ok * 2 + (ok === 5 ? 4 : 0);
-      c.res = { f, ok, cor, mon, frase: di('cr' + (ok === 5 ? 'b' : ok >= 3 ? 'm' : 'x'), ok === 5 ? RINCON.bien : ok >= 3 ? RINCON.medio : RINCON.mal) }; if (c.b === SU_TAZA[c.id]) conoce(c.id).taza = true;
-      S.monedas += mon; S.corazones += cor; S.hoy.m += mon; S.hoy.c += cor; ok >= 3 ? son.fiesta() : son.bien(); pinta();
+      const c = S.cafe, m = c.mia; if (c.res) return; let f = Cafe.revisa(c); const ok = c.libre ? 5 : f.filter(x => x[0]).length, rec = Cafe.receta(m), nueva = rec && !S.recetas.includes(rec), qs = Object.values(m.q), mano = qs.length && qs.every(q => q === 1), dib = Cafe.hayDibujo(m);
+      let cor = ok === 5 ? 2 : ok === 4 ? 1 : 0, mon = c.libre ? 10 : 4 + ok * 2 + (ok === 5 ? 4 : 0); if (c.lab) mon = cor = 0;
+      if (c.antojo && rec === c.antojo) { f.push([1, '¡Era justo su antojo!', '+5']); mon += 5; } if (mano && !c.lab) { f.push([1, 'Mano de barista', '+2']); mon += 2; } if (dib && !c.lab) { f.push([1, c.dib === m.dib ? 'El dibujo que quería' : 'Tu dibujo', '+2']); mon += 2; } if (nueva) { f.push([1, 'Bebida descubierta', '+15']); mon += 15; S.recetas.push(rec); }
+      const arte = dib ? Cafe.mini(m) : null; if (arte) S.artes = [{ d: arte, dia: S.dia }, ...S.artes].slice(0, 6);
+      c.res = { f, ok, cor, mon, rec, nueva, arte, frase: c.lab ? nueva ? '¡Cuac! Esto merece un nombre y una página en el recetario.' : rec ? 'Esta ya la conocemos, y sigue rica.' : al(['Mmm. No está mal, pero no es una bebida secreta. Mañana probamos otra.', 'Interesante. Muy interesante. ¿Y si cambiamos el toque final?', 'Me hizo cosquillas en el pico. Sigamos buscando.']) : c.antojo && rec !== c.antojo ? 'No era lo que soñé, ¡pero me encanta igual!' : di('cr' + (ok === 5 ? 'b' : ok >= 3 ? 'm' : 'x'), ok === 5 ? RINCON.bien : ok >= 3 ? RINCON.medio : RINCON.mal) }; if (!c.lab && c.b === SU_TAZA[c.id]) conoce(c.id).taza = true;
+      S.monedas += mon; S.corazones += cor; S.hoy.m += mon; S.hoy.c += cor; if (c.lab) S.lab = S.dia; else S.hoy.tazas = (S.hoy.tazas || 0) + 1; ok >= 3 ? son.fiesta() : son.bien(); pinta();
     },
-    alee() { S.lector = { id: S.cafe.id }; S.cafe = null; siguiente(); pinta(); },
+    alee() { if (S.cafe.lab) { S.cafe = null; modo = null; son.toc(); pinta(); return; } S.lector = { id: S.cafe.id }; S.cafe = null; siguiente(); pinta(); },
     sincafe() { S.lector = { id: S.cafe.id }; S.cafe = null; siguiente(); pinta(); avisa('Se quedó leyendo de todas formas. Otro día le sirves algo.'); },
     hoja(k) { hoja = k; son.toc(); A.libreta(); },
     recuerda(k) { const h = HISTORIAS[k], a = S.hist[k], n = w => w === 2 ? 'Patito' : cli(h.quien[w]).n; ventana(`<div class="top"><h2>${h.n}</h2><button class="b claro" data-a="hoja" data-v="pedidos">Volver</button></div>${h.caps.slice(0, a.c).map((c, i) => `<h3>${i + 1}. ${c.t}</h3><div class="guion">${c.l.map(([w, t]) => `<p><b>${n(w)}:</b> ${t}</p>`).join('')}${c.q && c.q.o[a.e[i]] ? `<p><i>${c.q.o[a.e[i]][0]}</i></p><p><b>${n(c.q.o[a.e[i]][1])}:</b> ${c.q.o[a.e[i]][2]}</p>` : ''}</div>`).join('')}`); },
@@ -452,7 +469,7 @@
     Mundo.opening(() => { c.classList.add('sale'); setTimeout(() => { if (c.classList.contains('sale')) c.hidden = true; }, 750); $('#barra').hidden = $('#panel').hidden = false; pinta(); const pre = S.presentar; S.presentar = false; if (S.evento && pre) presenta(); else if (S.dia > 1 && S.fase === 'ordena') avisa(`${S.evento ? EVENTOS[S.evento].n + '. ' : ''}Hoy abrimos en: ${SUCURSALES[S.lugar].n.toLowerCase()}`); }, o => { v.style.opacity = o; }, k => son[k]());
   };
   addEventListener('keydown', e => { if (e.key === 'Escape' && Mundo.peli) Mundo.corta(); });
-  const entra = () => { $('#titulo').hidden = true; musica(mundo()); enTitulo = false; opening(); };
+  const entra = () => { $('#titulo').hidden = true; musica(mundo()); enTitulo = false; $('#credito').hidden = false; opening(); };
   const hay = !!S; if (S?.v === 1) convierte(); if (S) Object.keys(REGALOS).forEach(k => { if (!REGALOS[k].pr && !S.regalos.includes(k)) S.regalos.push(k); }); if (!S) nueva('La tiendita de Patito'); repara(); if (!S.lugares) { S.lugares = ['jardin', 'atardecer']; S.lugar = 'atardecer'; }
   $('#nombre').value = S.nombre;
   $('#nombre').addEventListener('input', e => { S.nombre = e.target.value.trim() || 'La tiendita de Patito'; clearTimeout(ta); ta = setTimeout(mundo, 250); });

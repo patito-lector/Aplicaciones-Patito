@@ -62,11 +62,15 @@ const Mundo = (() => {
   const HORAS = {
     manana: { cc: '#fff3e2', cs: '#8dbb68', ci: .46, sc: '#ffe2ae', si: .8, f: 0, g: 0 },
     dia:    { cc: '#ffffff', cs: '#8dbb68', ci: .5, sc: '#fff0cf', si: .84, f: 0, g: 0 },
-    tarde:  { cc: '#ffdcc0', cs: '#a08c5c', ci: .42, sc: '#ffab5e', si: .86, f: .3, g: .5 },
+    tarde:  { cc: '#fff0e6', cs: '#a08c6c', ci: .46, sc: '#ffcd98', si: .84, f: .3, g: .5 },
     noche:  { cc: '#8a92e0', cs: '#3f5a78', ci: .3, sc: '#8fa4ff', si: .2, f: 1.15, g: 1 }
   };
   let hora = { ...HORAS.manana, cc: new T.Color('#fff3e2'), cs: new T.Color('#8dbb68'), sc: new T.Color('#ffe8bd') }, metaH = HORAS.manana;
   const brillo = new T.MeshStandardMaterial({ color: '#ffd27a', emissive: '#ff9a2b', emissiveIntensity: .15, roughness: .5 });
+
+  // El logo de la tienda, para el delantal y los paquetes
+  const LOGO_M = new T.MeshStandardMaterial({ color: '#d28dae', roughness: .8, transparent: true, opacity: 0 });
+  { const i = new Image(); i.onload = () => { LOGO_M.map = tela(256, 256, x => x.drawImage(i, 0, 0, 256, 256)); LOGO_M.color.set('#fff'); LOGO_M.opacity = 1; LOGO_M.needsUpdate = true; }; i.src = LOGO; }
 
   /* ---------- Suelo ---------- */
   const pasto = tela(512, 512, (x, w) => {
@@ -156,14 +160,14 @@ const Mundo = (() => {
   const rotula = s => { if (s === nombre) return; nombre = s; letrero.map = tela(1024, 187, (x, w, h) => { x.fillStyle = '#fff4df'; x.fillRect(0, 0, w, h); x.fillStyle = '#8c3f66'; x.textAlign = 'center'; x.textBaseline = 'middle'; letra(x, s, 110, w - 90); x.fillText(s, w / 2, h / 2 + 6); }); letrero.needsUpdate = true; };
 
   /* ---------- Libreros por género ---------- */
-  const PUESTO = { romance: [-2.16, -1.75, .1], misterio: [-.72, -1.95, .03], fantasia: [.72, -1.95, -.03], terror: [2.16, -1.75, -.1], scifi: [-3.42, -.95, .62], poesia: [3.42, -.95, -.62] };
+  const PUESTO = { romance: [-2.16, -1.75, .1], misterio: [-.72, -1.95, .03], romantasy: [.72, -1.95, -.03], cozy: [2.16, -1.75, -.1], gotico: [-3.42, -.95, .62], historica: [3.42, -.95, -.62] };
   const LOMOS = ['#c2557f', '#2b6f92', '#5f9a72', '#7a5a9e', '#e0a030', '#b5503f', '#4b6f4a', '#d98aa9', '#3d8a97', '#8a4f2f'];
   const colorLibro = l => LOMOS[(l.id * 7 + 3) % LOMOS.length];
   const libro3 = (l, gr = .22) => {
     const g = G(), h = .44 + (l.id * 5 % 4) * .025, c = colorLibro(l);
     M(g, caja(gr, h, .34, .028), c, 0, h / 2, 0); M(g, caja(gr * .74, h - .05, .3, .01), '#fff6e3', 0, h / 2 + .012, -.028);
     [.13, h - .1].forEach(y => M(g, caja(gr + .006, .025, .345, .01), '#f7dc92', 0, y, .003, { s: false }));
-    M(g, caja(gr * .55, .11, .02, .008), '#fff1da', 0, h * .56, .168, { s: false }); return g;
+    M(g, caja(.022, h + .012, .345, .01), '#f7dc92', 0, h / 2, .003, { s: false }); M(g, caja(gr * .55, .11, .02, .008), '#fff1da', 0, h * .5, .172, { s: false, r: [0, 0, .12] }); return g;
   };
   const libreros = {};
   for (const k in PUESTO) {
@@ -179,9 +183,10 @@ const Mundo = (() => {
     const toque = new T.Mesh(new T.BoxGeometry(1.4, 2, .8), new T.MeshBasicMaterial({ visible: false })); toque.position.y = 1; toque.genero = k; g.add(toque);
     // un detalle en la esquina de cada librero
     const d = G(.44, .81, .02); g.add(d);
-    if ('romance poesia'.includes(k)) { M(d, cil(.075, .055, .13), CREMA, 0, .065, 0); for (let i = 0; i < 5; i++) B(d, i % 2 ? '#f7a9c8' : '#fff', Math.cos(i * 1.26) * .06, .2 + i % 2 * .04, Math.sin(i * 1.26) * .06, .045); }
-    else if (k === 'terror') { B(d, '#f08a36', 0, .09, 0, .12, .09, .12); M(d, cil(.015, .02, .07), '#5b7a3c', 0, .19, 0); }
-    else if (k === 'fantasia') { M(d, cil(.06, .08, .06), '#f5c518', 0, .03, 0); B(d, mat('#b9a1f0', { roughness: .15 }), 0, .16, 0, .11); }
+    if (k === 'romance') { M(d, cil(.075, .055, .13), CREMA, 0, .065, 0); for (let i = 0; i < 5; i++) B(d, i % 2 ? '#f7a9c8' : '#fff', Math.cos(i * 1.26) * .06, .2 + i % 2 * .04, Math.sin(i * 1.26) * .06, .045); }
+    else if (k === 'cozy') { B(d, '#f08a36', 0, .09, 0, .12, .09, .12); M(d, cil(.015, .02, .07), '#5b7a3c', 0, .19, 0); }
+    else if (k === 'romantasy') { M(d, cil(.06, .08, .06), '#f5c518', 0, .03, 0); B(d, mat('#b9a1f0', { roughness: .15 }), 0, .16, 0, .11); }
+    else if (k === 'gotico') { M(d, cil(.07, .08, .03), '#3a2a33', 0, .015, 0); M(d, cil(.04, .045, .17), '#8f2f45', 0, .11, 0); B(d, brillo, 0, .235, 0, .02, .035, .02); }
     else { M(d, cil(.06, .08, .03), MAD2, 0, .015, 0); B(d, '#6fb7d6', 0, .16, 0, .1); M(d, aro(.125, .012), '#f5c518', 0, .16, 0, { r: [0, 0, .4] }); }
     libreros[k] = { g, lib, toque, firma: '' };
   }
@@ -268,23 +273,31 @@ const Mundo = (() => {
   const patito = (() => { const c = '#ffd63d', g = criatura(c, c, { pie: '#f2902e' }), h = g.ca;
     B(g.cu, c, 0, .32, -.02, .29, .25, .28); M(g.cu, cono(.1, .2, 12), c, 0, .33, -.31, { r: [-2, 0, 0] }); B(h, c, 0, .12, 0, .37, .35, .35); [[-.05, .3], [.03, .5], [.09, .15]].forEach(([x, r]) => B(h, '#ffe278', x, .48, 0, .035, .1, .035, { r: [0, 0, -x * 6] }));
     B(h, '#f58f2b', 0, .035, .37, .135, .035, .12); B(h, '#e0752a', 0, -.005, .345, .1, .025, .09); g.cara = rostro(h, 0, { x: .155, y: .14, z: .33 });
-    [-1, 1].forEach(s => { M(h, aro(.115, .015), mat('#2b2024', { roughness: .3 }), s * .155, .14, .365, { r: [0, s * .22, 0] }); }); M(h, cap(.012, .05), '#2b2024', 0, .155, .39, { r: [0, 0, 1.57] });
-    M(g.cu, memo('delantal', () => new T.SphereGeometry(.3, 24, 14, 1.57 - .95, 1.9, 1.0, 1.3)), mat('#d28dae', { side: T.DoubleSide }), 0, .33, .0, { e: [1, .95, 1] }); M(g.cu, aro(.17, .025), '#d28dae', 0, .58, 0, { r: [1.57, 0, 0] });
+    const LENTE = mat('#86cdea', { roughness: .3 }), CELESTE = '#8ed6f5'; // lentes celestes y finitos, como en su retrato
+    [-1, 1].forEach(s => { M(h, aro(.118, .0125), LENTE, s * .155, .14, .365, { r: [0, s * .22, 0] }); M(h, tubo([V(s * .268, .15, .335), V(s * .345, .16, .2), V(s * .36, .15, .03)], .011), LENTE); }); M(h, cap(.0105, .05), LENTE, 0, .155, .39, { r: [0, 0, 1.57] });
+    const tela1 = mat(CELESTE, { side: T.DoubleSide, roughness: .85, emissive: '#1d6f96', emissiveIntensity: .22 });
+    M(g.cu, memo('delantal', () => new T.SphereGeometry(.302, 32, 18, 1.57 - 1.05, 2.1, .78, 1.6)), tela1, 0, .33, .0, { e: [1, .95, 1] });
+    M(g.cu, aro(.172, .024), '#7cc3e2', 0, .575, 0, { r: [1.57, 0, 0] }); [-1, 1].forEach(s => M(g.cu, cap(.026, .05), '#7cc3e2', s * .06, .37, -.285, { r: [0, 0, s * 1.1] }));
+    M(g.cu, memo('parche', () => new T.SphereGeometry(.311, 24, 24, 1.57 - .54, 1.08, .93, 1.08)), LOGO_M, 0, .33, 0, { e: [1, .95, 1], s: false });
     return g; })();
   patito.position.set(-1.3, 0, .72); patito.rotation.y = .55; E.add(patito);
   const animar = (g, feliz) => { if (g.cara) { g.cara.ab.visible = !feliz; g.cara.fe.visible = feliz; } };
 
   /* ---------- Paquete y regalos ---------- */
   const REG = {
-    marca: g => { M(g, caja(.14, .42, .02, .008), '#d28dae', 0, .2, 0, { r: [-.25, 0, 0] }); B(g, '#f5c518', 0, .28, .0, .045, .045, .015); M(g, cil(.008, .008, .12), '#a8577f', .05, .43, -.05); },
+    marca: g => { const p = G(0, .23, 0); p.rotation.x = -.2; g.add(p); M(p, caja(.2, .4, .02, .008), '#fff4dc'); M(p, caja(.15, .1, .012, .005), '#f6b8d0', 0, .11, .008); B(p, '#fff', 0, -.05, .012, .06, .045, .012); B(p, '#8a5a3a', 0, -.035, .02, .045, .012, .008); M(p, caja(.12, .02, .012, .004), '#8fd0e8', 0, -.12, .008); M(p, tubo([V(0, .19, 0), V(.04, .27, .01), V(.12, .24, .02)], .008), '#e2b64a'); B(p, '#f08fb8', .13, .2, .02, .035, .045, .03); },
     te: g => { M(g, cil(.11, .09, .18), '#a8d5e8', 0, .09, 0); M(g, aro(.055, .018), '#a8d5e8', .13, .09, 0); M(g, cil(.095, .095, .01), '#b0601f', 0, .178, 0); },
-    vela: g => { M(g, cil(.095, .095, .22), CREMA, 0, .11, 0); M(g, cil(.098, .098, .09), '#d28dae', 0, .1, 0); B(g, brillo, 0, .29, 0, .03, .05, .03); },
-    galletas: g => { [[0, .025, 0], [.02, .075, .01], [-.01, .125, 0]].forEach(p => { M(g, cil(.12, .12, .045), '#dd9f58', ...p); }); for (let i = 0; i < 6; i++) B(g, '#6b3f26', Math.cos(i * 2.4) * .07, .15, Math.sin(i * 2.4) * .07, .016); },
-    lapiz: g => { const l = G(0, .035, 0); l.rotation.set(0, .5, Math.PI / 2); g.add(l); M(l, cil(.032, .032, .36, 6), '#f5c518'); M(l, cono(.032, .08, 6), '#f3d9b5', 0, .22, 0); M(l, cil(.034, .034, .05), '#d28dae', 0, -.2, 0); },
+    vela: g => { M(g, cil(.12, .12, .08), mat('#d9d4cc', { roughness: .3, metalness: .4 }), 0, .04, 0); M(g, cil(.108, .108, .02), '#d1304f', 0, .078, 0); M(g, cil(.006, .006, .04, 6), '#f6d9b8', 0, .1, 0); B(g, brillo, 0, .145, 0, .02, .038, .02); },
+    esquina: g => { const f = new T.Shape(); f.moveTo(.16, -.16); f.lineTo(-.1, -.16); f.bezierCurveTo(-.24, -.16, -.22, .02, -.07, .02); f.bezierCurveTo(-.07, .22, .16, .22, .16, .06); f.lineTo(.16, -.16); const a = new T.Path(); a.moveTo(.11, -.11); a.lineTo(.11, .05); a.lineTo(-.05, -.11); a.lineTo(.11, -.11); f.holes.push(a); M(g, new T.ExtrudeGeometry(f, { depth: .02, bevelEnabled: true, bevelSize: .008, bevelThickness: .008, bevelSegments: 2 }), '#e8a3c0', 0, .17, 0, { r: [-.25, 0, 0] }); },
+    choco: g => { const p = G(0, .05, 0); p.rotation.y = .3; g.add(p); M(p, caja(.32, .09, .17, .035), '#3478cf'); [-1, 1].forEach(s => M(p, caja(.05, .02, .19, .008), '#2a62ad', s * .18, 0, 0)); M(p, caja(.16, .012, .09, .005), '#6b3f26', .03, .044, 0); M(p, caja(.06, .012, .06, .005), '#f7c93e', -.09, .044, .01); },
     stickers: g => { M(g, caja(.26, .02, .3, .008), '#fff', 0, .012, 0); [['#f5c518', -.06, -.07], ['#c2557f', .06, .03], ['#7fc4de', -.05, .08]].forEach(([c, x, z]) => M(g, cil(.045, .045, .01, 16), c, x, .027, z)); },
-    luz: g => { M(g, cil(.09, .1, .035), '#7a5a9e', 0, .02, 0); M(g, tubo([V(0, .03, 0), V(-.05, .2, 0), V(0, .34, .02)], .014), '#7a5a9e'); M(g, cono(.09, .12), '#7a5a9e', .03, .34, .05, { r: [-.6, 0, 0] }); B(g, brillo, .03, .3, .09, .045); },
-    libreta: g => { M(g, caja(.24, .05, .32, .015), '#7fae8f', 0, .03, 0, { r: [0, .3, 0] }); M(g, caja(.13, .012, .09, .005), CREMA, 0, .057, -.03, { r: [0, .3, 0] }); },
-    calceta: g => { [-.07, .07].forEach(x => { M(g, cap(.05, .14), '#c2557f', x, .15, 0); B(g, '#c2557f', x, .055, .06, .052, .05, .1); M(g, cil(.058, .058, .06), CREMA, x, .25, 0); M(g, aro(.052, .01), '#f5c518', x, .16, 0, { r: [1.57, 0, 0] }); }); }
+    tejido: g => { const c = '#c72b35'; M(g, tubo([V(-.13, .03, .1), V(-.02, .03, .16), V(.12, .03, .08), V(.06, .06, -.02), V(0, .17, -.04)], .02), c); B(g, '#e8b088', 0, .25, -.04, .115, .115, .06); [-.045, .045].forEach(q => { M(g, cap(.013, .15), c, q, .25, .018); M(g, cap(.013, .15), c, 0, .25 + q, .018, { r: [0, 0, 1.57] }); }); [-1, 1].forEach(s => B(g, '#e8b088', -.13 + s * .04, .04, .1, .04, .028, .025)); },
+    timer: g => { const p = G(0, .15, 0); p.rotation.x = -.2; g.add(p); M(p, caja(.34, .14, .09, .04), '#f2a5ad', 0, .065, 0); M(p, caja(.34, .15, .09, .04), '#8fb4e6', 0, -.06, 0); M(p, new T.PlaneGeometry(.26, .12), new T.MeshStandardMaterial({ map: tela(260, 120, (x, w, h) => { x.fillStyle = '#b9c4b4'; x.fillRect(0, 0, w, h); x.fillStyle = '#25302a'; x.textAlign = 'center'; x.font = 'bold 84px "Josefin Sans", sans-serif'; x.fillText('25:00', w / 2, 90); }) }), 0, .06, .047); [-.09, 0, .09].forEach(x => B(p, '#f4b4ba', x, -.075, .047, .028, .028, .014)); },
+    taza: g => { M(g, cil(.12, .12, .24), '#fffaf2', 0, .12, 0); M(g, cil(.108, .108, .01), '#6b432b', 0, .238, 0); M(g, aro(.115, .012), '#2b2426', 0, .24, 0, { r: [1.57, 0, 0] }); [[.03, .7], [-.05, -.7]].forEach(([y, a]) => M(g, aro(.045, .015), '#2b2426', .15, .14 + y, 0, { e: [1.2, .9, 1], r: [0, 0, a] })); B(g, '#fff', .2, .235, 0, .025); B(g, '#fff', 0, .1, .112, .05, .04, .014); B(g, '#f5a03a', .045, .135, .118, .02, .01, .01); [['#d1304f', .06], ['#f5c518', .085], ['#6fb04c', .11]].forEach(([c, y]) => M(g, caja(.05, .018, .012, .004), c, -.04, y + .055, .122)); },
+    vaso: g => { M(g, cil(.095, .088, .32), mat('#e4f0ea', { transparent: true, opacity: .55, roughness: .1 }), 0, .16, 0); M(g, cil(.084, .08, .24), mat('#b5d68b', { transparent: true, opacity: .85 }), 0, .13, 0); M(g, cil(.1, .1, .035), '#d9ab73', 0, .335, 0); M(g, cil(.012, .012, .26, 8), mat('#ffffff', { transparent: true, opacity: .8 }), .03, .45, 0, { r: [0, 0, -.12] }); B(g, '#a6cf55', -.045, .37, .02, .028, .022, .032); B(g, '#a6cf55', -.045, .4, .035, .02); for (let i = 0; i < 6; i++) B(g, ['#7fb04a', '#fff', '#e7a5c2'][i % 3], Math.sin(i * .9 - 2.2) * .09, .08 + i % 3 * .08, Math.abs(Math.cos(i * .9 - 2.2)) * .09, .02, .02, .008); },
+    tote: g => { const c = '#28304f'; M(g, caja(.32, .34, .06, .02), c, 0, .17, 0); M(g, aro(.085, .013, Math.PI), c, 0, .33, .015); M(g, new T.PlaneGeometry(.28, .28), new T.MeshStandardMaterial({ map: tela(280, 280, (x, w) => { x.fillStyle = c; x.fillRect(0, 0, w, w); x.fillStyle = '#fff'; x.textAlign = 'center'; ['Anti Social', 'Book Club'].forEach((t, i) => { letra(x, t, 46, 250); x.fillText(t, w / 2, 80 + i * 52); }); [150, 176, 202, 228].forEach((y, i) => x.fillRect(80 + i % 2 * 10, y + 6, 110, 18)); }) }), 0, .16, .032); },
+    funda: g => { const c = '#b98a62'; for (let i = 0; i < 6; i++) M(g, caja(.3 - (i === 5 ? .02 : 0), .068, .11, .032), i % 2 ? c : '#c49670', 0, .035 + i * .055, 0); M(g, caja(.24, .05, .05, .01), '#fff3dd', 0, .345, 0); [-1, 1].forEach(s => { B(g, NEG, s * .065, .2, .056, .017); M(g, aro(.04, .015), '#f3a9c6', s * .045, .335, .06, { e: [1.2, .8, 1] }); }); B(g, '#f3a9c6', 0, .165, .06, .028, .018, .015); B(g, '#f3a9c6', 0, .33, .07, .02); },
+    patito: g => { const p = '#fff6cf'; B(g, p, 0, .12, 0, .14, .125, .13); for (let i = 0; i < 34; i++) { const a = i * 2.4, y = -.8 + i * .045, q = Math.sqrt(Math.max(0, 1 - y * y)); B(g, i % 2 ? p : '#fbeeb8', Math.cos(a) * q * .125, .12 + y * .11, Math.sin(a) * q * .115, .035); } B(g, '#ee6f9c', 0, .235, 0, .125, .07, .115); for (let i = 0; i < 9; i++) B(g, '#f283ab', Math.cos(i * .7) * .1, .215, Math.sin(i * .7) * .095, .035); B(g, '#a8dcec', 0, .305, 0, .04, .025, .04); [-1, 1].forEach(s => B(g, NEG, s * .055, .145, .14, .015)); B(g, '#f29448', 0, .11, .155, .03, .02, .025); }
   };
   const papel = {};
   const matPapel = k => { if (papel[k]) return papel[k]; const m = papel[k] = new T.MeshStandardMaterial({ color: PAPELES[k].c, roughness: .8 }); const i = new Image(); i.onload = () => { m.map = tela(256, 256, (x, w) => { for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) x.drawImage(i, a * w / 2, b * w / 2, w / 2, w / 2); }); m.map.wrapS = m.map.wrapT = T.RepeatWrapping; m.map.repeat.set(2.6, 2.6); m.color.set('#fff'); m.needsUpdate = true; }; i.src = papelURI(k); return m; };
@@ -294,6 +307,7 @@ const Mundo = (() => {
     const g = G(-.05, 0, -.08); g.rotation.x = -.16; paqueteEn.add(g); const c = CINTAS[p.cinta];
     M(g, caja(.6, .8, .2, .03), matPapel(p.papel), 0, .4, 0); M(g, caja(.07, .815, .215, .01), c, -.14, .4, 0); M(g, caja(.615, .07, .215, .01), c, 0, .6, 0);
     [-1, 1].forEach(s => { M(g, aro(.075, .028), c, -.14 + s * .085, .635, .125, { e: [1.15, .75, .8], r: [0, 0, s * .4] }); M(g, caja(.05, .17, .02, .008), c, -.14 + s * .045, .5, .125, { r: [0, 0, s * .4] }); }); B(g, c, -.14, .61, .135, .036);
+    M(g, new T.CircleGeometry(.085, 32), LOGO_M, .19, .7, .106, { s: false });
     const et = tela(420, 270, (x, w, h) => { x.fillStyle = '#fff8ea'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d28dae'; x.lineWidth = 6; x.strokeRect(12, 12, w - 24, h - 24); x.fillStyle = '#8c3f66'; x.textAlign = 'center'; letra(x, 'Cita a ciegas', 44, w - 60); x.fillText('Cita a ciegas', w / 2, 68); x.fillStyle = '#4a3728'; x.textAlign = 'left'; let tam = 30; p.pistas.forEach(s => { do x.font = `${tam}px "Josefin Sans"`; while (x.measureText(s).width > w - 78 && --tam > 14); }); for (let i = 0; i < 3; i++) { const s = p.pistas[i]; if (s) { x.fillText(s, 46, 124 + i * 48); x.beginPath(); x.arc(33, 115 + i * 48, 5, 0, 7); x.fill(); } else x.fillRect(40, 124 + i * 48, w - 80, 2); } });
     M(g, new T.PlaneGeometry(.5, .32), new T.MeshStandardMaterial({ map: et, roughness: .9 }), .04, .24, .118, { r: [0, 0, -.05] });
     p.regalos.forEach((k, i) => { const r = G(.52 + (i ? .0 : 0), 0, i ? -.16 : .22); REG[k](r); r.scale.setScalar(1.05); if (i) r.position.x = -.58; r.position.z = i ? -.1 : .1; paqueteEn.add(r); });
@@ -365,7 +379,7 @@ const Mundo = (() => {
         const f = ls.map(b => b.id).join(); if (vuelos || f === l.firma) continue; l.firma = f; l.lib.clear(); ls.forEach((b, i) => { const g = libro3(b); g.position.copy(lugar(i)); if (i === 2 && b.id % 3 === 0) g.rotation.z = 0; l.lib.add(g); }); }
       for (const k in DECOS) { const hay = s.deco.includes(k); if (hay && !decos[k]) { const g = decos[k] = G(); DECOS[k](g); E.add(g); if (api.listo) { const e = g.scale.clone(); tw(.5, t => g.scale.copy(e).multiplyScalar(Math.max(.01, rebote(t)))); } } else if (!hay && decos[k]) { E.remove(decos[k]); delete decos[k]; } }
       api.listo = true; enMesa(s.libro); cliente(s.cliente, s.feliz); animar(patito, !!s.feliz || s.patitoFeliz);
-      const fp = JSON.stringify(s.paquete || 0); if (fp !== api.fp) { api.fp = fp; armar(s.paquete); }
+      const fp = JSON.stringify(s.paquete || 0); if (fp !== api.fp) { api.fp = fp; armar(s.paquete); pila.visible = !s.paquete; }
     },
     retrato(id) {
       if (fotos[id]) return fotos[id]; const e = new T.Scene(), c = new T.PerspectiveCamera(24, 1, .1, 20), q = CLIENTES.find(x => x.id === id);

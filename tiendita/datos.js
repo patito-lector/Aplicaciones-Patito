@@ -1,13 +1,17 @@
-// Contenido del juego: géneros, libros, clientes, regalos y papeles.
-// Para sumar un libro, copia una línea de LIBROS y cambia los datos.
+// Contenido del juego: géneros, citas, clientes, regalos y papeles.
+// Las citas y los accesorios son los de patitolector.cl (catálogo revisado el 30-12-2026).
+// El título real de cada libro es secreto: aquí van solo el nombre de la cita y sus pistas.
+// Para sumar una cita, copia una línea de LIBROS y cambia los datos.
+
+const TIENDA_WEB = 'https://patitolector.cl/product/';
 
 const GENEROS = {
-  romance:  { n: 'Romance', c: '#c2557f', pide: ['Quiero mariposas en la guata y miradas que se cruzan.', 'Ando con ganas de creer en el amor otra vez.', 'Busco una historia de dos personas que se encuentran.'] },
-  misterio: { n: 'Misterio', c: '#2b6f92', pide: ['Quiero sospechar de todo el mundo hasta la última página.', 'Necesito un enigma para resolver en el sillón.', 'Me gusta juntar pistas y acertar antes que el detective.'] },
-  fantasia: { n: 'Fantasía', c: '#7a5a9e', pide: ['Quiero cruzar una puerta a un mundo que no exista.', 'Busco magia, de esa que uno termina creyendo.', 'Hoy quiero criaturas raras y lugares imposibles.'] },
-  terror:   { n: 'Terror', c: '#5b3a4e', pide: ['Quiero dormir con la luz prendida.', 'Busco sombras, crujidos y alguna casa sospechosa.', 'Dame algo que me erice las plumas. O el pelo. Tú me entiendes.'] },
-  scifi:    { n: 'Ciencia ficción', c: '#2a7d74', pide: ['Quiero futuros posibles y máquinas que nos cambian la vida.', 'Me pregunto qué inventará la humanidad después. Y si será buena idea.', 'Busco inventos asombrosos y preguntas enormes.'] },
-  poesia:   { n: 'Poesía', c: '#b0601f', pide: ['Quiero frases que se lean dos veces, despacito.', 'Busco algo breve que se quede dando vueltas todo el día.', 'Me hacen falta versos, de los que se copian en un cuaderno.'] }
+  romance:   { n: 'Romance', c: '#c2557f', pide: ['Quiero mariposas en la guata y miradas que se cruzan.', 'Ando con ganas de creer en el amor otra vez.', 'Busco una historia de dos personas que se encuentran.'] },
+  misterio:  { n: 'Misterio', c: '#2b6f92', pide: ['Quiero sospechar de todo el mundo hasta la última página.', 'Necesito un thriller, de los que te dejan sin uñas.', 'Me gusta juntar pistas y equivocarme de culpable.'] },
+  romantasy: { n: 'Romantasy', c: '#7a5a9e', pide: ['Quiero magia, y que además alguien se enamore de su enemigo.', 'Busco reinos lejanos y corazones acelerados.', 'Hoy quiero hechizos, criaturas y mucha tensión romántica.'] },
+  cozy:      { n: 'Cozy', c: '#b0601f', pide: ['Quiero un pueblito donde todos se conocen y siempre hay algo en el horno.', 'Busco un libro que se sienta como una casa calentita.', 'Dame algo acogedor, con café y olor a canela.'] },
+  gotico:    { n: 'Gótico', c: '#5b3a4e', pide: ['Quiero mansiones oscuras y secretos en el ático.', 'Busco sombras, velas y un amor un poco peligroso.', 'Dame algo lúgubre, elegante y con niebla.'] },
+  historica: { n: 'Ficción histórica', c: '#2a7d74', pide: ['Quiero vivir en otra época por unos días.', 'Busco vestidos de antes, cartas y grandes acontecimientos.', 'Me gustan las novelas que me enseñan cómo se vivía antes.'] }
 };
 
 const ANIMOS = {
@@ -19,62 +23,76 @@ const ANIMOS = {
   pensar:  { n: 'Para pensar', pide: ['Que me deje pensando varios días.', 'Me gusta subrayar y quedarme mirando el techo.'] }
 };
 
-// t: título, a: autoría, g: género, m: ánimos, p: tres buenas pistas, x: la pista que lo delata
+// sku: producto en la tienda, n: nombre de la cita, c: nombre corto, g: género, m: ánimos, p: tres pistas, u: su página
 const LIBROS = [
-  { t: 'Orgullo y prejuicio', a: 'Jane Austen', g: 'romance', m: ['reir', 'calma'], p: ['Se caen pésimo, por ahora', 'Bailes y lenguas afiladas', 'Cinco hermanas y una madre con prisa'], x: 'Elizabeth conoce al señor Darcy' },
-  { t: 'Cumbres borrascosas', a: 'Emily Brontë', g: 'romance', m: ['llorar', 'vertigo'], p: ['Un amor que no deja en paz', 'Viento en los páramos', 'Dos familias, dos casas'], x: 'Heathcliff y Catherine' },
-  { t: 'Persuasión', a: 'Jane Austen', g: 'romance', m: ['calma', 'pensar'], p: ['Segundas oportunidades', 'Una carta que derrite', 'Años de callar lo que se siente'], x: 'Anne Elliot y el capitán Wentworth' },
-  { t: 'Emma', a: 'Jane Austen', g: 'romance', m: ['reir', 'calma'], p: ['Una casamentera que no acierta', 'Enredos en un pueblo inglés', 'El amor estaba al lado'], x: 'La señorita Woodhouse y Knightley' },
-  { t: 'Como agua para chocolate', a: 'Laura Esquivel', g: 'romance', m: ['llorar', 'reir'], p: ['Recetas que hacen sentir', 'Un amor prohibido en la cocina', 'Una tradición familiar injusta'], x: 'Tita cocina para Pedro' },
-  { t: 'El amor en los tiempos del cólera', a: 'Gabriel García Márquez', g: 'romance', m: ['llorar', 'pensar'], p: ['Una espera de medio siglo', 'Cartas junto al Caribe', 'El corazón también envejece'], x: 'Florentino Ariza y Fermina Daza' },
-
-  { t: 'Asesinato en el Orient Express', a: 'Agatha Christie', g: 'misterio', m: ['vertigo', 'viaje'], p: ['Nieve en las vías', 'Todos tienen coartada', 'Un bigote impecable'], x: 'Poirot investiga en el Orient Express' },
-  { t: 'El sabueso de los Baskerville', a: 'Arthur Conan Doyle', g: 'misterio', m: ['vertigo', 'viaje'], p: ['Niebla y huellas enormes', 'Una maldición familiar', 'La lógica contra la leyenda'], x: 'Holmes y Watson buscan un sabueso' },
-  { t: 'Muerte en la vicaría', a: 'Agatha Christie', g: 'misterio', m: ['reir', 'calma'], p: ['Un pueblito con muchos chismes', 'Una vecina que todo lo ve', 'Té, jardín y un crimen'], x: 'La primera novela de Miss Marple' },
-  { t: 'El nombre de la rosa', a: 'Umberto Eco', g: 'misterio', m: ['pensar', 'vertigo'], p: ['Una abadía medieval', 'Una biblioteca laberinto', 'Monjes que callan demasiado'], x: 'Guillermo de Baskerville y Adso' },
-  { t: 'La sombra del viento', a: 'Carlos Ruiz Zafón', g: 'misterio', m: ['llorar', 'vertigo'], p: ['Un cementerio de libros', 'Barcelona de posguerra', 'Alguien quiere borrar a un autor'], x: 'Daniel busca a Julián Carax' },
-  { t: 'Y no quedó ninguno', a: 'Agatha Christie', g: 'misterio', m: ['vertigo', 'pensar'], p: ['Diez invitados en una isla', 'Una rima infantil siniestra', 'No confíes en nadie'], x: 'Al final no queda ninguno' },
-
-  { t: 'El hobbit', a: 'J. R. R. Tolkien', g: 'fantasia', m: ['viaje', 'reir'], p: ['Un héroe que prefería su casa', 'Trece visitas a la hora del té', 'Adivinanzas en la oscuridad'], x: 'Bilbo y el dragón Smaug' },
-  { t: 'La historia interminable', a: 'Michael Ende', g: 'fantasia', m: ['viaje', 'pensar'], p: ['Un libro dentro de un libro', 'Un reino que se desvanece', 'Un dragón de la suerte'], x: 'Bastián entra en Fantasia' },
-  { t: 'Un mago de Terramar', a: 'Ursula K. Le Guin', g: 'fantasia', m: ['pensar', 'viaje'], p: ['Escuela de magia entre islas', 'El poder de nombrar las cosas', 'Mirar de frente la propia sombra'], x: 'Ged, a quien llaman Gavilán' },
-  { t: 'Alicia en el país de las maravillas', a: 'Lewis Carroll', g: 'fantasia', m: ['reir', 'viaje'], p: ['Nada tiene sentido y está bien', 'Una merienda que no termina', 'Crecer y encogerse'], x: 'Alicia sigue al Conejo Blanco' },
-  { t: 'El castillo ambulante', a: 'Diana Wynne Jones', g: 'fantasia', m: ['calma', 'reir'], p: ['Una casa que no se queda quieta', 'Un hechizo que suma años', 'Un mago muy vanidoso'], x: 'Sophie y el mago Howl' },
-  { t: 'Momo', a: 'Michael Ende', g: 'fantasia', m: ['calma', 'pensar'], p: ['Saber escuchar es un poder', 'Ladrones de tiempo', 'Una tortuga muy sabia'], x: 'Momo y los hombres grises' },
-
-  { t: 'Drácula', a: 'Bram Stoker', g: 'terror', m: ['vertigo', 'viaje'], p: ['Contado en cartas y diarios', 'Un castillo en los Cárpatos', 'Mejor lleva ajo'], x: 'El conde Drácula llega a Londres' },
-  { t: 'Frankenstein', a: 'Mary Shelley', g: 'terror', m: ['pensar', 'llorar'], p: ['Alguien que solo quería cariño', 'Un experimento sin permiso', 'Una persecución entre hielos'], x: 'Víctor Frankenstein y su criatura' },
-  { t: 'La maldición de Hill House', a: 'Shirley Jackson', g: 'terror', m: ['vertigo', 'pensar'], p: ['Una casa que no está cuerda', 'Cuatro huéspedes', 'Golpes en las puertas'], x: 'Eleanor se muda a Hill House' },
-  { t: 'Siempre hemos vivido en el castillo', a: 'Shirley Jackson', g: 'terror', m: ['pensar', 'reir'], p: ['Dos hermanas y un gato', 'Cuidado con el azúcar', 'Un pueblo que mira mal'], x: 'Merricat y Constance Blackwood' },
-  { t: 'El fantasma de Canterville', a: 'Oscar Wilde', g: 'terror', m: ['reir', 'calma'], p: ['Un espectro con mala suerte', 'Una familia que no se asusta', 'Una mancha que siempre vuelve'], x: 'Sir Simon asusta a los Otis' },
-  { t: 'Cuentos de amor de locura y de muerte', a: 'Horacio Quiroga', g: 'terror', m: ['vertigo', 'llorar'], p: ['Relatos breves que muerden', 'La selva acecha', 'Desconfía de tu almohada'], x: 'El almohadón de plumas' },
-
-  { t: 'Fahrenheit 451', a: 'Ray Bradbury', g: 'scifi', m: ['pensar', 'vertigo'], p: ['Bomberos al revés', 'Leer está prohibido', 'Pantallas del tamaño de un muro'], x: 'Montag quema libros a 451 grados' },
-  { t: 'Crónicas marcianas', a: 'Ray Bradbury', g: 'scifi', m: ['pensar', 'llorar'], p: ['Cohetes y nostalgia', 'Relatos que se enlazan', 'Vecinos de otro planeta'], x: 'Los humanos colonizan Marte' },
-  { t: 'Guía del autoestopista galáctico', a: 'Douglas Adams', g: 'scifi', m: ['reir', 'viaje'], p: ['Lleva siempre una toalla', 'Humor absurdo en el espacio', 'La Tierra estorbaba'], x: 'La respuesta es cuarenta y dos' },
-  { t: 'La máquina del tiempo', a: 'H. G. Wells', g: 'scifi', m: ['viaje', 'pensar'], p: ['Un inventor llega tarde a cenar', 'Un futuro muy, muy lejano', 'Dos pueblos y un secreto'], x: 'Los eloi y los morlocks' },
-  { t: 'Veinte mil leguas de viaje submarino', a: 'Julio Verne', g: 'scifi', m: ['viaje', 'calma'], p: ['Maravillas bajo el agua', 'Un anfitrión que odia tierra firme', 'Ojo con los tentáculos'], x: 'El capitán Nemo y el Nautilus' },
-  { t: 'Klara y el Sol', a: 'Kazuo Ishiguro', g: 'scifi', m: ['llorar', 'pensar'], p: ['Una amiga artificial', 'El mundo desde una vitrina', '¿Se puede aprender a querer?'], x: 'Klara acompaña a Josie' },
-
-  { t: 'Veinte poemas de amor y una canción desesperada', a: 'Pablo Neruda', g: 'poesia', m: ['llorar', 'calma'], p: ['Un amor joven, en versos', 'Noches estrelladas y tristes', 'Para leer en voz baja'], x: 'Puedo escribir los versos más tristes' },
-  { t: 'Desolación', a: 'Gabriela Mistral', g: 'poesia', m: ['llorar', 'pensar'], p: ['Versos con viento del sur', 'Duelo y ternura', 'Los escribió una maestra'], x: 'Los sonetos de la muerte' },
-  { t: 'Odas elementales', a: 'Pablo Neruda', g: 'poesia', m: ['reir', 'calma'], p: ['Versos para cosas sencillas', 'Celebrar lo que hay en la cocina', 'Líneas cortitas'], x: 'Oda a la cebolla' },
-  { t: 'Rimas y leyendas', a: 'Gustavo Adolfo Bécquer', g: 'poesia', m: ['llorar', 'calma'], p: ['Suspiros del siglo XIX', 'Versos y también relatos', 'Para corazones melancólicos'], x: 'Volverán las oscuras golondrinas' },
-  { t: 'Poeta en Nueva York', a: 'Federico García Lorca', g: 'poesia', m: ['pensar', 'viaje'], p: ['Un andaluz lejos de casa', 'Rascacielos en verso', 'Imágenes que parecen sueños'], x: 'García Lorca en Nueva York' },
-  { t: 'Poemas y antipoemas', a: 'Nicanor Parra', g: 'poesia', m: ['reir', 'pensar'], p: ['Versos sin corbata', 'Humor muy chileno', 'Contra todo lo solemne'], x: 'El antipoeta Nicanor' }
+  { sku: 4065, n: "Romance BL Adorable tipo Cómic", c: "Adorable tipo Cómic", g: 'romance', m: ["calma"], p: ["Romance adorable y tierno", "Es un libro-cómic", "Muy aclamado por la crítica"], u: 'romance-bl-adorable-tipo-comic' },
+  { sku: 3877, n: "Romance BL (Gay), 2 libros", c: "BL en 2 libros", g: 'romance', m: ["reir", "calma"], p: ["BL ligero y bonito", "Cómico, para sonreír", "Vienen los 2 libros"], u: 'romance-bl-gay-2-libros' },
+  { sku: 2742, n: "Romance Navideño Grumpy x Sunshine", c: "Navideño Grumpy x Sunshine", g: 'romance', m: ["calma", "reir"], p: ["Grumpy x sunshine", "Rivals to lovers", "Navidad en un pueblo pequeño"], u: 'romance-navideno-grumpy-x-sunshine' },
+  { sku: 2632, n: "Romance Sport Ligero", c: "Sport Ligero", g: 'romance', m: ["calma"], p: ["Romance sport ligero", "Insta-love ardiente", "Él es demasiado famoso y guapo"], u: 'romance-sport-ligero' },
+  { sku: 2460, n: "Comedia Romántica BL Jefe x Empleado", c: "Jefe x Empleado", g: 'romance', m: ["reir"], p: ["Jefe x empleado", "Una cita de mentira", "BL, grumpy x sunshine"], u: 'comedia-romantica-gay-fake-date' },
+  { sku: 2453, n: "Romance Friends to Lovers", c: "Friends to Lovers", g: 'romance', m: ["llorar", "pensar"], p: ["Friends to lovers", "Dos corazones rotos", "Superación de duelo"], u: 'romance-friends-to-lovers' },
+  { sku: 2001, n: "Romance Matrimonio por Conveniencia", c: "Matrimonio por Conveniencia", g: 'romance', m: ["calma"], p: ["Romance de época", "Matrimonio por conveniencia", "Si te gustó Bridgerton…"], u: 'romance-matrimonio-por-conveniencia' },
+  { sku: 2004, n: "Romance en Italia", c: "Verano en Italia", g: 'romance', m: ["viaje", "calma"], p: ["Romance de verano en Italia", "Como una película de domingo", "Nueva vida y telas preciosas"], u: 'romance-en-italia' },
+  { sku: 1998, n: "Comedia Romántica en New York", c: "New York", g: 'romance', m: ["reir", "viaje"], p: ["Comedia romántica", "Noches de verano en Nueva York", "Él parece inalcanzable"], u: 'comedia-romantica-en-new-york' },
+  { sku: 1933, n: "Romance de Historias Cruzadas", c: "Historias Cruzadas", g: 'romance', m: ["llorar", "pensar"], p: ["El pasado y el presente se cruzan", "Romance histórico y contemporáneo", "Un viaje de transformación"], u: 'romance-de-historias-cruzadas' },
+  { sku: 3880, n: "Romance y una librería", c: "Romance y una Librería", g: 'romance', m: ["calma", "pensar"], p: ["Romance ligero", "Reflexiones en una librería", "Se siente como encontrar un hogar"], u: 'romance-y-una-libreria' },
+  { sku: 4073, n: "Romantasy Mitología Asiática", c: "Mitología Asiática", g: 'romantasy', m: ["viaje", "vertigo"], p: ["Mitología asiática", "Dragones y magia", "“El monstruo que me hicieron”"], u: 'romantasy-mitologia-asiatica' },
+  { sku: 3914, n: "Romantasy Touch Her and Die", c: "Touch Her and Die", g: 'romantasy', m: ["vertigo"], p: ["Estilo La Bella y la Bestia", "Atmósferas oscuras y amor prohibido", "Moralmente gris"], u: 'romantasy-touch-her-and-die' },
+  { sku: 3902, n: "Romantasy Retelling Rapunzel", c: "Rapunzel", g: 'romantasy', m: ["vertigo", "viaje"], p: ["Rapunzel, en fantasía oscura", "Protagonista ciega", "Sombras sobre el reino"], u: 'romantasy-retelling-rapunzel' },
+  { sku: 3899, n: "Romantasy Retelling Blancanieves", c: "Blancanieves", g: 'romantasy', m: ["vertigo", "pensar"], p: ["Blancanieves, pero distinta", "“¿Quién es la más letal?”", "Una mujer fuerte que asusta"], u: 'romantasy-retelling-blancanieves' },
+  { sku: 2534, n: "Romantasy Torneo Faes", c: "Torneo Faes", g: 'romantasy', m: ["vertigo"], p: ["Torneos y faes", "Fake dating en la corte fae", "Enemies to lovers con magia"], u: 'romantasy-torneo-faes' },
+  { sku: 2525, n: "Romantasy Hadas y Elfos", c: "Hadas y Elfos", g: 'romantasy', m: ["viaje"], p: ["Magia, hadas y elfos", "Enemies to lovers", "Solo una cama"], u: 'romantasy-hadas-y-elfos' },
+  { sku: 2511, n: "Romantasy Acogedor y Humor", c: "Acogedor y Humor", g: 'romantasy', m: ["reir", "calma"], p: ["Romantasy acogedor con humor", "Misterio y magia", "“Los asesinos atractivos siempre besaban bien”"], u: 'romantasy-acogedor-y-humor' },
+  { sku: 2540, n: "Romantasy Reyes y Sombras", c: "Reyes y Sombras", g: 'romantasy', m: ["vertigo", "viaje"], p: ["Magia y maldiciones", "Un gobernante que se vuelve sombra", "Reinos contra una diosa"], u: 'romantasy-reyes-y-sombras' },
+  { sku: 1968, n: "Romantasy Mitología Nórdica", c: "Mitología Nórdica", g: 'romantasy', m: ["viaje", "vertigo"], p: ["Mitología nórdica", "Dioses y gigantes", "Slow burn y amor prohibido"], u: 'romantasy-mitologia-nordica' },
+  { sku: 1977, n: "Romantasy Mitología Celta", c: "Mitología Celta", g: 'romantasy', m: ["viaje"], p: ["Mitología celta", "Slow burn", "“Incendiaste mi mundo”"], u: 'romantasy-mitologia-celta' },
+  { sku: 2629, n: "Fantasía Espacial y Romance", c: "Fantasía Espacial", g: 'romantasy', m: ["viaje", "vertigo"], p: ["Fantasía en una nave espacial", "Siete desconocidos", "Todo el universo los busca"], u: 'fantasia-espacial-y-romance' },
+  { sku: 3971, n: "Thriller Psicológico en Mansión", c: "Thriller en Mansión", g: 'misterio', m: ["vertigo", "pensar"], p: ["Thriller psicológico", "Una gran mansión", "Una puerta que solo se cierra por fuera"], u: 'thriller-psicologico-en-mansion' },
+  { sku: 3968, n: "Thriller Habitación Secreta", c: "Habitación Secreta", g: 'misterio', m: ["vertigo"], p: ["Thriller trepidante y retorcido", "Una habitación secreta", "Desapariciones"], u: 'thriller-habitacion-secreta' },
+  { sku: 3962, n: "Thriller Sin Brújula Moral", c: "Sin Brújula Moral", g: 'misterio', m: ["vertigo"], p: ["Nadie tiene brújula moral", "Thriller de ritmo trepidante", "Giros inesperados"], u: 'thriller-sin-brujula-moral' },
+  { sku: 3959, n: "Thriller Psicológico en Suiza", c: "Thriller en Suiza", g: 'misterio', m: ["viaje", "pensar"], p: ["Thriller criminal en Suiza", "Suspenso psicológico", "Las apariencias engañan"], u: 'thriller-psicologico-en-suiza' },
+  { sku: 3955, n: "Thriller Prisión de Máxima Seguridad", c: "Máxima Seguridad", g: 'misterio', m: ["vertigo"], p: ["Una prisión de máxima seguridad", "Nunca intimes con los reclusos", "Ella ya rompió las reglas"], u: 'thriller-prision-de-maxima-seguridad' },
+  { sku: 2642, n: "Thriller Titanic", c: "Thriller Titanic", g: 'misterio', m: ["reir"], p: ["Thriller con toques de humor", "Ligero y sencillo de leer", "Alusión al Titanic"], u: 'thriller-alusion-titanic' },
+  { sku: 2537, n: "Thriller Dark Academia GL", c: "Dark Academia GL", g: 'misterio', m: ["vertigo"], p: ["Thriller en un internado centenario", "Oscuro, retorcido y con brujería", "Romance peligroso chica x chica"], u: 'thriller-dark-academia-lgbt' },
+  { sku: 3965, n: "Cozy Romance Otoñal", c: "Cozy Otoñal", g: 'cozy', m: ["calma"], p: ["Pueblo pequeño y acogedor", "Calabazas y cafés con caramelo", "Para acurrucarse con una manta"], u: 'cozy-romance-otonal' },
+  { sku: 3883, n: "Cozy Misterio gatuno", c: "Misterio Gatuno", g: 'cozy', m: ["reir", "calma"], p: ["Cozy mystery divertido", "Al estilo de Agatha Christie", "Gato ayudante"], u: 'cozy-misterio-gatuno' },
+  { sku: 2479, n: "Cozy Misterio Navideño Corto", c: "Navideño Corto", g: 'cozy', m: ["calma"], p: ["Cozy mystery navideño cortito", "Protagonista repostera", "Incluye recetas navideñas"], u: 'cozy-misterio-navideno-corto' },
+  { sku: 2475, n: "Cozy Misterio Navideño", c: "Misterio Navideño", g: 'cozy', m: ["calma", "vertigo"], p: ["Cozy mystery con deliciosos cafés", "Espíritu navideño en peligro", "Algo enterrado en la nieve"], u: 'cozy-misterio-navideno' },
+  { sku: 1923, n: "En Inglés Cottagecore", c: "Cottagecore en Inglés", g: 'cozy', m: ["calma", "viaje"], p: ["Vida en la pradera", "Pan recién horneado", "Se siente como volver al hogar"], u: 'ficcion-historica-libro-vintage-4' },
+  { sku: 2686, n: "Romance GL Navideño", c: "GL Navideño", g: 'cozy', m: ["reir", "calma"], p: ["Comedia ligera y cozy", "Chica x chica en Navidad", "Citas falsas"], u: 'romance-gl-navideno' },
+  { sku: 2736, n: "Gótico de Terror Ilustrado Familiar", c: "Terror Ilustrado Familiar", g: 'gotico', m: ["vertigo"], p: ["Terror para toda la familia", "Cuento de hadas con un secreto oscuro", "Se lee en una sola tarde"], u: 'gotico-de-terror-ilustrado-familiar' },
+  { sku: 2505, n: "Gótico Vampiros y Amor Prohibido", c: "Vampiros y Amor Prohibido", g: 'gotico', m: ["vertigo"], p: ["Vampiros", "Fantasía oscura", "“Fuiste mi castigo”"], u: 'gotico-vampiros-y-amor-prohibido' },
+  { sku: 1995, n: "Gótico de Romance Victoriano", c: "Romance Victoriano", g: 'gotico', m: ["pensar"], p: ["Clásico de romance gótico", "Una mansión con secretos", "Slow burn victoriano"], u: 'gotico-de-romance' },
+  { sku: 1989, n: "Gótico Dark Academia", c: "Gótico Dark Academia", g: 'gotico', m: ["vertigo", "pensar"], p: ["Inspirado en Alicia", "Terror gótico", "Dark academia y misterio"], u: 'gotico-dark-academia' },
+  { sku: 2440, n: "Gótico de Terror y Ciencia Ficción", c: "Terror y Ciencia Ficción", g: 'gotico', m: ["pensar", "llorar"], p: ["Terror gótico clásico", "Ambiente lúgubre y misterioso", "“¡Provocaré miedo!”"], u: 'gotico-de-terror-y-ciencia-ficcion' },
+  { sku: 3594, n: "Gótico de Obsesión, Pasión y Venganza", c: "Pasión y Venganza", g: 'gotico', m: ["llorar", "vertigo"], p: ["Clásico gótico muy controversial", "Obsesión, destino y venganza", "Besos y lágrimas"], u: 'gotico-de-obsesion-pasion-y-venganza' },
+  { sku: 3920, n: "Ficción Histórica Barcelona Medieval, 2 LIBROS", c: "Barcelona Medieval", g: 'historica', m: ["viaje", "llorar"], p: ["Un paseo por Barcelona medieval", "Lealtad, amor y venganza", "Vienen 2 libros grandes"], u: 'ficcion-historica-barcelona-medieval-2-libros' },
+  { sku: 3893, n: "Ficción Histórica de Romance en Hollywood", c: "Romance en Hollywood", g: 'historica', m: ["llorar", "viaje"], p: ["El antiguo Hollywood", "Basado en hechos reales", "El amor le exigió un alto precio"], u: 'ficcion-historica-de-romance-en-hollywood' },
+  { sku: 3890, n: "Ficción Histórica Palomas Mensajeras", c: "Palomas Mensajeras", g: 'historica', m: ["vertigo", "llorar"], p: ["Palomas mensajeras", "Una misión secreta", "Novela histórica y romántica"], u: 'ficcion-historica-palomas-mensajeras' },
+  { sku: 2639, n: "Ficción Histórica Guerra Alemana", c: "Guerra Alemana", g: 'historica', m: ["llorar", "pensar"], p: ["Alemania después de la guerra", "Cuatro familias aprenden a vivir de nuevo", "Vives su día a día"], u: 'ficcion-historica-alemana' },
+  { sku: 2007, n: "Ficción Histórica Feminismo Alemán", c: "Feminismo Alemán", g: 'historica', m: ["pensar"], p: ["Los dorados años veinte", "Feminismo y mujeres fuertes", "Si te gustó Las chicas del cable…"], u: 'ficcion-historica-feminismo-aleman' },
+  { sku: 1992, n: "Ficción Histórica Inspiradora", c: "Ficción Inspiradora", g: 'historica', m: ["llorar", "pensar"], p: ["Vencer la adversidad con la danza", "Histórico y sobrecogedor", "El perfeccionismo bajo la lupa"], u: 'ficcion-historica-inspiradora' },
+  { sku: 1974, n: "Ficción Histórica Romance en Italia", c: "Riviera Italiana", g: 'historica', m: ["viaje", "calma"], p: ["Glamour de los años 20", "Clima y cocina italiana", "Un hotel exclusivo en la riviera"], u: 'ficcion-historica-romance-en-italia' },
+  { sku: 1944, n: "Ficción Histórica de Romance en París", c: "Romance en París", g: 'historica', m: ["viaje", "pensar"], p: ["Moda de los años veinte", "París de otra época", "Personajes complejos"], u: 'ficcion-historica-de-romance-en-paris' },
+  { sku: 550, n: "Ficción Histórica de Drama y Romance", c: "Drama y Ópera", g: 'historica', m: ["pensar"], p: ["Mundo artístico y ópera", "Hechos reales", "Poder femenino"], u: 'ficcion-historica-drama-romance' }
 ];
 LIBROS.forEach((l, i) => { l.id = i; });
 
+// Los primeros cinco van de regalo en las citas de verdad. Los demás (con img) son accesorios de la tienda.
 const REGALOS = {
-  marca:    { n: 'Marcapáginas', pide: 'Doblo las esquinas de las hojas. Lo sé, lo sé. Necesito ayuda.', pr: 0 },
-  te:       { n: 'Té de la tarde', pide: 'Yo leo siempre con una tacita humeante al lado.', pr: 0 },
-  vela:     { n: 'Vela aroma a libro viejo', pide: 'Me encanta que la pieza huela a biblioteca antigua.', pr: 0 },
-  galletas: { n: 'Galletas de avena', pide: 'Si leo con hambre me salto párrafos. Un dulcecito ayudaría.', pr: 0 },
-  lapiz:    { n: 'Lápiz para subrayar', pide: 'Rayo todos mis libros, sin ninguna culpa.', pr: 0 },
-  stickers: { n: 'Stickers lectores', pide: 'Me gusta decorar mi diario de lecturas.', pr: 30 },
-  luz:      { n: 'Lucecita de lectura', pide: 'Leo bajo las tapas cuando ya apagaron todo.', pr: 35 },
-  libreta:  { n: 'Libretita de citas', pide: 'Anoto mis frases favoritas en cualquier boleta. Es un desastre.', pr: 35 },
-  calceta:  { n: 'Calcetines de lectura', pide: 'Se me enfrían las patitas cuando leo.', pr: 40 }
+  te:       { n: 'Tecito', pide: 'Yo leo siempre con una tacita humeante al lado.', pr: 0 },
+  stickers: { n: 'Stickers', pide: 'Me gusta decorar mi diario de lecturas.', pr: 0 },
+  vela:     { n: 'Velita', pide: 'Me encanta leer a la luz de una llamita.', pr: 0 },
+  esquina:  { n: 'Esquinero de corazón', pide: 'Doblo las esquinas de las hojas. Lo sé, lo sé. Necesito ayuda.', pr: 0 },
+  choco:    { n: 'Chocolatito', pide: 'Si leo con hambre me salto párrafos. Un dulcecito ayudaría.', pr: 0 },
+  marca:    { n: 'Marcapáginas Patito Lector', img: 'marca', pide: 'Siempre pierdo la página. Quisiera algo lindo para marcarla.', pr: 25 },
+  tejido:   { n: 'Marcapáginas Tarta de Frambuesa', img: 'tejido', pide: 'Me derriten las cositas tejidas, sobre todo si parecen un postre.', pr: 30 },
+  timer:    { n: 'Temporizador de Lectura', img: 'timer', pide: 'Digo “leo cinco minutos” y se me hace de noche. Necesito medir el tiempo.', pr: 35 },
+  taza:     { n: 'Taza Literaria', img: 'taza', pide: 'Se me quebró mi taza de leer. Fue un día triste.', pr: 40 },
+  vaso:     { n: 'Vaso Literario Matcha Lover', img: 'vaso', pide: 'Lo mío es leer con un matcha bien helado.', pr: 45 },
+  tote:     { n: 'Tote Bag Anti Social Book Club', img: 'tote', pide: 'Llevo los libros en los brazos y se me caen por el camino.', pr: 50 },
+  funda:    { n: 'Funda para Libro Osito', img: 'funda', pide: 'Se me rayan los libros en la mochila. Ojalá fueran abrigaditos.', pr: 55 },
+  patito:   { n: 'Patito Regalón', img: 'patito', pide: 'Me gustaría tener compañía en mi librero. Peludita, si se puede.', pr: 60 }
 };
 
 const PAPELES = {
@@ -83,9 +101,10 @@ const PAPELES = {
   celeste:  { n: 'Celeste con destellos', c: '#a8d5e8', d: '#ffffff', m: 'destello', pr: 0, pide: 'El celeste me pone de buen humor.' },
   amarillo: { n: 'Amarillo con patitas', c: '#f7d558', d: '#e08a25', m: 'pata', pr: 30, pide: '¿Tendrás papel amarillo? Es como abrir un solcito.' },
   verde:    { n: 'Verde con hojas', c: '#9dbd82', d: '#5d8149', m: 'hoja', pr: 30, pide: 'Me gusta el verde, como de bosque.' },
+  frutilla: { n: 'Flores y frutillas', c: '#fbe3e8', d: '#cf3f4e', m: 'frutilla', pr: 35, pide: 'Me encantan los papeles con frutillas y florcitas.' },
   lila:     { n: 'Lila con lunas', c: '#b9a1d6', d: '#fdf3e3', m: 'luna', pr: 35, pide: 'El lila es mi color, desde siempre.' }
 };
-const CINTAS = { crema: '#fff6e6', ciruela: '#7d3459', sol: '#f5c518', mar: '#2b7da3' };
+const CINTAS = { crema: '#fff6e6', ciruela: '#7d3459', sol: '#f5c518', mar: '#69b8df' };
 
 const DECO = {
   banderines: { n: 'Banderines de colores', pr: 40 },
@@ -95,29 +114,29 @@ const DECO = {
   estanque:   { n: 'Estanque con nenúfares', pr: 110 },
   gato:       { n: 'Gato de librería', pr: 140 }
 };
-const PRECIO_GENERO = { scifi: 80, poesia: 110 };
+const PRECIO_GENERO = { gotico: 80, historica: 110 };
 
 // g: géneros favoritos, rg: regalo favorito, pa: papel favorito
 const CLIENTES = [
-  { id: 'fermin', n: 'Fermín', e: 'zorro', g: ['misterio', 'scifi'], rg: 'lapiz', pa: 'kraft', hola: 'Buenas. Vengo de incógnito.',
-    cartas: ['Adiviné el final en la página 40. Me equivoqué, y fue maravilloso.', 'Armé un muro con hilos rojos para seguir la trama. Mi mamá está preocupada.', 'Abrí mi propia agencia de detectives. Primer caso: ¿quién se comió mis galletas? Fui yo.'] },
-  { id: 'olivia', n: 'Olivia', e: 'gata', g: ['terror', 'poesia'], rg: 'vela', pa: 'lila', hola: 'Miau... digo, hola.',
+  { id: 'fermin', n: 'Fermín', e: 'zorro', g: ['misterio', 'historica'], rg: 'timer', pa: 'kraft', hola: 'Buenas. Vengo de incógnito.',
+    cartas: ['Adiviné el final en la página 40. Me equivoqué, y fue maravilloso.', 'Armé un muro con hilos rojos para seguir la trama. Mi mamá está preocupada.', 'Abrí mi propia agencia de detectives. Primer caso: ¿quién se comió mis chocolates? Fui yo.'] },
+  { id: 'olivia', n: 'Olivia', e: 'gata', g: ['gotico', 'romantasy'], rg: 'vela', pa: 'lila', hola: 'Miau... digo, hola.',
     cartas: ['Leí tres capítulos y ahora duermo encima del refrigerador. Es más seguro.', 'Encendí la vela, abrí el libro y la casa crujió. Qué servicio tan completo.', 'Escribí un poema sobre mi sombra. Dice que le gustó.'] },
-  { id: 'bruno', n: 'Bruno', e: 'oso', g: ['romance', 'fantasia'], rg: 'te', pa: 'verde', hola: 'Permiso, ¿quepo por la puerta?',
+  { id: 'bruno', n: 'Bruno', e: 'oso', g: ['romance', 'cozy'], rg: 'te', pa: 'verde', hola: 'Permiso, ¿quepo por la puerta?',
     cartas: ['Lloré tanto que se me enfrió el té. Preparé otro y seguí llorando.', 'Decidí no hibernar este año. Me quedan muchos capítulos.', 'Le leí en voz alta a la vecina. Ahora somos dos en el sillón.'] },
-  { id: 'lila', n: 'Lila', e: 'coneja', g: ['fantasia', 'romance'], rg: 'stickers', pa: 'rosa', hola: '¡Hola, hola! ¡Qué lindo todo!',
+  { id: 'lila', n: 'Lila', e: 'coneja', g: ['romantasy', 'romance'], rg: 'stickers', pa: 'frutilla', hola: '¡Hola, hola! ¡Qué lindo todo!',
     cartas: ['¡Lo terminé en una noche! ¡Y lo empecé de nuevo en la mañana!', 'Mi diario de lecturas ya no cierra de tantos stickers. ¡Es perfecto!', 'Fundé un club de lectura con mis 23 hermanos. Necesitaremos más sillas.'] },
-  { id: 'anselmo', n: 'Don Anselmo', e: 'buho', g: ['poesia', 'misterio'], rg: 'luz', pa: 'celeste', hola: 'Buenos días. O buenas noches, para mí.',
+  { id: 'anselmo', n: 'Don Anselmo', e: 'buho', g: ['historica', 'misterio'], rg: 'marca', pa: 'celeste', hola: 'Buenos días. O buenas noches, para mí.',
     cartas: ['Un ejemplar notable. Lo leí de noche, como corresponde.', 'Subí al campanario a recitar. Las palomas pidieron otra.', 'Hace años que no me sorprendía un libro. Le agradezco, colega.'] },
-  { id: 'renata', n: 'Renata', e: 'rana', g: ['scifi', 'fantasia'], rg: 'calceta', pa: 'verde', hola: 'Croac. Llegué saltando.',
-    cartas: ['Leí en el estanque. Consejo: no leas en el estanque.', 'Con los calcetines puestos leí hasta que salió el sol. Récord personal.', 'Estoy construyendo una nave con hojas de nenúfar. Te guardé un asiento.'] },
-  { id: 'tomas', n: 'Tomás', e: 'mapache', g: ['terror', 'misterio'], rg: 'galletas', pa: 'kraft', hola: 'Prometo no revisar la basura.',
-    cartas: ['Las galletas duraron un capítulo. El susto, toda la semana.', 'Escuché un ruido en la cocina. Era yo mismo. Gran libro.', 'Devolví todos los libros que tenía "prestados". Me inspiraste.'] },
-  { id: 'clemente', n: 'Clemente', e: 'carpincho', g: ['poesia', 'romance'], rg: 'te', pa: 'amarillo', hola: 'Hola. No hay apuro.',
+  { id: 'renata', n: 'Renata', e: 'rana', g: ['romantasy', 'misterio'], rg: 'vaso', pa: 'verde', hola: 'Croac. Llegué saltando.',
+    cartas: ['Leí en el estanque. Consejo: no leas en el estanque.', 'Con mi vaso de matcha leí hasta que salió el sol. Récord personal.', 'Estoy construyendo una nave con hojas de nenúfar. Te guardé un asiento.'] },
+  { id: 'tomas', n: 'Tomás', e: 'mapache', g: ['misterio', 'gotico'], rg: 'choco', pa: 'kraft', hola: 'Prometo no revisar la basura.',
+    cartas: ['El chocolatito duró un capítulo. El susto, toda la semana.', 'Oí un ruido en la cocina. Era yo mismo. Gran libro.', 'Devolví todos los libros que tenía "prestados". Me inspiraste.'] },
+  { id: 'clemente', n: 'Clemente', e: 'carpincho', g: ['cozy', 'romance'], rg: 'taza', pa: 'amarillo', hola: 'Hola. No hay apuro.',
     cartas: ['Leí dos páginas y me quedé mirando el agua. Un gran día.', 'Un pajarito se posó en mi cabeza y leímos juntos.', 'Lo terminé, sin prisa, después de una estación entera. Gracias por la compañía.'] },
-  { id: 'maite', n: 'Maite', e: 'pudu', g: ['romance', 'poesia'], rg: 'libreta', pa: 'celeste', hola: 'Hola... ¿puedo mirar un poquito?',
-    cartas: ['Me daba vergüenza venir. Ahora es mi parte favorita de la semana.', 'Copié una frase y la dejé bajo una piedra del bosque, para quien la encuentre.', 'Leí uno de mis poemas en público. Me temblaban las patas, y me aplaudieron.'] },
-  { id: 'ignacio', n: 'Ignacio', e: 'pinguino', g: ['scifi', 'terror'], rg: 'marca', pa: 'amarillo', hola: 'Uf, qué calor hace aquí.',
+  { id: 'maite', n: 'Maite', e: 'pudu', g: ['cozy', 'romance'], rg: 'funda', pa: 'celeste', hola: 'Hola... ¿puedo mirar un poquito?',
+    cartas: ['Me daba vergüenza venir. Ahora es mi parte favorita de la semana.', 'Mi libro duerme en su funda de osito. Copié una frase y la dejé bajo una piedra del bosque, para quien la encuentre.', 'Leí uno de mis poemas en público. Me temblaban las patas, y me aplaudieron.'] },
+  { id: 'ignacio', n: 'Ignacio', e: 'pinguino', g: ['romantasy', 'cozy'], rg: 'esquina', pa: 'amarillo', hola: 'Uf, qué calor hace aquí.',
     cartas: ['Primera vez en años que no doblo una esquina. Estoy orgulloso.', 'Lo leí en la fila del pescado. Dejé pasar a todos para terminar el capítulo.', 'Mandé el libro a la Antártica. Van 600 en la lista de espera.'] }
 ];
 

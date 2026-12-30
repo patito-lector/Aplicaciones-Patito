@@ -161,12 +161,29 @@ ed('pomodoro/index.html',('</head>','<style>'+LE('app-rincon.css')+'</style></he
 ("'vPag', 'vLib']","'vPag', 'vLib', 'vRin', 'vSon', 'vReg']"),
 ("if (S.running && S.endAt && Date.now() >= S.endAt) finish();","if (S.running && S.endAt && Date.now() >= S.endAt) { if (S.libre && S.mode === 'lectura') pause(); else finish(); }"),
 ("hayLibros(); sizeDuck(); render();","hayLibros(); pintaRin(); render();"))
+# botón «Descargar la app»: portada y Ajustes
+IC='<style>'+LE('app-instalar.css')+'</style>';shutil.copy(os.path.join(AQ,'app-instalar.js'),os.path.join(A,'instalar.js'))
+ed('sw.js',("'./', 'index.html', 'manifest.json',","'./', 'index.html', 'manifest.json', 'instalar.js',"))
+ed('index.html',('</head>',IC+"""<style>.hay-app .ins-boton{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;margin:0 0 10px;padding:4px 18px;border:0;border-radius:26px;background:#a8577f;color:#fff;font:700 18px/1 'Josefin Sans',sans-serif;cursor:pointer;opacity:0;animation:rise .55s .7s ease forwards}.ins-boton svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.hay-app .stage{height:clamp(130px,calc(100dvh - 502px),400px)}@media(max-height:700px){.hay-app .stage{height:clamp(96px,calc(100dvh - 452px),400px)}.hay-app .ins-boton{min-height:46px}.hay-app .hello{margin-bottom:10px}}</style>
+<script src="instalar.js"></script>
+</head>"""),
+('  <nav aria-label="Secciones">','  <button class="ins-boton" data-instalar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg>Descargar la app</button>\n\n  <nav aria-label="Secciones">'))
+t=open(os.path.join(A,'lecturas/index.html')).read();i=t.index('      <div class="card"><h3>📲 Instalar en el móvil</h3>');j=t.index('      </div>\n',i)+len('      </div>\n')
+open(os.path.join(A,'lecturas/index.html'),'w').write(t[:i]+"""      <div class="card"><h3>📲 La app en tu celular</h3>
+        <div class="solo-web"><p style="margin:0 0 12px;font-size:15px">Descárgala gratis y ábrela desde su propio ícono, como cualquier aplicación.</p><button class="btn primary" style="width:100%" data-instalar>Descargar la app</button></div>
+        <p class="solo-app" style="margin:0;font-size:15px">Ya la tienes descargada 🎉 Se actualiza sola cuando la abres con internet.</p>
+        <p class="hint">Funciona sin conexión. Tus datos se guardan solo en este dispositivo.</p>
+      </div>
+"""+t[j:])
+ed('lecturas/index.html',('</head>',IC+'\n<script src="../instalar.js"></script>\n</head>'))
 for r,_,fs in os.walk(A):
     for f in fs:
         if f.endswith('.html'):
             p=os.path.join(r,f);t=open(p).read();open(p,'w').write(re.sub(r'<meta name="claude:search"[^>]*>\n?','',t))
 php=re.search(r"r'''(<\?php.*?)'''",G('show',R+':tools/wordpress-plugin.py').decode(),re.S)[1]
-for a,b in(('Version: 1.0.0','Version: '+V),("plugins_url('app/', __FILE__)","plugins_url('app/index.html', __FILE__)")):
+for a,b in(('Version: 1.0.0','Version: '+V),("plugins_url('app/', __FILE__)","plugins_url('app/index.html', __FILE__)"),
+# patitolector.cl/app/descargar abre la app con los pasos a la vista: sirve para compartirlo
+("    if ($path === 'app') {","    if ($path === 'app' || $path === 'app/descargar') {"),("plugins_url('app/index.html', __FILE__), 302","plugins_url('app/index.html', __FILE__) . ($path === 'app' ? '' : '?descargar'), 302")):
     assert php.count(a)==1,a;php=php.replace(a,b)
 open(os.path.join(P,'patito-lector-app.php'),'w').write(php.rstrip()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-portadas.php')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-club.php')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-fotos.php')).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'app-premium.php')).read())
 Z=os.path.join(S,'patito-lector-app.zip')

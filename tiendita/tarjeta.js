@@ -7,6 +7,7 @@ const Tarjeta = (() => {
   const redondo = (x, a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
   const sombra = (x, c, d, y) => { x.shadowColor = c; x.shadowBlur = d; x.shadowOffsetY = y; };
   const cubre = (x, i, a, b, w, h) => { const k = Math.max(w / i.width, h / i.height), sw = w / k, sh = h / k; x.drawImage(i, (i.width - sw) / 2, (i.height - sh) / 2, sw, sh, a, b, w, h); };
+  const cubreEn = (x, i, a, b, w, h) => { x.fillStyle = '#fff'; redondo(x, a, b, w, h, 10); x.fill(); x.shadowColor = 'transparent'; redondo(x, a, b, w, h, 10); x.clip(); cubre(x, i, a, b, w, h); };
   // Achica la letra hasta que quepa; si aún es larga, usa dos líneas
   const titulo = (x, t, ancho, max) => {
     const mide = (s, n) => { x.font = `${n}px ${TITULO}`; return x.measureText(s).width; }; let n = max; while (n > max * .72 && mide(t, n) > ancho) n -= 2; if (mide(t, n) <= ancho) return { n, ls: [t] };
@@ -44,5 +45,23 @@ const Tarjeta = (() => {
     x.textAlign = 'left'; x.fillStyle = '#fff8ea'; x.font = `${hist ? 45 : 41}px ${TITULO}`; x.fillText('Citas a ciegas con libros', X + d + 54, Z - pie * .54); x.font = `600 ${hist ? 37 : 34}px ${TEXTO}`; x.fillText('patitolector.cl', X + d + 54, Z - pie * .2);
     return c;
   };
-  return { dibuja };
+  // La cita propia: un paquete envuelto a toda la tarjeta, con sus tres pistas en la etiqueta
+  const parte = (x, t, ancho) => { const ls = ['']; t.split(' ').forEach(p => { const s = (ls[ls.length - 1] + ' ' + p).trim(); if (x.measureText(s).width > ancho && ls[ls.length - 1]) ls.push(p); else ls[ls.length - 1] = s; }); return ls; };
+  const cita = async o => {
+    const [c, x] = lienzo(ANCHO, o.alto), hist = o.alto > 1500, [fondo, pat, sello] = await Promise.all([imagen(papelURI(o.papel)), o.patito && imagen(o.patito), imagen(LOGO)]), cin = CINTAS[o.cinta];
+    x.imageSmoothingQuality = 'high'; x.textBaseline = 'alphabetic'; x.fillStyle = '#d9eff8'; x.fillRect(0, 0, ANCHO, o.alto); x.fillStyle = '#c3e3f0'; for (let a = 0; a < ANCHO; a += 90) for (let b = 0; b < o.alto; b += 90) { x.beginPath(); x.arc(a + (b / 90 % 2) * 45, b, 7, 0, 7); x.fill(); }
+    const top = hist ? 250 : 74, pie = hist ? 270 : 138, H = o.alto - pie; x.textAlign = 'center'; x.fillStyle = '#a34f78'; x.font = `${hist ? 82 : 70}px ${TITULO}`; x.fillText('Mi cita a ciegas', ANCHO / 2, top + 50); x.font = `600 ${hist ? 40 : 35}px ${TEXTO}`; x.fillStyle = '#6a4d3a'; x.fillText('Patito Lector me la envolvió', ANCHO / 2, top + (hist ? 116 : 102));
+    const Y = top + (hist ? 250 : 206), P = 130, W = ANCHO - P * 2, A = H - Y - (hist ? 90 : 60);
+    x.save(); sombra(x, 'rgba(60,30,40,.4)', 50, 24); x.fillStyle = PAPELES[o.papel].c; redondo(x, P, Y, W, A, 26); x.fill(); x.restore();
+    x.save(); redondo(x, P, Y, W, A, 26); x.clip(); if (fondo) for (let a = P; a < P + W; a += 150) for (let b = Y; b < Y + A; b += 150) x.drawImage(fondo, a, b, 150.5, 150.5); x.fillStyle = cin; x.fillRect(ANCHO / 2 - 34, Y, 68, A); x.fillRect(P, Y + 84, W, 68); const s = x.createLinearGradient(P, 0, P + W, 0); s.addColorStop(0, 'rgba(255,255,255,.18)'); s.addColorStop(.1, 'rgba(255,255,255,0)'); s.addColorStop(.92, 'rgba(60,20,30,0)'); s.addColorStop(1, 'rgba(60,20,30,.2)'); x.fillStyle = s; x.fillRect(P, Y, W, A); x.restore();
+    lazo(x, ANCHO / 2, Y + 112, cin, hist ? 1.25 : 1);
+    const ex = P + 62, ey = Y + (hist ? 310 : 246), ew = W - 124, eh = Y + A - ey - (hist ? 70 : 44); x.save(); x.translate(ANCHO / 2, ey + eh / 2); x.rotate(-.018); x.translate(-ANCHO / 2, -ey - eh / 2); x.save(); sombra(x, 'rgba(60,30,40,.3)', 22, 8); x.fillStyle = '#fff8ea'; redondo(x, ex, ey, ew, eh, 24); x.fill(); x.restore(); x.strokeStyle = '#d28dae'; x.lineWidth = 5; redondo(x, ex + 18, ey + 18, ew - 36, eh - 36, 14); x.stroke();
+    let ty = ey + (hist ? 104 : 84); const pw = pat ? (hist ? 190 : 150) : 0, ph = pw * 1.5, an = ew - 150; x.fillStyle = '#a34f78'; x.font = `${hist ? 56 : 46}px ${TITULO}`; x.fillText(pat ? 'Me tocó…' : '¿Quién será?', ANCHO / 2, ty); if (pat) { ty += 26; x.save(); sombra(x, 'rgba(60,30,40,.3)', 16, 6); cubreEn(x, pat, ANCHO / 2 - pw / 2, ty, pw, ph); x.restore(); ty += ph; }
+    let tam = hist ? 44 : 38, ls; const cabe = ey + eh - 48 - ty; do { x.font = `600 ${tam}px ${TEXTO}`; ls = o.pistas.map(p => parte(x, p, an)); } while (ls.flat().length * tam * 1.16 + ls.length * tam * .55 > cabe && (tam -= 2) > 22);
+    const alto = ls.flat().length * tam * 1.16 + (ls.length - 1) * tam * .55; ty += (cabe - alto) / 2 + tam * .85; x.fillStyle = '#4a3423'; ls.forEach(l => { l.forEach(t => { x.fillText(t, ANCHO / 2, ty); ty += tam * 1.16; }); ty += tam * .55; }); x.restore();
+    if (sello) { const d = hist ? 190 : 150; x.save(); x.translate(P + W - 40, Y + A - 30); x.rotate(.16); sombra(x, 'rgba(60,30,40,.35)', 14, 5); x.drawImage(sello, -d / 2, -d / 2, d, d); x.restore(); }
+    x.fillStyle = '#a34f78'; x.fillRect(0, H, ANCHO, pie); x.fillStyle = '#fff8ea'; x.textAlign = 'center'; x.font = `${hist ? 50 : 42}px ${TITULO}`; x.fillText('¿Y a ti qué libro te tocaría?', ANCHO / 2, H + (hist ? 82 : 62)); x.font = `600 ${hist ? 38 : 33}px ${TEXTO}`; x.fillText('patitolector.cl', ANCHO / 2, H + (hist ? 134 : 108));
+    return c;
+  };
+  return { dibuja, cita };
 })();

@@ -166,3 +166,14 @@ body[data-fase=ordena] .guia + .dice { display: none; }
 .artes { display: flex; flex-wrap: wrap; gap: 10px; } .artes img { width: 84px; height: 84px; } .miarte { display: flex; align-items: center; gap: 13px; } .miarte img { width: 72px; height: 72px; flex: none; }
 .enlace:disabled { opacity: .45; }
 .receta svg, .barista svg, .hallazgo svg { filter: drop-shadow(0 0 1.5px #8a5b3a99); }
+
+/* Abrir la cita, cariño, mañanas y tu propia cita */
+.tirones { display: flex; justify-content: center; gap: 12px; } .tirones i { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid var(--crema2); transition: .2s; } .tirones .ya { background: var(--rosa2); border-color: var(--rosa2); } .tirones .va { border-color: var(--rosa2); transform: scale(1.2); }
+.centro { text-align: center; }
+.sale { display: flex; gap: 14px; align-items: center; } .sale .tapa { width: 84px; flex: none; animation: asoma .6s cubic-bezier(.3, 1.6, .5, 1); } .sale .dice { flex: 1; } @keyframes asoma { from { transform: translateY(26px) scale(.4) rotate(-14deg); opacity: 0; } }
+.visita.mia { background: #e2f3fa; border-color: #4d9fc0; } .visita.mia b { color: #1f6280; }
+.etiqueta { background: #fff; border: 3px solid var(--rosa); border-radius: 10px 24px 10px 24px; padding: 14px 18px 10px; transform: rotate(-.8deg); } .etiqueta > b { font: 400 21px 'Croissant One', serif; color: var(--rosa2); display: block; margin-bottom: 5px; }
+.misiva { background: #fffdf6 repeating-linear-gradient(transparent 0 31px, #cfe5ef 31px 32px); border-radius: 6px 22px 8px 20px; padding: 14px 20px; line-height: 32px; box-shadow: 0 5px 0 #0000000f; } .firma { display: flex; align-items: center; gap: 10px; justify-content: flex-end; font-weight: 700; color: var(--rosa2); } .firma img { width: 46px; height: 46px; border-radius: 50%; }
+.carino { display: grid; gap: 4px; } .carino .av { display: block; height: 9px; border-radius: 9px; background: var(--crema2); overflow: hidden; } .carino .av i { display: block; height: 100%; background: var(--rosa2); border-radius: 9px; } .carino b { color: var(--rosa2); } .ficha .especial { margin-top: 9px; } .secreto { background: #efe8f9; border-color: #8c6bbd; } .secreto b { color: #67479b; }
+.evento.lazo > img { width: 132px; height: 132px; aspect-ratio: 1; border-radius: 50%; border: 6px solid #fff; } .evento .caras img { width: 74px; height: 74px; aspect-ratio: 1; }
+@media (prefers-reduced-motion: reduce) { .sale .tapa { animation: none; } }

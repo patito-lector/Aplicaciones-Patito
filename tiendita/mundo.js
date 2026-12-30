@@ -1,7 +1,7 @@
 // El mundo en 3D: la tiendita, el jardín, Patito y los clientes.
 // juego.js le dice qué mostrar con Mundo.sync({...}); aquí no hay reglas del juego.
 const Mundo = (() => {
-  const nada = { sync() {}, vista() {}, libre() {}, volar(l, g, f) { f && f(); }, sacudir() {}, sellar(p, f) { f(); }, corazones() {}, retrato() { return ''; }, foto() { return null; }, alTocar: null, opening(f) { f(); }, arte() {}, vivo() {}, toca() { return null; }, punto() { return null; } };
+  const nada = { sync() {}, vista() {}, libre() {}, volar(l, g, f) { f && f(); }, sacudir() {}, sellar(p, f) { f(); }, corazones() {}, retrato() { return ''; }, foto() { return null; }, alTocar: null, alAbrir: null, opening(f) { f(); }, arte() {}, vivo() {}, toca() { return null; }, punto() { return null; } };
   if (!window.THREE) return nada;
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z);
   T.ColorManagement.enabled = true;
@@ -368,8 +368,26 @@ const Mundo = (() => {
       mariposa(g, c) { const o = osc(c); [-1, 1].forEach(s => { B(g, c, X + s * .085, Y + .06, Z + .012, .085, .06, .014, { r: [0, s * -.35, s * .55] }); B(g, o, X + s * .06, Y - .045, Z + .008, .055, .06, .013, { r: [0, s * -.3, s * -.4] }); B(g, '#fff', X + s * .11, Y + .08, Z + .035, .018, .018, .008); M(g, cap(.005, .06), NEG, X + s * .02, Y + .125, Z + .02, { r: [0, 0, s * -.5] }); }); M(g, cap(.014, .13), NEG, X, Y + .02, Z + .022); },
       roseton(g, c) { const o = osc(c); [-1, 1].forEach(s => M(g, caja(.065, .2, .016, .006), o, X + s * .05, Y - .12, Z - .005, { r: [0, 0, s * .3] })); for (let i = 0; i < 12; i++) B(g, i % 2 ? c : o, X + Math.cos(i * .5236) * .09, Y + .02 + Math.sin(i * .5236) * .09, Z + .005, .032, .032, .016); M(g, cil(.082, .082, .02, 28), '#fffaf0', X, Y + .02, Z + .018, { r: [Math.PI / 2, 0, 0] }); for (let i = 0; i < 5; i++) M(g, cono(.024, .055, 8), '#f5c02f', X + Math.sin(i * 1.257) * .03, Y + .02 + Math.cos(i * 1.257) * .03, Z + .035, { r: [0, 0, -i * 1.257], e: [1, 1, .4] }); B(g, '#f5c02f', X, Y + .02, Z + .034, .026, .026, .012); } };
     return F; })();
+  // Abrir la cita: 1 se suelta la cinta, 2 se rasga el papel, 3 aparece el libro
+  const vuela = (g, vx, vy, vz, giro, dur = .9) => { const a = g.position.clone(), r = g.rotation.clone(); tw(dur, t => { g.position.set(a.x + vx * t, a.y + vy * t - 2.6 * t * t, a.z + vz * t); g.rotation.set(r.x + giro * t, r.y + giro * .7 * t, r.z + giro * t); const s = Math.min(1, (1 - t) * 3); g.scale.setScalar(Math.max(.01, s)); }, () => g.removeFromParent()); };
+  const abierto = (p, antes) => {
+    const g = G(-.05, 0, -.08), c = CINTAS[p.cinta], n = p.abre, pm = matPapel(p.papel); g.rotation.x = -.16; paqueteEn.add(g); frente = g; const nuevo = antes === n - 1 && !quieto;
+    if (n < 3) {
+      M(g, caja(.6, n > 1 ? .42 : .8, .2, .03), pm, 0, n > 1 ? .21 : .4, 0);
+      if (n > 1) { const l = p.g ? libro3(p.g) : G(); l.scale.setScalar(1.35); l.position.set(0, .05, 0); g.add(l); for (let i = 0; i < 8; i++) { const h = .07 + (i * 37 % 5) * .016; [.1, -.1].forEach(z => M(g, cono(.045, h * 1.7, 3), pm, -.262 + i * .075, .42 + h * .5, z, { e: [1, 1, .16] })); } if (!p.g) M(g, bola, brillo, 0, .5, 0, { e: [.12, .12, .12], s: false }); }
+      if (nuevo && n === 1) { const m = G(); g.add(m); MONO3[p.mono || 'clasico'](m, c); vuela(m, .5, 2, .5, 5); [[caja(.07, .815, .215, .01), -.14, .4, -1.4], [caja(.615, .07, .215, .01), 0, .6, 1.3]].forEach(([q, x, y, v]) => { const h = G(x, y, 0); g.add(h); M(h, q, c); vuela(h, v, 1, .5, 2.5); }); tw(.4, t => g.rotation.z = Math.sin(t * 22) * .07 * (1 - t)); }
+    } else {
+      const l = p.g ? libro3(p.g) : G(); l.scale.setScalar(1.62); l.position.set(0, .06, .02); g.add(l); if (!p.g) for (let i = 0; i < 9; i++) M(l, cil(.075, .075, .025, 20), mat('#f5c542', { metalness: .4, roughness: .35 }), (i % 3 - 1) * .13 + (i % 2) * .03, .03 + Math.floor(i / 3) * .028, i % 2 * .06);
+      for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; M(g, cono(.12, .2, 4), pm, Math.cos(a) * .34, .055, Math.sin(a) * .17 + .02, { r: [Math.sin(a) * 1.05, i, -Math.cos(a) * 1.05], e: [1, 1, .35] }); }
+      const et = G(.37, .02, .26); et.rotation.set(-1.25, 0, .3); g.add(et); M(et, caja(.3, .19, .008, .003), '#fff8ea', 0, .09, 0);
+      if (nuevo) { tw(.75, t => { l.scale.setScalar(1.62 * Math.max(.05, rebote(t))); l.position.y = .06 + Math.sin(t * Math.PI) * .38; l.rotation.y = (1 - suave(t)) * -6.283; }); for (let i = 0; i < 26; i++) { const h = G((i % 5 - 2) * .1, .35 + i % 3 * .1, .1); g.add(h); M(h, i % 3 ? caja(.045, .06, .006, .002) : bola, i % 3 === 1 ? pm : ['#f7a9c4', '#ffd45e', '#8fd0e8', '#a5d7a0'][i % 4], 0, 0, 0, i % 3 ? { s: false } : { e: [.022, .022, .022], s: false }); const a = i * 2.4; vuela(h, Math.cos(a) * (.6 + i % 4 * .2), 1.5 + i % 5 * .35, .2 + Math.sin(a) * .5, 6 + i % 4, 1.2 + i % 3 * .2); } }
+    }
+    if (nuevo && n === 2) for (let i = 0; i < 9; i++) { const h = G((i % 3 - 1) * .18, .62 + i % 2 * .1, .13); g.add(h); M(h, caja(.13, .11, .008, .003), pm); vuela(h, (i % 3 - 1) * .8 + (i % 2 - .5) * .4, 1.2 + i % 4 * .25, .4, 4 + i % 3); }
+    p.regalos.forEach((k, i) => { const r = G(i ? -.66 : .62, 0, i ? -.1 : .1); REG[k](r); r.scale.setScalar(1.05); paqueteEn.add(r); });
+  };
+  let abreAntes = 0;
   const armar = p => {
-    paqueteEn.clear(); frente = null; if (!p) return;
+    paqueteEn.clear(); frente = null; const antes = abreAntes; abreAntes = p?.abre || 0; if (!p) return; if (p.abre) return abierto(p, antes);
     const g = G(-.05, 0, -.08); g.rotation.x = -.16; paqueteEn.add(g); const c = CINTAS[p.cinta];
     M(g, caja(.6, .8, .2, .03), matPapel(p.papel), 0, .4, 0); M(g, caja(.07, .815, .215, .01), c, -.14, .4, 0); M(g, caja(.615, .07, .215, .01), c, 0, .6, 0);
 MONO3[p.mono || 'clasico'](g, c);
@@ -480,7 +498,7 @@ const Bola = (...a) => B(...a);
     animar(g, feliz); cli.feliz = feliz;
   };
 
-  const VISTAS = { titulo: { t: [0, 1.05, -1], w: 7, h: 5, el: .56, a: 0 }, orden: { t: [0, .85, -.75], w: 7.5, h: 4.1, el: .5, a: 0 }, ordenG: { t: [0, .85, -.7], w: 8.6, h: 4.2, el: .5, a: 0 }, ordenX: { t: [0, .85, -.5], w: 10, h: 4.3, el: .5, a: 0 }, decora: { t: [0, 1, .3], w: 9.8, h: 5.6, el: .5, a: 0 }, barra: { t: [0, 1.14, .74], w: 1.62, h: 1, el: .34, a: 0 }, barraA: { t: [0, 1.08, .74], w: 1.4, h: .95, el: .62, a: 0 }, arte: { t: [0, 1.03, .78], w: .64, h: .64, el: 1.3, a: 0 }, cafe: { t: [-1.45, .78, 1.9], w: 3.4, h: 2.3, el: .32, a: .06 }, grupo: { t: [.55, .8, 1.2], w: 4.4, h: 2.7, el: .24, a: .05 }, atiende: { t: [.1, .75, .25], w: 4.4, h: 3.2, el: .38, a: .05 }, empaca: { t: [0, 1.12, .8], w: 3, h: 1.5, el: .3, a: .04 }, entrega: { t: [.2, .8, .7], w: 3.7, h: 2.2, el: .3, a: .08 }, noche: { t: [0, 1.15, -1.1], w: 7.4, h: 4.6, el: .52, a: -.06 }, nocheG: { t: [0, 1.15, -1], w: 9, h: 4.8, el: .52, a: -.06 } };
+  const VISTAS = { titulo: { t: [0, 1.05, -1], w: 7, h: 5, el: .56, a: 0 }, orden: { t: [0, .85, -.75], w: 7.5, h: 4.1, el: .5, a: 0 }, ordenG: { t: [0, .85, -.7], w: 8.6, h: 4.2, el: .5, a: 0 }, ordenX: { t: [0, .85, -.5], w: 10, h: 4.3, el: .5, a: 0 }, decora: { t: [0, 1, .3], w: 9.8, h: 5.6, el: .5, a: 0 }, barra: { t: [0, 1.14, .74], w: 1.62, h: 1, el: .34, a: 0 }, barraA: { t: [0, 1.08, .74], w: 1.4, h: .95, el: .62, a: 0 }, arte: { t: [0, 1.03, .78], w: .64, h: .64, el: 1.3, a: 0 }, cafe: { t: [-1.45, .78, 1.9], w: 3.4, h: 2.3, el: .32, a: .06 }, grupo: { t: [.55, .8, 1.2], w: 4.4, h: 2.7, el: .24, a: .05 }, atiende: { t: [.1, .75, .25], w: 4.4, h: 3.2, el: .38, a: .05 }, regalo: { t: [0, 1.02, .5], w: 2.5, h: 1.7, el: .3, a: .06 }, empaca: { t: [0, 1.12, .8], w: 3, h: 1.5, el: .3, a: .04 }, entrega: { t: [.2, .8, .7], w: 3.7, h: 2.2, el: .3, a: .08 }, noche: { t: [0, 1.15, -1.1], w: 7.4, h: 4.6, el: .52, a: -.06 }, nocheG: { t: [0, 1.15, -1], w: 9, h: 4.8, el: .52, a: -.06 } };
   const VITRINA = { titulo: { t: [0, 1.75, -3], w: 7.6, h: 5, el: .12, a: -.18 }, orden: { t: [0, 1.25, -1], w: 7.6, h: 4.6, el: .36, a: 0 }, ordenG: { t: [0, 1.25, -1], w: 8.8, h: 4.7, el: .36, a: 0 }, ordenX: { t: [0, 1.25, -.8], w: 10, h: 4.9, el: .36, a: 0 }, decora: { t: [0, 1.3, 0], w: 9.8, h: 6, el: .38, a: 0 }, noche: { t: [0, 1.5, -1.4], w: 7.6, h: 5.2, el: .3, a: 0 }, nocheG: { t: [0, 1.5, -1.4], w: 8.8, h: 5.4, el: .3, a: 0 } };
   const ca = { t: V(0, 1, -1), w: 11, h: 8, el: .7, a: .3, x: 0, y: 0, fw: 1, fh: 1 }; let meta = VISTAS.titulo, lib = null, inicio = true;
   let W = 0, H = 0;
@@ -488,6 +506,7 @@ const Bola = (...a) => B(...a);
   addEventListener('resize', medir); medir();
 
   const parts = [], corG = (() => { const s = new T.Shape(); s.moveTo(0, -.1); s.bezierCurveTo(-.16, .02, -.1, .13, 0, .06); s.bezierCurveTo(.1, .13, .16, .02, 0, -.1); return new T.ExtrudeGeometry(s, { depth: .03, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2 }); })();
+  let gorrito = null; const fiestero = si => { const de = si && cli ? cli.g : null; if (gorrito && gorrito.de === de) return; if (gorrito) gorrito.g.removeFromParent(); gorrito = null; if (!de || !de.ca) return; const g = G(.04, .3, .02); g.rotation.z = -.14; de.ca.add(g); M(g, cono(.15, .34, 28), '#f7a9c4', 0, .17, 0); [['#fff', .06], ['#8fd0e8', .15], ['#ffd45e', .23]].forEach(([c, y]) => M(g, aro(.15 * (1 - y / .34) + .004, .012), c, 0, y, 0, { r: [Math.PI / 2, 0, 0] })); B(g, '#ffd45e', 0, .35, 0, .05); gorrito = { de, g }; };
   const corazones = n => { if (quieto || !cli) return; for (let i = 0; i < n * 2; i++) { const m = M(E, corG, ['#e0487e', '#f3a9c6'][i % 2], SITIO.x + (Math.random() - .5) * .9, 1.1, SITIO.z + .2, { s: false }); m.scale.setScalar(.01); const x = m.position.x, k = Math.random() * 6; tw(1.6 + i * .12, t => { m.position.set(x + Math.sin(t * 5 + k) * .08, 1.05 + t * 1.25, SITIO.z + .2); m.scale.setScalar(Math.sin(Math.min(1, t * 1.1) * Math.PI) * 1.1 + .01); }, () => E.remove(m)); } };
 
   /* ---------- Sucursales y opening ---------- */
@@ -548,8 +567,9 @@ const Bola = (...a) => B(...a);
   const rayo = new T.Raycaster(), cual = e => { rayo.setFromCamera(new T.Vector2(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2), cam); const h = rayo.intersectObjects(Object.values(libreros).filter(l => l.g.visible).map(l => l.toque))[0]; return h && h.object.genero; };
   lienzo.addEventListener('click', e => {
     if (api.sellando && frente) { rayo.setFromCamera(new T.Vector2(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2), cam); const h = rayo.intersectObject(frente, true)[0]; if (h) { const q = frente.worldToLocal(h.point.clone()); api.alSellar && api.alSellar(q.x, q.y); } return; }
+    if (api.abrible && frente) { rayo.setFromCamera(new T.Vector2(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2), cam); if (rayo.intersectObject(paqueteEn, true)[0]) api.alAbrir && api.alAbrir(); return; }
     const k = cual(e); if (k && api.alTocar) api.alTocar(k); });
-  lienzo.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') lienzo.style.cursor = api.sellando ? 'crosshair' : api.tocable && cual(e) ? 'pointer' : ''; });
+  lienzo.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') lienzo.style.cursor = api.sellando ? 'crosshair' : api.abrible ? 'pointer' : api.tocable && cual(e) ? 'pointer' : ''; });
 
   const fotos = {};
   const api = {
@@ -559,7 +579,7 @@ const Bola = (...a) => B(...a);
     punto(x, y) { if (!barra) return null; rayo.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), cam); const h = rayo.intersectObject(barra.galleta.visible ? barra.gtapa : barra.tapa)[0]; return h ? [h.uv.x, 1 - h.uv.y] : null; },
     corta, opening(fin, velo, suena) { if (!lugar3 || quieto) { fin(); return; } peli = { t: 0, fin, velo, suena }; puesto.visible = false; [[-.9, 2.3, -.9], [1.6, 2.3, -1.4], [-1.2, 1.8, 1.6]].forEach((p, i) => focos[i].position.set(p[0], p[1], p[2] + FONDO)); },
     get peli() { return peli; },
-    alTocar: null, alSellar: null, tocable: false, sellando: false, sellar,
+    alTocar: null, alSellar: null, alAbrir: null, abrible: false, tocable: false, sellando: false, sellar,
     vista(v) { meta = lugar3 && VITRINA[v] || VISTAS[v]; }, libre(r) { lib = r; }, corazones,
     sacudir(k) { const g = libroMesa && libroMesa.g; if (g) tw(.45, t => g.rotation.z = Math.sin(t * 20) * .16 * (1 - t)); animar(patito, false); },
     volar(l, k, fin) {
@@ -568,7 +588,7 @@ const Bola = (...a) => B(...a);
       fin();
     },
     sync(s) {
-      api.ult = s; muda(s.lugar || 'jardin'); celebra(s.evento || null); abriga(s.gorro); reune(s.grupo, s.grupoFeliz); { const f = [s.lugar, s.toldo, s.muro].join(); if (f !== api.fc) { api.fc = f; (lugar3 ? lugar3.colorea : colorea)(s.toldo, s.muro); } } rincon(s.rincon); rotula(s.nombre); if (lugar3) { if (lugar3.nombre !== s.nombre) lugar3.rotula(lugar3.nombre = s.nombre); lugar3.chico.rotation.y = s.abierto ? Math.PI : 0; } ambiente(s.hora); api.tocable = s.tocable; api.sellando = s.sellando;
+      api.ult = s; muda(s.lugar || 'jardin'); celebra(s.evento || null); abriga(s.gorro); reune(s.grupo, s.grupoFeliz); { const f = [s.lugar, s.toldo, s.muro].join(); if (f !== api.fc) { api.fc = f; (lugar3 ? lugar3.colorea : colorea)(s.toldo, s.muro); } } rincon(s.rincon); rotula(s.nombre); if (lugar3) { if (lugar3.nombre !== s.nombre) lugar3.rotula(lugar3.nombre = s.nombre); lugar3.chico.rotation.y = s.abierto ? Math.PI : 0; } ambiente(s.hora); api.tocable = s.tocable; api.sellando = s.sellando; api.abrible = s.abrible;
       for (const k in libreros) { const l = libreros[k], hay = s.generos.includes(k), ls = s.stock.filter(b => b.g === k); if (l.g.visible !== hay || l.nuevo === undefined) { l.g.visible = hay; if (l.nuevo === undefined) l.nuevo = 1; else if (hay) pop(l.g); }
         const f = ls.map(b => b.id).join(); if (vuelos || f === l.firma) continue; l.firma = f; l.lib.clear(); ls.forEach((b, i) => { const g = libro3(b.g); g.position.copy(lugar(i)); g.rotation.x = -.12; l.lib.add(g); }); }
       for (const k in DECOS) { const hay = s.deco.includes(k); if (hay && !decos[k]) { const g = decos[k] = G(); DECOS[k](g); puesto.add(g); g.enSitio = ''; } else if (!hay && decos[k]) { puesto.remove(decos[k]); delete decos[k]; } }
@@ -576,7 +596,7 @@ const Bola = (...a) => B(...a);
       // Lo de adelante se corre mientras hay visitas o un paquete sobre la mesa, para no taparlos
       for (const k in decos) decos[k].visible = !((s.grupo || s.paquete || s.cliente || s.rincon) && ['c', 'd'].includes((s.sitios || {})[k]));
       if (decos.luces) decos.luces.scale.y = lugar3 ? 1.24 : 1; // sobre el letrero, no delante
-      api.listo = true; enMesa(s.libro, s.portada); cliente(s.cliente, s.feliz); animar(patito, !!s.feliz || s.patitoFeliz);
+      api.listo = true; enMesa(s.libro, s.portada); cliente(s.cliente, s.feliz); fiestero(s.cumple); animar(patito, !!s.feliz || s.patitoFeliz);
       const fp = JSON.stringify(s.paquete || 0); if (fp !== api.fp) { api.fp = fp; armar(s.paquete); } enBarra(s.barra); pila.visible = !s.paquete && !s.barra;
     },
     // La tiendita tal como está, en un canvas aparte, para la tarjeta

@@ -3,7 +3,9 @@
 'use strict';
 var $=function(id){return document.getElementById(id)},P=window.PATITO;
 /* cada dirección: qué vista muestra y qué botón del menú enciende */
-var RUTA={inicio:['inicio','inicio'],libros:['libros','libros'],ebooks:['ebooks','ebooks'],accesorios:['accesorios','accesorios'],stand:['accesorios','accesorios'],cajitas:['accesorios','accesorios'],jugar:['jugar','jugar'],match:['match','jugar'],maquina:['maquina','jugar'],preguntas:['inicio','inicio']};
+var RUTA={inicio:['inicio','inicio'],libros:['libros','libros'],ebooks:['ebooks','ebooks'],accesorios:['accesorios','accesorios'],stand:['accesorios','accesorios'],cajitas:['accesorios','accesorios'],jugar:['jugar','jugar'],match:['match','jugar'],maquina:['maquina','jugar'],preguntas:['inicio','inicio'],app:['inicio','inicio']};
+/* partes de Inicio a las que se baja; la app puede no estar */
+var ANCLA={preguntas:'titulo-preg',app:'titulo-app'};
 var TITULO={inicio:'inicio',libros:'titulo-cat',ebooks:'eb-titulo',accesorios:'titulo-stand',jugar:'titulo-jugar',match:'titulo-match',maquina:'titulo-maq'};
 var partes=[].slice.call(document.querySelectorAll('main>[data-en]')),vista='',alto={};
 function saltar(y){scrollTo({top:y,behavior:'instant'})}
@@ -17,9 +19,9 @@ function mostrar(ruta,y){
     dispatchEvent(new Event('resize')); /* lo que estaba escondido vuelve a medirse */
   }
   document.querySelectorAll('.barra nav a,.tabs a').forEach(function(a){
-    var h=a.hash.slice(1);if(ruta==='preguntas'?h==='preguntas'||h==='inicio':h===r[1])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+    var h=a.hash.slice(1);if(ANCLA[ruta]?h===ruta||h==='inicio':h===r[1])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(ruta==='cajitas')STAND.ir('cajitas');else if(ruta==='accesorios'&&STAND.en()==='cajitas')STAND.ir('fundas');
-  if(ruta==='preguntas'&&y===undefined)$('preguntas').scrollIntoView({behavior:nueva?'instant':'smooth'});
+  if(ANCLA[ruta]&&y===undefined)$(ruta).scrollIntoView({behavior:nueva?'instant':'smooth'});
   else{saltar(y||0);if(y)requestAnimationFrame(function(){saltar(y)})}
 }
 function anotar(hash,reemplazar){try{history[reemplazar?'replaceState':'pushState'](null,'',hash)}catch(e){}}
@@ -28,7 +30,7 @@ function ver(ruta,hash){
   hash=hash||(ruta==='inicio'?location.pathname+location.search:'#'+ruta);
   if(location.hash!==(hash.charAt(0)==='#'?hash:''))anotar(hash);
   mostrar(ruta);
-  var t=$(ruta==='preguntas'?'titulo-preg':TITULO[vista]);if(t){if(!t.hasAttribute('tabindex'))t.tabIndex=-1;t.focus({preventScroll:true})}
+  var t=$(ANCLA[ruta]||TITULO[vista]);if(t){if(!t.hasAttribute('tabindex'))t.tabIndex=-1;t.focus({preventScroll:true})}
 }
 /* abrir según la dirección: al entrar y con los botones atrás y adelante */
 function leer(volver){
@@ -36,7 +38,7 @@ function leer(volver){
   if(m&&/^[eac]$/.test(m[1]))h={e:'ebooks',a:'accesorios',c:'cajitas'}[m[1]];
   else if(m)h=P.filtrar(m[1])?'libros':'inicio';
   else if(h==='libros'&&volver)P.filtrar('');
-  if(!RUTA[h])h='inicio';
+  if(!RUTA[h]||(ANCLA[h]&&!$(h)))h='inicio';
   if(volver)y=alto[RUTA[h][0]];
   mostrar(h,y);
 }

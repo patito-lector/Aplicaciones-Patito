@@ -206,6 +206,8 @@ const FRASES = {
   medio: ['¡Qué linda sorpresa! Creo que nos llevaremos bien.', 'Me gusta. Tiene cara de buena compañía.', 'No era exacto, pero me dio curiosidad.', 'Bonito. Le voy a dar una noche entera.', 'Mmm, interesante. Me la juego.', 'Casi, casi. Igual se viene conmigo.'],
   mal: ['No es lo que imaginaba, pero le daré una oportunidad.', 'Mmm, qué distinto. A veces eso es bueno.', 'Bueno, de esto se tratan las citas a ciegas.', 'No nos conocemos, este libro y yo. Veremos.', 'Se lo mostraré a mi hermana, que tiene otros gustos.']
 };
+// Quien ya te conoce saluda por tu nombre
+const SALUDOS = ['¡Hola, %! Me aprendí tu nombre de memoria.', '¡Buenas, %! Vengo por otra cita.', '¡%! Justo a quien quería ver.', '¡Llegué, %! ¿Me extrañaste?', 'Hola, %. Le conté a todo el mundo de tu tiendita.'];
 // Por qué viene cada vecino la primera vez
 const MOTIVOS = ['Primera visita. Hace meses que no termina un libro y lo echa de menos.', 'Primera visita. Quiere volver a leer hasta tarde, como antes.', 'Primera visita. Quiere que un libro le vuelva a acelerar el corazón.', 'Primera visita. Le cuesta elegir, así que prefiere una cita a ciegas.', 'Primera visita. Quiere sentir otra vez esas ganas de leer una página más.'];
 const PATITO_DICE = {

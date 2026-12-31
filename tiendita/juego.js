@@ -3,6 +3,9 @@
   const CLAVE = 'tiendita-patito-v1';
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  // La tienda siempre es “La tiendita de” y quien juega elige su nombre
+  const limpio = t => t.replace(/^\s*(la\s+)?tiendita\s+de\s+/i, '').trim().slice(0, 18).trim() || 'Patito';
+  const quien = () => limpio(S.nombre);
   const al = a => a[Math.floor(Math.random() * a.length)];
   const mezcla = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
@@ -119,7 +122,7 @@
     const tiene = S.regalos.includes(c.rg) && !(k.rg && Math.random() < .25), rg = tiene ? c.rg : al(S.regalos), otro = k.pa && Math.random() < .35, pa = otro ? al(S.papeles) : S.papeles.includes(c.pa) ? c.pa : null;
     // El regalo se insinúa entre las demás frases, en cualquier orden.
     const lineas = mezcla([di('g' + l.g, GENEROS[l.g].pide), di('m' + m, ANIMOS[m].pide), rg === c.rg && k.rg && Math.random() < .3 ? di('ya', YA_SABES) : di('f' + REGALOS[rg].f, FAMILIAS[REGALOS[rg].f].pide), ...(pa && (!k.pa || otro) ? [di('p' + pa, PAPELES[pa].pides)] : [])]);
-    lineas.unshift(ev && Math.random() < .6 ? di('ev' + S.evento, ev.hola) : k.li?.length && Math.random() < .45 ? recuerdo(k) : k.ult && Math.random() < .2 ? di('vuelve', VUELVE).replace('%', k.ult) : k.n ? di('h' + id, c.holas) : c.hola);
+    lineas.unshift(ev && Math.random() < .6 ? di('ev' + S.evento, ev.hola) : k.li?.length && Math.random() < .45 ? recuerdo(k) : k.ult && Math.random() < .2 ? di('vuelve', VUELVE).replace('%', k.ult) : k.n && nivel(k) && Math.random() < .35 ? di('nom', SALUDOS).replace('%', () => esc(quien())) : k.n ? di('h' + id, c.holas) : c.hola);
     S.actual = { id, g: l.g, m, rg, pa, lineas, claro: !!S.guia && !S.hoy.n, fiesta };
     if (fiesta) lineas[0] = di('fiesta', ['¡Hoy es mi cumpleaños! No pienso pasarlo sin un libro.', 'Hoy cumplo años. ¿Cuántos? Los suficientes para dos tortas.', 'Me quise regalar una cita a ciegas. ¡Es mi cumpleaños!', 'Pedí un deseo y mis patas me trajeron hasta aquí. ¡Cumplo años!']);
     else if (nivel(k) >= 2 && !S.hoy.trae && Math.random() < .3) { S.hoy.trae = id; const m = 6 + Math.floor(Math.random() * 7); S.monedas += m; S.actual.trae = [di('regalito', REGALITO), m]; }
@@ -294,7 +297,7 @@
   // La explicación del juego: sale la primera vez y queda siempre a mano en “¿Cómo se juega?”
   let hojaI = 0;
   const INTRO = [
-    () => ['Citas a ciegas con libros', '<p>¡Hola! Soy Patito. En nuestra tiendita los libros son <b>citas a ciegas</b>: se eligen <b>sin ver la portada ni el título</b>.</p><p>Solo se conocen tres pistas. El libro es una sorpresa hasta que se abre el paquete.</p>'],
+    () => ['Citas a ciegas con libros', `<p>¡Hola${quien() === 'Patito' ? '' : `, ${esc(quien())}`}! Soy Patito. En nuestra tiendita los libros son <b>citas a ciegas</b>: se eligen <b>sin ver la portada ni el título</b>.</p><p>Solo se conocen tres pistas. El libro es una sorpresa hasta que se abre el paquete.</p>`],
     () => ['Por eso los tapé con mis fotos', `<p>Para que nadie vea la portada, le puse a cada libro <b>una fotito mía</b>. Mi disfraz te dice de qué género es:</p><div class="patitos" style="--n:4">${S.generos.slice(0, 4).map(g => `<div class="pat" style="background-color:${PORTADAS[g]}">${patito(g)}<b>${CORTO[g] || GENEROS[g].n}</b></div>`).join('')}</div>`],
     () => ['Los vecinos nos necesitan', '<p>Hace tiempo que un libro no les acelera el corazón. Vienen por una cita a ciegas para <b>volver a sentir emoción por la lectura</b>.</p><p>Te cuentan qué tienen ganas de sentir, y nosotros les encontramos su libro.</p>'],
     () => ['Tu trabajo aquí', '<ol class="tareas"><li><b>Ordena.</b> Lee las pistas del libro y guárdalo en el estante de su género.</li><li><b>Escucha y elige.</b> ¿Qué libro emocionará a ese vecino?</li><li><b>Apréndete sus 3 pistas.</b> Las vas a necesitar.</li><li><b>Envuélvelo.</b> Marca esas 3 pistas en la etiqueta y suma un regalito.</li></ol>']
@@ -566,7 +569,7 @@
   const alDia = cambio => { if (!cambio) return; repone(); if (enTitulo) mundo(); else if (!modo && !ocupado && !Mundo.peli && S.fase === 'ordena') pinta(); };
   // Lo que pasa al ver el libro
   const descubre = o => { if (o === S.res) { setTimeout(() => Mundo.corazones(5), 500); return; } if (o === S.manana1 && !o.listo) { o.da = gana(MANANAS[o.i].p); o.listo = true; } };
-  const lazo = (id, n) => { const c = cli(id), z = LAZOS[id], t = { 1: ['Ya se conocen de verdad', `<p>Ahora ${c.n} te saluda por tu nombre: “Hola, tiendita”. Está practicando.</p>`], 2: ['¡Ahora son amigos!', `<div class="especial"><b>${z.r[0]}</b>Queda guardado en tu libreta.</div><p>“${z.r[1]}”</p>`], 3: [`${c.n} te cuenta un secreto`, z.s.map(s => `<p>“${s}”</p>`).join('')], 4: ['Como de la familia', `<p>“${di('familia', FAMILIA)}”</p>`] }[n];
+  const lazo = (id, n) => { const c = cli(id), z = LAZOS[id], t = { 1: ['Ya se conocen de verdad', `<p>Ahora ${c.n} se sabe tu nombre: “¡Hola, ${esc(quien())}!”. Lo estuvo practicando todo el camino.</p>`], 2: ['¡Ahora son amigos!', `<div class="especial"><b>${z.r[0]}</b>Queda guardado en tu libreta.</div><p>“${z.r[1]}”</p>`], 3: [`${c.n} te cuenta un secreto`, z.s.map(s => `<p>“${s}”</p>`).join('')], 4: ['Como de la familia', `<p>“${di('familia', FAMILIA)}”</p>`] }[n];
     son.fiesta(); ventana(`<div class="evento lazo"><img src="${Mundo.retrato(id)}" alt="${c.n}"><h2>${t[0]}</h2>${t[1]}<p class="nota">Te dejó ${n * 10} monedas con mucho cariño.</p><button class="b" data-a="cerrar" autofocus>${n === 3 ? 'Guardar su secreto' : 'Darle un abrazo'}</button></div>`); };
   const extrana = dias => { const q = Object.keys(S.clientes).filter(id => S.clientes[id].n).sort((a, b) => am(S.clientes[b]) - am(S.clientes[a])).slice(0, 3), m = Math.min(40, 10 + dias * 3); S.monedas += m; pinta(); son.fiesta();
     ventana(`<div class="evento lazo"><span class="caras">${q.map(id => `<img src="${Mundo.retrato(id)}" alt="${cli(id).n}">`).join('')}</span><h2>¡Te extrañamos!</h2><p>${al(EXTRANO)}</p><div class="especial"><b>Una vaquita de bienvenida</b>Entre todos juntaron ${m} monedas para ti.</div><button class="b" data-a="cerrar" autofocus>¡Qué bueno volver!</button></div>`); };
@@ -581,8 +584,9 @@
   const entra = () => { $('#titulo').hidden = true; musica(mundo()); enTitulo = false; $('#credito').hidden = false; opening(); };
   if (S?.ultFecha && S.dia > 1) { const d = Math.round((new Date(new Date().toDateString()) - new Date(S.ultFecha)) / 864e5); if (d >= 3) ausente = d; }
   const hay = !!S; if (S?.v === 1) convierte(); if (S) Object.keys(REGALOS).forEach(k => { if (!REGALOS[k].pr && !S.regalos.includes(k)) S.regalos.push(k); }); if (!S) nueva('La tiendita de Patito'); repara(); if (!S.lugares) { S.lugares = ['jardin', 'atardecer']; S.lugar = 'atardecer'; }
-  $('#nombre').value = S.nombre;
-  $('#nombre').addEventListener('input', e => { S.nombre = e.target.value.trim() || 'La tiendita de Patito'; clearTimeout(ta); ta = setTimeout(mundo, 250); });
+  $('#nombre').value = quien();
+  $('#nombre').addEventListener('input', e => { S.nombre = 'La tiendita de ' + limpio(e.target.value); clearTimeout(ta); ta = setTimeout(mundo, 250); });
+  $('#nombre').addEventListener('change', e => { e.target.value = limpio(e.target.value); });
   // El stock se consulta al entrar y al volver a la pestaña
   repone(); Tienda.actualiza().then(alDia); document.addEventListener('visibilitychange', () => { if (!document.hidden) Tienda.actualiza().then(alDia); });
   const bt = $('#abrir .b'); bt.disabled = false; bt.textContent = hay ? `Continuar el día ${S.dia}` : 'Abrir mi tiendita'; $('#abrir .enlace').hidden = !hay;

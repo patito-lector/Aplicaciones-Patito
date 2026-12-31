@@ -17,8 +17,8 @@
   <h1 aria-label="La Tiendita de Patito"><svg viewBox="236 930 1064 374" aria-hidden="true"><defs><path id="tit1" d="M150 1110Q768 1070 1386 1110"/><path id="tit2" d="M150 1234Q768 1218 1386 1234"/></defs><text class="borde"><textPath href="#tit1" startOffset="50%">La Tiendita</textPath></text><text class="borde" style="font-size:130px"><textPath href="#tit2" startOffset="50%">de Patito</textPath></text><text fill="#3f9fc6"><textPath href="#tit1" startOffset="50%">La Tiendita</textPath></text><text fill="#e27a93" style="font-size:130px"><textPath href="#tit2" startOffset="50%">de Patito</textPath></text></svg></h1>
   <p class="cinta">Citas a ciegas con libros</p>
   <form id="abrir">
-    <label for="nombre">¿Cómo se llama tu tiendita?</label>
-    <input id="nombre" maxlength="26" autocomplete="off" value="La tiendita de Patito">
+    <label for="nombre">¿Cómo te llamas?</label>
+    <div class="nom"><span aria-hidden="true">La tiendita de</span><input id="nombre" maxlength="34" autocomplete="off" placeholder="Patito" value="Patito"></div>
     <button class="b" type="submit" disabled>Preparando la tienda…</button>
     <button class="enlace" type="button" data-a="nueva" hidden>Empezar de cero</button>
   </form>

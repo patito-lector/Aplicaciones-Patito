@@ -123,7 +123,24 @@ Object.assign(MAS, {
   2502: 'Una boda a la fuerza|Dicen “acepto” con los dientes apretados;Es el primero de una bilogía|Todos esconden algo;De enemigos a esposos|Se miran como si fuera a explotar algo',
   2016: 'Sol, mar y acento italiano|Dan ganas de sacar pasaje;Perfecto para relajarse|Se lee como quien ve una película;Alguien empieza de cero|Entre costuras y telas lindas',
   1956: 'El enamorado es él, y no sabe qué hacer|Se le nota antes a él;De enemigos a enamorados|Magia y rivalidad;Se le hace un nudo en la garganta|Un corazón con armadura',
-  1941: 'Para practicar el inglés|Se lee fácil, en inglés;Le pasó a alguien de verdad|Con pupitre y recreo;Para quien se sintió fuera de lugar|Un abrazo para quien fuiste a los quince'
+  1941: 'Para practicar el inglés|Se lee fácil, en inglés;Le pasó a alguien de verdad|Con pupitre y recreo;Para quien se sintió fuera de lugar|Un abrazo para quien fuiste a los quince',
+  3858: 'Va directo al e-reader|Es digital y no pesa;Cuatro noches y un corazón en juego|Se conocen de noche;Alguien sueña demasiado|Un minuto de felicidad que dura la vida',
+  3723: 'Se lee con el dedo, en pantalla|Es digital, como un abrazo sin peso;Niñez, montaña y vida sencilla|Una familia que se encuentra;Huele a pasto y pan tibio|El paraíso, pero con cabras',
+  3713: 'Para tu e-reader|Es digital, aunque sus vestidos no;Primero el orgullo, después el corazón|Se detestan con muy buenos modales;También es una película preciosa|“Me ha hechizado en cuerpo y alma”',
+  3705: 'Viaja en el e-reader|Se subraya en pantalla;Ideas propias y sin pedir permiso|Mujeres que escriben;Inteligente y muy personal|Te deja pensando en tu propio espacio',
+  3701: 'Para llevar en el e-reader|Es digital y muy tierna;Sueños, flores y mucha imaginación|Mañana es un día sin errores;Cálida, nostálgica y reconfortante|Una amistad para toda la vida',
+  3680: 'Se lee en pantalla|Es digital y no envejece;Un clásico elegante y oscuro|Victoriano y escalofriante;La vanidad pasa la cuenta|Ceder a la tentación sale caro',
+  3676: 'Va en el e-reader|Es digital, digna de un palacio;¿Y si despertaras en la vida de otro?|Un cambio de lugar muy real;Las diferencias entre ricos y pobres|Nadie es lo que viste',
+  3672: 'Se lee en pantalla|Vuela directo al e-reader;Magia en cada curva del camino|Un viaje con amigos rarísimos;Valentía, amistad y hogar|No hay lugar como la casa',
+  3668: 'Se lee en pantalla|Es digital y algo inestable;Un laboratorio y malas ideas|Ciencia que debió quedarse quieta;Hay dos caras de una persona|Un misterio con mucho humo',
+  3664: 'Para tu e-reader|Es digital, con ecos;Una cantante oye una voz|Alguien canta desde lo oscuro;Una obsesión con mucha música|Amor y sombras en francés',
+  3660: 'Se lee en pantalla|Es digital, y muy intenso;Nadie se pone de acuerdo sobre este libro|Un amor que hace daño;Una pasión más fuerte que el tiempo|Viento, rencor y besos',
+  3656: 'Para leer en el e-reader|Se lee en pantalla, sin pestañear;Nieve, calles y culpa rusa|Un clásico de los grandes;El culpable no puede con su secreto|¿Se puede justificar lo imperdonable?',
+  3652: 'Para tu e-reader|Es digital y muy distinguida;Bailes, visitas y cahuines ingleses|Con guantes y sombreritos;De amigos a enamorados|Todos lo notan, menos ella',
+  3648: 'Se lee en pantalla|Va en el e-reader, con la luz prendida;Un clásico victoriano de miedo|Algo antiguo despierta;Atmósfera oscura y lenta|Mejor no mirar atrás',
+  3645: 'Se lee en pantalla|Es digital y tiene chispa;Ambiente lúgubre y misterioso|Un experimento que sale mal;Nadie le enseñó a ser querido|Un monstruo que da más pena que susto',
+  3641: 'Va directo al e-reader|Es digital y no tiene mucho sentido;Todos ahí están un poco locos|Un mundo al revés;Preguntas raras, respuestas peores|Para dejar volar la imaginación',
+  3623: 'Se lee en pantalla|Es digital, y no se refleja en espejos;Una visita que solo sale de noche|Luna llena y colmillos;Dos mujeres y un amor prohibido|Inquietante y melancólica'
 });
 LIBROS.forEach((l, i) => { l.id = i; const x = (MAS[l.sku] || '').split(';'); l.v = l.p.map((p, k) => [p, ...(x[k] || '').split('|').filter(Boolean)]); });
 
@@ -137,7 +154,8 @@ suma(GENEROS, {
   gotico: ['Quiero una casa con más pasadizos que ventanas.', 'Que haya un retrato que siga a la gente con la mirada.', 'Ando de negro por fuera. Me falta por dentro.', 'Dame un castillo, una tormenta y alguien muy pálido.', 'Busco belleza, pero de la que da escalofríos.', 'Quiero un amor que huela a rosas secas.', 'Necesito leer algo que apague las velas solo.'],
   historica: ['Quiero vivir algo que mi bisabuela pudo haber vivido.', 'Dame trenes a vapor, sombreros y noticias en el diario.', 'Busco una historia que pasó, o que casi pasó.', 'Me gusta cuando una novela me manda a mirar enciclopedias.', 'Quiero un siglo que no sea este. Este ya lo conozco.', 'Que tenga fechas, guerras lejanas y personas valientes.', 'Necesito oler el polvo de los archivos.'],
   romcom: ['Quiero vergüenza ajena, y de la romántica.', 'Que se caigan mal, se caigan encima y se caigan bien.', 'Busco un malentendido gigante que termine en boda.', 'Dame dos personas que se peleen por un taxi y después por la frazada.', 'Necesito una pareja con pésimas ideas y buenas intenciones.', 'Quiero que me duelan los cachetes y el corazón, en ese orden.', 'Una de amor, pero con chistes. Como mi vida, sin la parte de amor.'],
-  fantasia: ['Quiero un libro que traiga un mapa en la primera página.', 'Busco criaturas, mundos raros y cero tareas domésticas.', 'Dame magia, naves o lo que sea, pero lejos de aquí.', 'Que alguien salve el mundo. El romance me da lo mismo.', 'Quiero palabras que no sepa pronunciar y ciudades que no existan.', 'Necesito cambiar de planeta un par de noches.', 'Busco una historia que rompa las leyes de la física con elegancia.']
+  fantasia: ['Quiero un libro que traiga un mapa en la primera página.', 'Busco criaturas, mundos raros y cero tareas domésticas.', 'Dame magia, naves o lo que sea, pero lejos de aquí.', 'Que alguien salve el mundo. El romance me da lo mismo.', 'Quiero palabras que no sepa pronunciar y ciudades que no existan.', 'Necesito cambiar de planeta un par de noches.', 'Busco una historia que rompa las leyes de la física con elegancia.'],
+  ebook: ['Mi e-reader tiene más batería que yo.', 'Leo en la micro, con una pata en el fierro y otra en la pantalla.', 'Quiero agrandarle la letra sin que nadie se entere.', 'Leo bajo la frazada, con la luz de la pantalla.', 'Tengo 300 libros en el e-reader. Necesito uno más.', 'Me mudo seguido, y las cajas de libros pesan.', 'Que me llegue al e-reader. Mi repisa ya se dobló.']
 });
 suma(ANIMOS, {
   llorar: ['Hoy me pinté los ojos con lápiz a prueba de agua, por algo será.', 'Necesito que me rompan el corazón con cuidado.', 'Si termino abrazando la almohada, cumplió.', 'Que duela un poquito. Lo justo.', 'Me hace falta una buena lloradita.', 'Quiero ese nudo en la garganta de los libros inolvidables.'],

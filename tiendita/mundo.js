@@ -176,7 +176,9 @@ const Mundo = (() => {
   const cubierta = (k, secreta) => { const q = k + (secreta ? '?' : ''); if (cubiertas[q]) return cubiertas[q]; const m = cubiertas[q] = new T.MeshStandardMaterial({ color: PORTADAS[k] || BLANCA, roughness: .75 });
     if (!k) { m.color.set('#fff'); m.map = tela(300, 450, (x, w, h) => { x.fillStyle = BLANCA; x.fillRect(0, 0, w, h); x.strokeStyle = '#c9a77a'; x.lineWidth = 5; x.strokeRect(18, 18, w - 36, h - 36); x.setLineDash([16, 13]); x.beginPath(); x.ellipse(w / 2, h / 2, 88, 112, 0, 0, 7); x.stroke(); }); return m; }
     imagen(`portadas/${secreta ? 'patito-' : ''}${k}.webp`, i => { m.map = secreta ? tela(300, 450, (x, w, h) => { x.fillStyle = PORTADAS[k]; x.fillRect(0, 0, w, h); x.strokeStyle = '#fff8'; x.lineWidth = 5; x.strokeRect(18, 18, w - 36, h - 36); x.drawImage(i, 25, 100, 250, 250); }) : tela(400, 600, (x, w, h) => x.drawImage(i, 0, 0, w, h)); m.color.set('#fff'); m.needsUpdate = true; }); return m; };
+  const VITRINA_E = [1.98, 0, -.5, -.2], LECTOR = '#3b4050';
   const libro3 = (k, secreta) => { const g = G(), c = PORTADAS[k] || BLANCA;
+    if (k === 'ebook') { M(g, caja(.37, .54, .035, .016), LECTOR, 0, .27, 0); const p = M(g, new T.PlaneGeometry(.32, .455), cubierta(k, secreta), 0, .29, .0185, { s: false }); p.material.emissive = p.material.emissive || new T.Color(); M(g, caja(.05, .012, .006, .003), '#aeb6c8', 0, .036, .017, { s: false }); return g; }
     M(g, caja(.345, .515, .08, .014), c, 0, .2575, 0); M(g, caja(.335, .5, .062, .008), '#fff6e3', .008, .2575, 0); M(g, new T.PlaneGeometry(.333, .5), cubierta(k, secreta), 0, .2575, .0415, { s: false }); return g; };
   const libreros = {};
   for (const k in PUESTO) {
@@ -200,6 +202,16 @@ const Mundo = (() => {
     else if (k === 'gotico') { M(d, cil(.07, .08, .03), '#3a2a33', 0, .015, 0); M(d, cil(.04, .045, .17), '#8f2f45', 0, .11, 0); B(d, brillo, 0, .235, 0, .02, .035, .02); }
     else { M(d, cil(.06, .08, .03), MAD2, 0, .015, 0); B(d, '#6fb7d6', 0, .16, 0, .1); M(d, aro(.125, .012), '#f5c518', 0, .16, 0, { r: [0, 0, .4] }); }
     libreros[k] = { g, lib, toque, firma: '' };
+  }
+  // La vitrina de e-books: una mesita inclinada con lectores encendidos
+  {
+    const g = G(...VITRINA_E); g.scale.setScalar(.76); E.add(g); const c = GENEROS.ebook.c; g.rotation.y = VITRINA_E[3];
+    M(g, caja(1.12, .1, .6, .04), MAD, 0, .06, 0); M(g, caja(1.02, .5, .5, .05), '#fff4df', 0, .34, 0); M(g, caja(1.14, .08, .62, .035), MAD2, 0, .61, 0);
+    M(g, caja(1.06, .92, .07, .035), MAD2, 0, 1.06, -.22, { r: [-.14, 0, 0] });
+    M(g, caja(.92, .29, .09, .06), c, 0, 1.66, -.26); M(g, new T.PlaneGeometry(.84, .23), new T.MeshStandardMaterial({ roughness: .8, map: tela(512, 140, (x, w, h) => { x.fillStyle = c; x.fillRect(0, 0, w, h); x.fillStyle = '#fff6e6'; x.textAlign = 'center'; x.textBaseline = 'middle'; letra(x, 'E-books', 92, w - 40); x.fillText('E-books', w / 2, h / 2 + 5); }) }), 0, 1.66, -.212, { s: false });
+    M(g, new T.PlaneGeometry(.22, .22), LOGO_M, 0, .36, .256, { s: false });
+    const lib = G(); g.add(lib); const toque = new T.Mesh(new T.BoxGeometry(1.2, 1.8, .7), new T.MeshBasicMaterial({ visible: false })); toque.position.y = .95; toque.genero = 'ebook'; g.add(toque);
+    libreros.ebook = { g, lib, toque, firma: '', lugar: i => V(-.33 + i % 3 * .33, i < 3 ? 1.1 : .66, i < 3 ? -.165 : -.095), escala: .78 };
   }
   const lugar = i => V(-.385 + i % 3 * .385, i < 3 ? .805 : .145, .06);
 
@@ -470,7 +482,7 @@ const Bola = (...a) => B(...a);
   const tw = (dur, f, fin) => { if (quieto) { f(1); fin && fin(); return; } tws.push({ t: 0, dur, f, fin }); };
   const suave = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
   const rebote = t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
-  const pop = g => tw(.5, t => g.scale.setScalar(Math.max(.01, rebote(t))));
+  const pop = (g, k = 1) => tw(.5, t => g.scale.setScalar(k * Math.max(.01, rebote(t))));
   let libroMesa = null, vuelos = 0;
   const enMesa = (l, k = null) => {
     if (libroMesa && libroMesa.id === l?.id && libroMesa.k === k) return; const mismo = libroMesa && libroMesa.id === l?.id;
@@ -594,14 +606,14 @@ const Bola = (...a) => B(...a);
     vista(v) { meta = lugar3 && VITRINA[v] || VISTAS[v]; }, libre(r) { lib = r; }, corazones,
     sacudir(k) { const g = libroMesa && libroMesa.g; if (g) tw(.45, t => g.rotation.z = Math.sin(t * 20) * .16 * (1 - t)); animar(patito, false); },
     volar(l, k, fin) {
-      if (!libroMesa) { fin(); return; } const g = libroMesa.g, n = libreros[k].lib.children.length; libroMesa = null; const a = g.position.clone(), q = libreros[k].g, b = q.localToWorld(lugar(n)); vuelos++;
-      tw(.6, t => { const s = suave(t); g.position.lerpVectors(a, b, s); g.position.y += Math.sin(t * Math.PI) * 1.1; g.scale.setScalar(1.45 - .45 * s); g.rotation.set(-.12, .12 + (q.rotation.y - .12) * s, 0); }, () => { puesto.remove(g); vuelos--; api.sync(api.ult); });
+      if (!libroMesa) { fin(); return; } const g = libroMesa.g, n = libreros[k].lib.children.length; libroMesa = null; const a = g.position.clone(), q = libreros[k].g, b = q.localToWorld((libreros[k].lugar || lugar)(n)), fin3 = libreros[k].escala || 1; vuelos++;
+      tw(.6, t => { const s = suave(t); g.position.lerpVectors(a, b, s); g.position.y += Math.sin(t * Math.PI) * 1.1; g.scale.setScalar(1.45 - (1.45 - fin3) * s); g.rotation.set(-.12, .12 + (q.rotation.y - .12) * s, 0); }, () => { puesto.remove(g); vuelos--; api.sync(api.ult); });
       fin();
     },
     sync(s) {
       api.ult = s; muda(s.lugar || 'jardin'); celebra(s.evento || null); abriga(s.gorro); reune(s.grupo, s.grupoFeliz); { const f = [s.lugar, s.toldo, s.muro].join(); if (f !== api.fc) { api.fc = f; (lugar3 ? lugar3.colorea : colorea)(s.toldo, s.muro); } } rincon(s.rincon); rotula(s.nombre); if (lugar3) { if (lugar3.nombre !== s.nombre) lugar3.rotula(lugar3.nombre = s.nombre); lugar3.chico.rotation.y = s.abierto ? Math.PI : 0; } ambiente(s.hora); api.tocable = s.tocable; api.sellando = s.sellando; api.abrible = s.abrible;
-      for (const k in libreros) { const l = libreros[k], hay = s.generos.includes(k), ls = s.stock.filter(b => b.g === k); if (l.g.visible !== hay || l.nuevo === undefined) { l.g.visible = hay; if (l.nuevo === undefined) l.nuevo = 1; else if (hay) pop(l.g); }
-        const f = ls.map(b => b.id).join(); if (vuelos || f === l.firma) continue; l.firma = f; l.lib.clear(); ls.forEach((b, i) => { const g = libro3(b.g); g.position.copy(lugar(i)); g.rotation.x = -.12; l.lib.add(g); }); }
+      for (const k in libreros) { const l = libreros[k], hay = s.generos.includes(k), ls = s.stock.filter(b => b.g === k); if (l.g.visible !== hay || l.nuevo === undefined) { l.g.visible = hay; if (l.nuevo === undefined) l.nuevo = 1; else if (hay) pop(l.g, k === 'ebook' ? .76 : 1); }
+        const f = ls.map(b => b.id).join(); if (vuelos || f === l.firma) continue; l.firma = f; l.lib.clear(); ls.forEach((b, i) => { const g = libro3(b.g); g.position.copy((l.lugar || lugar)(i)); g.scale.setScalar(l.escala || 1); g.rotation.x = -.12; l.lib.add(g); }); }
       for (const k in DECOS) { const hay = s.deco.includes(k); if (hay && !decos[k]) { const g = decos[k] = G(); DECOS[k](g); puesto.add(g); g.enSitio = ''; } else if (!hay && decos[k]) { puesto.remove(decos[k]); delete decos[k]; } }
       for (const k in decos) { const p = PUNTOS[(s.sitios || {})[k]], g = decos[k]; if (!p || g.enSitio === s.sitios[k]) continue; const era = g.enSitio; g.enSitio = s.sitios[k]; g.position.set(p[0], 0, p[1]); g.rotation.y = p[2] + (GIROS[k] || 0); if (k === 'estanque') g.scale.set(.66, .8, .66); if (era && !quieto) tw(.4, t => g.position.y = Math.sin(t * Math.PI) * .35); }
       // Lo de adelante se corre mientras hay visitas o un paquete sobre la mesa, para no taparlos

@@ -2,13 +2,13 @@
 /**
  * Plugin Name: La tiendita de Patito
  * Description: El juego de Patito Lector. Se abre en /tiendita/ y agrega una invitación en la página de inicio, bajo la app. No modifica la tienda ni sus pedidos.
- * Version: 1.4.0
+ * Version: 1.5.0
  * Requires PHP: 7.2
  * Author: Patito Lector
  */
 if (!defined('ABSPATH')) exit;
 
-define('TIENDITA_VERSION', '1.4.0');
+define('TIENDITA_VERSION', '1.5.0');
 
 // Responde en /tiendita/ y suma la invitación al inicio. El resto del sitio sigue igual.
 add_action('plugins_loaded', function () {
@@ -81,8 +81,9 @@ function tiendita_invita($html) {
 /* Desde el juego: /#cita=123 abre la ficha de ese libro, con lo que Patito recomienda y su botón de carrito */
 addEventListener('load',function(){
   var m=/^#cita=(\d+)$/.exec(location.hash),n=0;if(!m||!window.PATITO||!window.VISTAS)return;
-  setTimeout(function(){VISTAS.anotar('#libros',true);VISTAS.ver('libros');(function abre(){
-    if(PATITO.libros().some(function(l){return l.i===+m[1]})){var b=document.createElement('button');b.hidden=true;b.dataset.ver=m[1];document.body.append(b);b.click();b.remove()}
+  function es(l){return l.i===+m[1]}
+  setTimeout(function(){var d=PATITO.libros().some(function(l){return es(l)&&l.t==='e'})?'ebooks':'libros';VISTAS.anotar('#'+d,true);VISTAS.ver(d);(function abre(){
+    if(PATITO.libros().some(es)){var b=document.createElement('button');b.hidden=true;b.dataset.ver=m[1];document.body.append(b);b.click();b.remove()}
     else if(n++<20)setTimeout(abre,400);
   })()},80);
 });

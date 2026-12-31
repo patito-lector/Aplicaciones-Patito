@@ -1,0 +1,9 @@
+// Convocatoria a las probadoras de la app
+const paso=(t,a)=>suav(t,a,a+.05);
+E.buscan={...E.lupa,h:'Se buscan<br>15 lectoras',sz:72,p:'para probar un secreto de Patito'};
+E.lista={f:['#f0a0c0','#f7c3d2','#fde3d6'],su:'#eba3c0',t:'c',h:'Tu misión',sz:72,p:'Si aceptas, claro',z:t=>{
+ chis(L(12,60,1020,600,700,8,16,12),t,'#fffaf0');X.save();X.translate(540,960);X.rotate(-.014+S(t*TAU)*.006);dib(P.papel,0,0);
+ [['Tener un celular Android',null,.2],['Instalar una app secreta',null,.32],['Quedarte 14 días seguidos','Jugar un ratito cada día ayuda mucho',.44],['Contarnos qué te pareció',null,.56]].forEach(([a,b,k],i)=>{const y=-205+i*122+(i>2?34:0),q=paso(t,k)*(1-suav(t,.96,1));X.strokeStyle='#c2557f';X.lineWidth=7;X.beginPath();X.roundRect(-400,y-40,58,58,14);X.stroke();X.fillStyle='#5c1f41';X.font='600 50px J';X.textAlign='left';X.fillText(a,-312,y+6);if(b){X.font='400 35px J';X.fillStyle='#8a4f6c';X.fillText(b,-312,y+52)}if(q>0){X.save();X.translate(-371,y-12);X.scale(.6+.4*sal(t,k,k+.12),.6+.4*sal(t,k,k+.12));X.globalAlpha=q;X.fillStyle='#e0487e';cor(X,0,0,34);X.restore()}});X.restore();
+ const j=[.2,.32,.44,.56].reduce((s,k)=>s+pul(t,k,k+.07),0),k=pul(t,.68,.86);patito(300,1700,{s:.6,up:j*34,c:-.06+S(t*TAU)*.03,i:.1+j*.3,d:-.7-j*.2-S(t*60)*.2*k});pcaja('rosa',760,1680,{s:.52,r:S(t*95)*.05*k,ty:Math.abs(S(t*48+1))*26*k})}};
+E.suma={...E.cinta,f:['#2c1c4a','#5a3570','#8a5590'],su:'#8f5a8c',b:'#331a50',t:'n',h:'¿Te sumas?',sz:72,p:'Escríbenos “YO QUIERO”.<br>Solo hay 15 lugares.',m:'¡Mmmf! ¡Mmmmf!'};
+const l0=window.listo;window.listo=l0.then(()=>{P.papel=pinta(1000,700,x=>{x.fillStyle='#fffaf0';x.beginPath();x.roundRect(30,40,940,620,34);x.fill();x.fillStyle='#f7cf5a';x.save();x.translate(500,42);x.rotate(-.03);x.fillRect(-120,-26,240,58);x.restore()},{r:.35,n:.35,borde:'#b0708c'})});

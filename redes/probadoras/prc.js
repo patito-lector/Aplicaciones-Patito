@@ -1,0 +1,3 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const [,,k,N='0',t='.7']=process.argv;const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:540,height:960}});p.on('pageerror',e=>console.log('E',e.message));
+await p.goto('http://localhost:8124/prob.html');await p.evaluate(()=>listo);const g=async(t,f,fija)=>fs.writeFileSync(f,Buffer.from((await p.evaluate(([k,t,f])=>foto(k,t,.95,f),[k,t,fija])).split(',')[1],'base64'));
+await g(+t,`pr-${k}.jpg`,true);if(+N){fs.mkdirSync('pv-'+k,{recursive:true});for(let i=+(process.env.DE||0);i<+(process.env.A||N);i++)await g(i/+N,`pv-${k}/${String(i).padStart(3,'0')}.jpg`)}await b.close()})().catch(e=>{console.log(e.message);process.exit(1)})

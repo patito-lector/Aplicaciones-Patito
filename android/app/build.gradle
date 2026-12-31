@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+def firma = new Properties()
+def llave = rootProject.file('firma.properties')
+if (llave.exists()) llave.withInputStream { firma.load(it) }
+
+android {
+    namespace 'cl.patitolector.tiendita'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'cl.patitolector.tiendita'
+        minSdk 26
+        targetSdk 36
+        versionCode 1          // sube de a uno en cada envío a Play Store
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        if (llave.exists()) release {
+            storeFile file(firma.archivo); storePassword firma.clave; keyAlias firma.alias; keyPassword firma.clave
+        }
+    }
+    buildTypes { release { if (llave.exists()) signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('juego')]
+}
+
+// El juego es el mismo de la carpeta tiendita/. Aquí solo se le agrega app.js.
+def juego = tasks.register('copiaJuego', Sync) {
+    from('../../tiendita') {
+        filesMatching('index.html') {
+            filter { it.contains('claude:search') ? '' : it.replace('<script src="three.min.js">', '<script src="app.js"></script>\n<script src="three.min.js">') }
+        }
+    }
+    from 'src/main/web'
+    into layout.buildDirectory.dir('juego/juego')
+}
+tasks.named('preBuild') { dependsOn juego }

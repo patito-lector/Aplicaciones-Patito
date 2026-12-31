@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nombre">La tiendita de Patito</string>
+    <color name="cielo">#7fc4de</color>
+    <style name="Juego" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cielo</item>
+    </style>
+</resources>

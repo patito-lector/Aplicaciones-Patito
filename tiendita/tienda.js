@@ -45,7 +45,7 @@ const Tienda = (() => {
 
   // Pregunta a la tienda, a lo más cada diez minutos
   const actualiza = () => {
-    if (!/(^|\.)patitolector\.cl$|^localhost$/.test(location.hostname) || (foto?.eb && Date.now() - foto.t < 6e5)) return Promise.resolve(false);
+    if (!/(^|\.)patitolector\.cl$|^localhost$|^appassets\.androidplatform\.net$/.test(location.hostname) || (foto?.eb && Date.now() - foto.t < 6e5)) return Promise.resolve(false);
     return pidiendo = pidiendo || (async () => {
       const cat = []; for (let pag = 1, de = 1; pag <= de && pag <= 6; pag++) {
         const r = await fetch(`/wp-json/wc/store/v1/products?category=212,291&per_page=100&page=${pag}&_fields=id,name,slug,is_in_stock,categories`, { cache: 'no-cache', credentials: 'omit' }); if (!r.ok) throw Error(r.status);

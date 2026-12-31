@@ -68,3 +68,9 @@ Se sube en *Plugins → Añadir nuevo → Subir plugin* y se activa. Para una ve
 `TIENDITA_VERSION` en `wordpress/tiendita-patito.php`, ejecuta `wordpress/armar.sh` y sube el zip otra vez
 (*Reemplazar el actual*). Desde el celular se puede instalar (`instalar.js`, `iconos/` y `wordpress/sin-conexion.js`) y abre sin internet.
 Las partidas viven en el navegador de cada persona, así que no se pierden.
+
+## La tiendita en Play Store
+
+- `android/`: la app. Lleva dentro el juego de `tiendita/` y solo pide a internet el stock. `src/main/web/app.js` conecta guardar, compartir y el botón atrás. `window.APP` le avisa al juego que está en la app, y ahí se quitan los enlaces de compra de e-books.
+- `play/ficha.md`: textos, respuestas de los formularios y cómo sacar una versión nueva. `play/`: ícono, portada y capturas.
+- `wordpress/privacidad.html`: la política de privacidad, en patitolector.cl/tiendita/?app=privacidad.

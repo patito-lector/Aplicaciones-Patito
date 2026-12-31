@@ -2,13 +2,13 @@
 /**
  * Plugin Name: La tiendita de Patito
  * Description: El juego de Patito Lector. Se abre en /tiendita/ y agrega una invitación en la página de inicio, bajo la app. No modifica la tienda ni sus pedidos.
- * Version: 1.5.0
+ * Version: 1.6.0
  * Requires PHP: 7.2
  * Author: Patito Lector
  */
 if (!defined('ABSPATH')) exit;
 
-define('TIENDITA_VERSION', '1.5.0');
+define('TIENDITA_VERSION', '1.6.0');
 
 // Responde en /tiendita/ y suma la invitación al inicio. El resto del sitio sigue igual.
 add_action('plugins_loaded', function () {
@@ -105,6 +105,12 @@ function tiendita_app($pide) {
     $aqui = home_url('/tiendita/');
     $base = plugins_url('juego/', __FILE__);
     header('Cache-Control: no-cache');
+    if ($pide === 'privacidad') {
+        status_header(200);
+        header('Content-Type: text/html; charset=utf-8');
+        echo str_replace('__BASE__', esc_url($base), file_get_contents(__DIR__ . '/privacidad.html'));
+        exit;
+    }
     if ($pide === 'ficha') {
         $icono = function ($archivo, $lado, $uso) use ($base) {
             return ['src' => $base . 'iconos/' . $archivo, 'sizes' => "{$lado}x{$lado}", 'type' => 'image/png', 'purpose' => $uso];

@@ -4,8 +4,13 @@ const app = $('#app'), hoja = $('#hoja');
 const TAM = ['Corta', 'Mediana', 'Larga'];
 const JUEGOS = { sopa: 'Sopa de letras', cruzada: 'Palabras cruzadas' };
 const SORPRESA = { id: 'sorpresa', nombre: 'Tema sorpresa', color: 'rosa' };
-const temaDe = id => TEMAS.find(t => t.id === id) || SORPRESA;
-const palabrasDe = id => id === 'sorpresa' ? TEMAS.flatMap(Motor.leer) : Motor.leer(temaDe(id));
+const MIOS = { id: 'mios', nombre: 'Mis libros', color: 'amarillo' };
+const temaDe = id => id === 'mios' ? MIOS : TEMAS.find(t => t.id === id) || SORPRESA;
+// Los textos de Lecturas los escribe la persona: se muestran siempre como texto, nunca como HTML.
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// Primero lo que haya en la app Lecturas de este teléfono; si no, la copia que se haya traído.
+const misLibros = () => { const l = Mios.deLecturas(); return l.length ? l : D.libros || []; };
+const palabrasDe = id => id === 'mios' ? Mios.pistas(misLibros()) : id === 'sorpresa' ? TEMAS.flatMap(Motor.leer) : Motor.leer(temaDe(id));
 
 // Fragmentos de obras en dominio público, para cerrar cada juego.
 const FRASES = [
@@ -28,7 +33,7 @@ const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(D)); } 
 Ambiente.volumen = D.volumen;
 
 const hoy = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
-const anotar = p => { if (!D.cuaderno[p.w]) D.cuaderno[p.w] = 1; };
+const anotar = (p, tema) => { if (tema === 'mios') D.cuaderno['mios:' + p.w] = { ver: p.ver, pista: p.pista }; else D.cuaderno[p.w] = 1; };
 
 /* ---------- Piezas ---------- */
 const trazo = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -102,17 +107,39 @@ function inicio() {
 /* ---------- Elegir tema ---------- */
 const lomo = (t, attrs, extra = '') => `<button class="libro ${t.color}" ${attrs}><b>${t.nombre}</b>${extra}</button>`;
 function elegir(juego) {
-  const p = D.partidas[juego], abierta = p && !p.lista;
+  const p = D.partidas[juego], abierta = p && !p.lista, n0 = misLibros().length;
   app.innerHTML = barra(JUEGOS[juego]) + `<main class="hojaP">
     ${abierta ? `<button class="seguir" data-ir="jugar-${juego}"><b>Seguir donde quedaste</b><span>${temaDe(p.tema).nombre}, ${TAM[p.nivel].toLowerCase()}</span></button>` : ''}
     <div class="tam" role="group" aria-label="Tamaño">${TAM.map((t, i) => `<button data-tam="${i}" aria-pressed="${i === D.tam}">${t}</button>`).join('')}</div>
-    <h2>¿Qué te gustaría leer hoy?</h2>
+    <button class="mis" id="mis"><img src="img/patito.webp" width="52" height="80" alt=""><span><b>Mis libros</b>${n0 ? `Pistas de ${n0 === 1 ? 'tu libro leído' : `tus ${n0} libros leídos`}` : 'Pistas de los libros que ya leíste'}</span></button>
+    <h2>O elige un tema</h2>
     <div class="estante">${[SORPRESA, ...TEMAS].map(t => {
       const n = D.hechos[juego + t.id] || 0;
       return lomo(t, `data-tema="${t.id}"`, n ? `<small>${n === 1 ? '1 vez' : n + ' veces'}</small>` : '');
     }).join('')}</div></main>`;
   $$('[data-tam]').forEach(b => { b.onclick = () => { D.tam = +b.dataset.tam; guardar(); $$('[data-tam]').forEach(x => x.setAttribute('aria-pressed', x === b)); }; });
+  $('#mis').onclick = () => jugarMios(juego);
   $$('[data-tema]').forEach(b => { b.onclick = () => nueva(juego, b.dataset.tema, D.tam); });
+}
+/* ---------- Mis libros ---------- */
+const MINIMO = 6;
+function jugarMios(juego) {
+  const aptas = palabrasDe('mios').filter(q => q.w.length <= 8).length;
+  if (aptas >= MINIMO) return nueva(juego, 'mios', D.tam);
+  const hay = misLibros().length;
+  abrirHoja(`<img src="img/patito.webp" width="104" height="160" alt=""><h2>${hay ? 'Un par de libros más' : 'Aquí van tus lecturas'}</h2>
+    <p>${hay ? 'Con unos cinco libros leídos en Lecturas ya alcanza para armar tu tablero. Las reseñas y frases que guardas también suman.' : 'Marca libros como leídos en Lecturas y aparecerán aquí solos: autores, títulos, tus frases favoritas y tus reseñas. Todo queda en tu teléfono.'}</p>
+    <label class="lleno arch">Traer una copia de Lecturas<input type="file" id="copia" accept="application/json,.json"></label>
+    <p class="chica">En Lecturas, entra a Ajustes y toca Exportar. Elige aquí ese archivo.</p>
+    <button class="suave osc" data-hoja="cerrar">Ahora no</button>`, 'fin');
+  $('#copia').onchange = async e => {
+    const nota = $('.chica', hoja);
+    try {
+      const l = Mios.compactar(JSON.parse(await e.target.files[0].text()));
+      if (!l.length) { nota.textContent = 'Esa copia no tiene libros marcados como leídos.'; return; }
+      D.libros = l; guardar(); jugarMios(juego);
+    } catch { nota.textContent = 'Ese archivo no es una copia de Lecturas. Busca uno que se llame patito-lector y una fecha.'; }
+  };
 }
 function crear(juego, tema, nivel, semilla) {
   return { juego, tema, nivel, t: Motor[juego](palabrasDe(tema), nivel, semilla), ok: [], letras: {}, regalo: {}, lista: false };
@@ -145,9 +172,10 @@ function verHoy() {
 
 /* ---------- Mi cuaderno ---------- */
 function verCuaderno() {
-  const partes = TEMAS.map(t => [t, Motor.leer(t).filter(p => D.cuaderno[p.w])]).filter(([, l]) => l.length);
+  const propias = Object.keys(D.cuaderno).filter(k => k.startsWith('mios:')).map(k => D.cuaderno[k]);
+  const partes = [[MIOS, propias], ...TEMAS.map(t => [t, Motor.leer(t).filter(p => D.cuaderno[p.w])])].filter(([, l]) => l.length);
   app.innerHTML = barra('Mi cuaderno') + `<main class="hojaP">${partes.length
-    ? partes.map(([t, l]) => `<section><h2>${t.nombre}</h2><dl>${l.map(p => `<div><dt>${p.ver}</dt><dd>${p.pista}</dd></div>`).join('')}</dl></section>`).join('')
+    ? partes.map(([t, l]) => `<section><h2>${t.nombre}</h2><dl>${l.map(p => `<div><dt>${esc(p.ver)}</dt><dd>${esc(p.pista)}</dd></div>`).join('')}</dl></section>`).join('')
     : `<div class="vacio"><img src="img/patito.webp" width="99" height="152" alt=""><h2>Tu cuaderno está en blanco</h2><p>Cada palabra que encuentres se anota aquí con su significado.</p><button class="lleno" data-ir="elegir-sopa">Buscar mis primeras palabras</button></div>`}</main>`;
 }
 
@@ -158,7 +186,7 @@ function jugarSopa(p) {
   app.innerHTML = barra(temaDe(p.tema).nombre, `<button class="ico" id="ayuda" aria-label="Pedir una ayuda">${ICO.ayuda}</button>`) +
     `<main class="juego sopa"><div class="papel"><div class="grilla" tabindex="0" role="application" aria-label="Sopa de letras. Muévete con las flechas; Enter marca el inicio y el final de una palabra." style="--n:${lado}">
       <svg viewBox="0 0 ${lado} ${lado}" aria-hidden="true"></svg>${filas.map(f => [...f].map(c => `<span>${c}</span>`).join('')).join('')}</div></div>
-      <div class="buscar"><div class="nota" role="status" aria-live="polite"><span>Desliza el dedo sobre una palabra, o toca su primera y su última letra.</span></div><p class="cuenta"></p><ul>${palabras.map((q, i) => `<li><button data-i="${i}">${q.ver}</button></li>`).join('')}</ul></div></main>`;
+      <div class="buscar"><div class="nota" role="status" aria-live="polite"><span>Desliza el dedo sobre una palabra, o toca su primera y su última letra.</span></div><p class="cuenta"></p><ul>${palabras.map((q, i) => `<li><button data-i="${i}">${esc(q.ver)}</button></li>`).join('')}</ul></div></main>`;
   const g = $('.grilla'), svg = $('svg', g), cel = $$('span', g);
   let ini = null, fin = null, toque = null, cur = null, brillo;
   const linea = (a, b, c, cl = '') => `<line class="${cl}" x1="${a.x + .5}" y1="${a.y + .5}" x2="${b.x + .5}" y2="${b.y + .5}" stroke="${c}"/>`;
@@ -187,7 +215,7 @@ function jugarSopa(p) {
     let t = ''; for (let i = 0; i <= m; i++) t += filas[a.y + sy * i][a.x + sx * i];
     const inv = [...t].reverse().join(''), i = palabras.findIndex((q, j) => !p.ok.includes(j) && (q.w === t || q.w === inv));
     if (i < 0) return;
-    p.ok.push(i); anotar(palabras[i]); navigator.vibrate?.(12);
+    p.ok.push(i); anotar(palabras[i], p.tema); navigator.vibrate?.(12);
     if (p.ok.length === palabras.length) return terminar(p);
     guardar(); Ambiente.campana(); aviso(palabras[i].ver, palabras[i].pista);
   }
@@ -237,7 +265,7 @@ function jugarCruzada(p) {
   const bien = i => casillas[i].every(k => p.letras[k] === sol[k]);
   const orden = [...palabras.keys()].sort((a, b) => palabras[a].v - palabras[b].v || palabras[a].n - palabras[b].n);
   let act = orden.find(i => !bien(i)) ?? orden[0], cel = casillas[act].find(k => !p.letras[k]) || casillas[act][0], mal = new Set();
-  const lista = v => orden.filter(i => palabras[i].v === v).map(i => `<li><button data-p="${i}"><b>${palabras[i].n}</b><span>${palabras[i].pista}</span></button></li>`).join('');
+  const lista = v => orden.filter(i => palabras[i].v === v).map(i => `<li><button data-p="${i}"><b>${palabras[i].n}</b><span>${esc(palabras[i].pista)}</span></button></li>`).join('');
   app.innerHTML = barra(temaDe(p.tema).nombre, `<button class="ico" id="ayuda" aria-label="Pedir una ayuda">${ICO.ayuda}</button>`) +
     `<main class="juego cruz"><div class="tablero"><div class="casillas" style="--c:${cols};--f:${filas}">${Object.keys(sol).map(k => { const [x, y] = k.split(',').map(Number);
       return `<button tabindex="-1" data-k="${k}" style="grid-area:${y + 1}/${x + 1}">${num[k] ? `<i>${num[k]}</i>` : ''}<b></b></button>`; }).join('')}</div></div>
@@ -253,7 +281,7 @@ function jugarCruzada(p) {
       const q = palabras[en[k][0]]; b.setAttribute('aria-label', `${l || 'Vacía'}, ${q.n} ${q.v ? 'vertical' : 'horizontal'}`);
     }
     const q = palabras[act];
-    $('#todas').innerHTML = `<b>${q.n} ${q.v ? 'vertical' : 'horizontal'}, ${q.w.length} letras</b><span>${q.pista}</span>`;
+    $('#todas').innerHTML = `<b>${q.n} ${q.v ? 'vertical' : 'horizontal'}, ${q.w.length} letras</b><span>${esc(q.pista)}</span>`;
     $$('[data-p]', app).forEach(b => { const i = +b.dataset.p; b.className = (i === act ? 'aqui ' : '') + (bien(i) ? 'si' : ''); });
   }
   function irA(i, k) { act = i; cel = k || casillas[i].find(c => !p.letras[c]) || casillas[i][0]; dibujar(); }
@@ -273,7 +301,7 @@ function jugarCruzada(p) {
   }
   function revisarPalabras(antes, seguir) {
     const nuevas = en[cel].filter(j => bien(j) && !antes.includes(j));
-    nuevas.forEach(j => anotar(palabras[j]));
+    nuevas.forEach(j => anotar(palabras[j], p.tema));
     if (palabras.every((_, j) => bien(j))) { dibujar(); return terminar(p); }
     guardar();
     if (nuevas.length) { Ambiente.campana(); aviso(nuevas.map(j => palabras[j].ver).join(' y '), 'Quedó en tu cuaderno.', 2200); }
@@ -294,7 +322,7 @@ function jugarCruzada(p) {
   $('#ayuda').onclick = () => {
     if (p.lista) return despedida(p);
     abrirHoja(`<h2>¿Una mano?</h2><p>Aquí las ayudas no restan nada.</p><button class="lleno" id="una">Mostrar esta letra</button><button class="lleno" id="pal">Mostrar esta palabra</button><button class="lleno" id="rev">Ver qué letras no calzan</button><button class="suave osc" data-hoja="cerrar">Seguir sin ayuda</button>`);
-    const dar = ks => { cerrarHoja(); for (const k of ks) { cel = k; const antes = en[k].filter(bien); p.letras[k] = sol[k]; p.regalo[k] = 1; mal.delete(k); en[k].filter(j => bien(j) && !antes.includes(j)).forEach(j => anotar(palabras[j])); }
+    const dar = ks => { cerrarHoja(); for (const k of ks) { cel = k; const antes = en[k].filter(bien); p.letras[k] = sol[k]; p.regalo[k] = 1; mal.delete(k); en[k].filter(j => bien(j) && !antes.includes(j)).forEach(j => anotar(palabras[j], p.tema)); }
       revisarPalabras([], () => { cel = casillas[act].find(k => !p.letras[k]) || cel; }); };
     $('#una').onclick = () => dar([cel]);
     $('#pal').onclick = () => dar([...casillas[act]]);
@@ -317,14 +345,15 @@ function jugarCruzada(p) {
 /* ---------- Final de un juego ---------- */
 function terminar(p) {
   p.lista = true; p.frase = Math.floor(Math.random() * FRASES.length);
+  if (p.tema === 'mios') p.mia = Mios.frase(misLibros());
   const k = p.juego + p.tema; D.hechos[k] = (D.hechos[k] || 0) + 1; guardar();
   Ambiente.campana([523, 659, 784, 1047]);
   const donde = ruta(); setTimeout(() => { if (ruta() === donde) despedida(p); }, 900);
 }
 function despedida(p) {
-  const [f, a] = FRASES[p.frase || 0];
+  const [f, a] = p.mia ? [p.mia[0], `Una frase que guardaste de «${p.mia[1]}»`] : FRASES[p.frase || 0];
   abrirHoja(`<img src="img/patito.webp" width="104" height="160" alt=""><h2>Qué buen rato</h2>
-    <blockquote>${f}<cite>${a}</cite></blockquote>
+    <blockquote>${esc(f)}<cite>${esc(a)}</cite></blockquote>
     <button class="lleno" id="otra">Jugar otra</button><button class="lleno cel" data-hoja="respirar">Respirar un minuto</button>
     <button class="suave osc" data-hoja="cerrar">Mirar el tablero</button>`, 'fin');
   $('#otra').onclick = () => p.dia ? ir('elegir-' + p.juego) : nueva(p.juego, p.tema, p.nivel);

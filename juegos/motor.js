@@ -50,8 +50,10 @@ const Motor = (() => {
   };
 
   function sopa(palabras, nivel, semilla) {
-    const { lado, n, dirs } = SOPA[nivel], r = azar(semilla);
+    const { lado, dirs } = SOPA[nivel], r = azar(semilla);
     const aptas = palabras.filter(p => p.w.length >= 4 && p.w.length <= lado);
+    // Con pocas palabras (una biblioteca recién empezada) el tablero lleva menos.
+    const n = Math.min(SOPA[nivel].n, compatibles([...aptas].sort((a, b) => a.w.length - b.w.length)).length);
     for (let intento = 0; intento < 400; intento++) {
       const elegidas = compatibles(barajar(aptas, r)).slice(0, n).sort((a, b) => b.w.length - a.w.length);
       const g = Array.from({ length: lado }, () => Array(lado).fill(''));

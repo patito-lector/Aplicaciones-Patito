@@ -42,6 +42,9 @@ App aparte, en la carpeta `juegos/` (se abre en `/juegos/` y se instala igual qu
 letras y palabras cruzadas literarias, sin cronómetro, puntajes ni rachas.
 
 - **11 temas** (con un tema sorpresa) y **3 tamaños**. Cada partida genera un tablero nuevo.
+- **Mis libros**: tableros armados con los leídos de la app Lecturas (autores, títulos, frases guardadas,
+  reseñas y personajes de libros conocidos, en `juegos/libros.js`). Si ambas apps están en el mismo dominio,
+  los encuentra sola; si no, se trae la copia que exporta Lecturas. Solo lee, y nada sale del teléfono.
 - **La página de hoy**: dos juegos diarios, iguales para todos los lectores.
 - **Mi cuaderno**: cada palabra resuelta queda anotada con su significado.
 - **Ambiente**: lluvia o chimenea de fondo, y una pausa guiada para respirar un minuto.

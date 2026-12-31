@@ -55,6 +55,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .tam { display: flex; background: var(--noche2); border-radius: 12px; padding: 4px; }
 .tam button { flex: 1; min-height: 44px; padding: 8px 6px 4px; border-radius: 9px; color: var(--crema); } .tam [aria-pressed=true] { background: var(--crema); color: var(--noche); font-weight: 600; }
 .seguir { width: 100%; text-align: left; background: var(--noche2); border: 2px solid var(--amarillo); border-radius: 12px; padding: 14px 18px 10px; margin-bottom: 18px; } .seguir b { display: block; font: 20px/1.2 var(--t); margin-bottom: 4px; }
+.mis { display: flex; align-items: center; gap: 16px; width: 100%; margin-top: 18px; padding: 10px 18px; border-radius: 14px; background: var(--papel); color: var(--noche); text-align: left; }
+.mis img { height: 80px; width: auto; } .mis b { display: block; font: 24px/1.15 var(--t); margin-bottom: 4px; }
+.arch { position: relative; display: block; cursor: pointer; text-align: center; } .arch input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; } .arch:focus-within { outline: 3px solid var(--ciruela); outline-offset: 2px; }
+.chica { font-size: 16px; margin-top: 10px; } dialog p + .arch { margin-top: 18px; }
 dl { margin: 0; background: var(--papel); color: var(--noche); border-radius: 4px 14px 14px 4px; padding: 6px 20px; border-left: 12px solid var(--rosa); }
 dl div { padding: 13px 0 9px; } dl div + div { border-top: 1px solid #43203a26; } dt { font: 20px/1.2 var(--t); } dd { margin: 3px 0 0; }
 .vacio { text-align: center; padding-top: 24px; } .vacio .lleno { margin-top: 24px; max-width: 340px; } .vacio h2 { margin: 16px 0 8px; }

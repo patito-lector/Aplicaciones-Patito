@@ -1,7 +1,7 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
-const CACHE = 'patito-juegos-v1';
+const CACHE = 'patito-juegos-v2';
 const ASSETS = [
-  './', 'index.html', 'estilos.css', 'palabras.js', 'motor.js', 'ambiente.js', 'app.js', 'manifest.json', 'img/patito.webp',
+  './', 'index.html', 'estilos.css', 'palabras.js', 'motor.js', 'libros.js', 'mios.js', 'ambiente.js', 'app.js', 'manifest.json', 'img/patito.webp',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'fonts/croissant-one.woff2', 'fonts/josefin-sans.woff2'
 ];

@@ -103,6 +103,28 @@ Object.assign(MAS, {
   1914: 'Coronas medievales con sangre|Un vintage de reyes sin piedad;Nadie está a salvo en la corte|Traición detrás de cada cortina;De aquí salió la idea de Game of Thrones|El abuelo de Juego de Tronos',
   2013: 'Un perrito y su gente|Ternura con cuatro patas;El narrador mueve la cola|El mundo visto por un perro;La llevaron al cine|Hay una película basada en él'
 });
+LIBROS.push(
+  { sku: 4104, n: "Romantasy de Misterio y Thriller", c: "Misterio y Magia", g: 'romantasy', m: ["vertigo", "pensar"], p: ["Fantasía, romance y thriller", "Un misterio oscuro y sinuoso", "Nada es lo que parece"], u: 'romantasy-de-misterio-y-thriller' },
+  { sku: 4097, n: "Romantasy Acogedor con Gatos Alados", c: "Gatos Alados", g: 'romantasy', m: ["calma", "viaje"], p: ["Un pueblo pequeño estilo cottagecore", "Gatos alados y plantas parlantes", "Un amor tranquilo que florece de a poco"], u: 'romantasy-acogedor-con-gatos-alados' },
+  { sku: 3896, n: "Romantasy Bruja x Maldición", c: "Bruja x Maldición", g: 'romantasy', m: ["vertigo", "llorar"], p: ["Brujas y magia paranormal", "Toda magia tiene un precio", "Dos mil años, y aún arde por ella"], u: 'romantasy-bruja-x-maldicion' },
+  { sku: 3431, n: "Romance Forced Proximity", c: "Amor en la Nieve", g: 'romance', m: ["vertigo", "llorar"], p: ["De enemigos a enamorados", "No les queda otra que estar juntos", "Un corazón puro como la nieve"], u: 'romance-forced-proximity-58' },
+  { sku: 2908, n: "Romantasy Oscuro de Rapunzel, 2 libros", c: "Rapunzel Oscura", g: 'romantasy', m: ["vertigo", "viaje"], p: ["Una reinterpretación oscura de Rapunzel", "Un romance que parece imposible con un fae", "Vienen 2 libros"], u: 'cita-a-ciegas-con-libro-romantasy-bilogia-completa' },
+  { sku: 2502, n: "Romantasy Matrimonio Forzado", c: "Matrimonio Forzado", g: 'romantasy', m: ["vertigo"], p: ["Los casan, y nadie les preguntó", "Magia, secretos y aventura", "Mucha tensión romántica"], u: 'romantasy-matrimonio-forzado' },
+  { sku: 2016, n: "Romance en Italia, 2 libros", c: "Italia en 2 libros", g: 'romance', m: ["calma", "viaje"], p: ["Un verano en Italia", "Como una película de domingo", "Nueva vida y telas preciosas"], u: 'romance-en-italia-2-libros' },
+  { sku: 1956, n: "Romantasy Enemies to Lovers", c: "Él Cae Primero", g: 'romantasy', m: ["vertigo", "llorar"], p: ["Él cae primero", "Se odian, hasta que ya no", "Está acostumbrado a que lo odien"], u: 'romantasy-enemies-to-lovers-2' },
+  { sku: 1941, n: "En Inglés, Historia Juvenil", c: "Juvenil en Inglés", g: 'cozy', m: ["calma", "pensar"], p: ["En inglés, con lenguaje sencillo", "Una historia real juvenil", "Abraza a tu yo adolescente"], u: 'libro-en-ingles-historia-juvenil' }
+);
+Object.assign(MAS, {
+  4104: 'Un poco de todo, y todo da miedo|Magia y suspenso en el mismo libro;Lleno de villanos y peligros|Un secreto detrás de cada puerta;Desconfía hasta del narrador|Un mundo que engaña',
+  4097: 'Todos se conocen, hasta las plantas|Vida de pueblo, con jardín;También hay unicornios y sirenas|Las mascotas aquí vuelan;Se quieren sin apuro|Un cariño constante y suave',
+  3896: 'Hechiceros y cambiaformas|Con brujas de las serias;El precio de ella es su memoria|La magia aquí siempre cobra;Un amor de siglos|Alguien esperó dos mil años',
+  3431: 'Rivales con chispas|Empiezan peleando;Encerrados los dos|Imposible evitarse;Un amor como una ventisca|Nieve afuera, fuego adentro',
+  2908: 'Una flor hermosa en una torre tenebrosa|El cuento de la torre, pero de noche;Él es un fae|Se enamora de quien no debe;Una cita doble|Trae la historia completa',
+  2502: 'Una boda a la fuerza|Dicen “acepto” con los dientes apretados;Es el primero de una bilogía|Todos esconden algo;De enemigos a esposos|Se miran como si fuera a explotar algo',
+  2016: 'Sol, mar y acento italiano|Dan ganas de sacar pasaje;Perfecto para relajarse|Se lee como quien ve una película;Alguien empieza de cero|Entre costuras y telas lindas',
+  1956: 'El enamorado es él, y no sabe qué hacer|Se le nota antes a él;De enemigos a enamorados|Magia y rivalidad;Se le hace un nudo en la garganta|Un corazón con armadura',
+  1941: 'Para practicar el inglés|Se lee fácil, en inglés;Le pasó a alguien de verdad|Con pupitre y recreo;Para quien se sintió fuera de lugar|Un abrazo para quien fuiste a los quince'
+});
 LIBROS.forEach((l, i) => { l.id = i; const x = (MAS[l.sku] || '').split(';'); l.v = l.p.map((p, k) => [p, ...(x[k] || '').split('|').filter(Boolean)]); });
 
 /* ---------- Lo que dicen los clientes ---------- */

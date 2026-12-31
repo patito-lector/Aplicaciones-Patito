@@ -51,6 +51,8 @@ gustos y envuelves cada libro como una cita a ciegas, con pistas y regalos liter
 - `historias.js`: las historias de los clientes, por capítulos. El club de lectura, la cita del día, la decoración y la guía del primer día están en `juego.js` (`MODOS` y `guia`).
 - `textos.js`: todas las voces: pistas alternativas de cada cita, saludos, frases y pedidos de la cafetería.
 - `carino.js`: textos y reglas de abrir la cita, el cariño de los clientes (recuerdos, secretos, cumpleaños), las sorpresas de la mañana y las tres preguntas de tu propia cita a ciegas.
+- `tienda.js`: lee el stock de patitolector.cl en vivo. Oculta las citas agotadas y suma las nuevas, con género y pistas según su nombre y categorías. Una cita agregada a mano en `textos.js` siempre manda sobre la automática. No entran las categorías para adultos ni los packs.
+- La revelación de una cita ocurre una vez por día del juego y nunca muestra el título ni la portada.
 - `cafe.js`: la barra de la cafetería (minijuegos, servir, arte en la espuma, recetario secreto) y la ventana de música y calma.
 - `musica.js`: compone y toca la música de cada lugar, sin archivos de audio. Los pedidos especiales (`ENCARGOS`) y el álbum (`STICKERS`) están en `datos.js`.
 - `portadas/`: las portadas de la tienda y el Patito de cada género. `img/`: fotos de los accesorios. `logo.js`: el logo, incrustado para el delantal y los paquetes.

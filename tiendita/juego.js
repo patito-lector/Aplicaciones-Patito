@@ -204,10 +204,10 @@
   const enBlanco = g => `<div class="tapa secreta${g ? '' : ' blanca'}"${g ? ` style="background-color:${PORTADAS[g]}"` : ''}>${g ? patito(g) : ''}</div>`;
   // Los Patitos cambian de lugar con cada cita, para que no baste con recordar el orden.
   const baraja = id => [...S.generos].sort((a, b) => (a.charCodeAt(2) * 31 + a.length * 17) * (id + 7) % 101 - (b.charCodeAt(2) * 31 + b.length * 17) * (id + 7) % 101);
-  const enlace = (l, t = 'Ver esta cita en patitolector.cl', k = 'enlace') => { const x = l.hay === false ? Tienda.parecida(l) : l; return `<a class="${k}" href="${x ? TIENDA_WEB + x.u + '/' : 'https://patitolector.cl/'}" target="_blank" rel="noopener">${x === l ? t : x ? 'Esta ya encontró casa. Ver una parecida' : 'Visitar patitolector.cl'}</a>`; };
+  const enlace = (l, t = 'Ver esta cita y armar mi carrito', k = 'enlace') => { const x = l.hay === false ? Tienda.parecida(l) : l; return `<a class="${k}" href="https://patitolector.cl/${x ? '#cita=' + x.sku : ''}" target="_blank" rel="noopener">${x === l ? t : x ? 'Esta ya encontró casa. Ver una parecida' : 'Visitar patitolector.cl'}</a>`; };
   // Una revelación por día, y el título solo lo ve quien la abre
   const puedeVer = () => S.fase === 'entrega' && S.hoy.rev === undefined && typeof S.res.abre !== 'number' && S.res.cor >= 3;
-  const invita = l => `<div class="revela"><img src="logo.png" alt=""><div><b>Patito</b><p>${S.res.inv}</p></div>${enlace(l, 'Vivir mi revelación', 'b')}${l.hay === false ? '' : '<small>Esta misma cita existe de verdad y llega envuelta desde patitolector.cl.</small>'}</div>`;
+  const invita = l => `<div class="revela"><img src="logo.png" alt=""><div><b>Patito</b><p>${S.res.inv}</p></div>${enlace(l, 'Vivir mi revelación', 'b')}${l.hay === false ? '' : '<small>Esta misma cita existe de verdad. Al abrirla en la tienda, Patito te sugiere con qué acompañarla y armas tu carrito.</small>'}</div>`;
   const gen = (g, a, on = true, x = '') => `<button class="gen${on ? '' : ' off'}" style="--c:${GENEROS[g].c}" data-a="${a}" data-v="${g}" ${x}>${GENEROS[g].n}</button>`;
   const placa = id => id ? `<div class="placa">${cli(id).n}</div>` : '<div class="placa patito">Patito</div>';
   const marco = (pl, cuerpo, pie = '') => pl + `<div class="cuerpo">${cuerpo}</div>` + (pie ? `<div class="pie">${pie}</div>` : '');
@@ -295,7 +295,7 @@
     mia() {
       const c = S.mia; if (c.paso < 3) { const q = PREGUNTAS[c.paso]; return marco(placa(), `<p class="nota">Tu cita a ciegas, pregunta ${c.paso + 1} de 3</p><div class="dice"><p>${q.t}</p></div><div class="ops">${Object.entries(q.o).map(([k, t]) => `<button class="pista" data-a="mirespuesta" data-v="${k}">${t}</button>`).join('')}</div>`, '<button class="b claro" data-a="salir">En otro momento</button>'); }
       const l = LIBROS[c.l], pie = `<button class="b claro" data-a="salir">Volver</button><button class="b" data-a="mitarjeta">Compartirla</button>`;
-      return marco(placa(), `<div class="dice"><p>${PATITO_CITA[c.l % PATITO_CITA.length]}</p></div><div class="etiqueta"><b>Una cita para ti</b><ul class="lista">${l.p.map(p => `<li>${p}</li>`).join('')}</ul></div><p>Viene con un regalito: ${REGALOS[c.reg].n.toLowerCase()}.</p><div class="revela"><img src="logo.png" alt=""><div><b>¿Qué libro será?</b><p>Aquí no lo abrimos: esa parte te toca a ti. Si quieres vivir la revelación, tu cita existe de verdad.</p></div>${enlace(l, 'Vivir mi revelación', 'b')}</div><button class="enlace" data-a="miotra">Pedir otra cita para mí</button>`, pie);
+      return marco(placa(), `<div class="dice"><p>${PATITO_CITA[c.l % PATITO_CITA.length]}</p></div><div class="etiqueta"><b>Una cita para ti</b><ul class="lista">${l.p.map(p => `<li>${p}</li>`).join('')}</ul></div><p>Y te recomendamos leerlo con ${LEER_CON[REGALOS[c.reg].f]}.</p><div class="revela"><img src="logo.png" alt=""><div><b>¿Qué libro será?</b><p>Aquí no lo abrimos: esa parte te toca a ti. Si quieres vivir la revelación, tu cita existe de verdad.</p></div>${enlace(l, 'Vivir mi revelación', 'b')}<small>En la tienda, Patito te sugiere con qué acompañarla y armas tu carrito.</small></div><button class="enlace" data-a="miotra">Pedir otra cita para mí</button>`, pie);
     },
     lab() { return PANEL.cafe(); },
     historia() {

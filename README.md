@@ -35,3 +35,18 @@ python3 -m http.server 8000
 - `sw.js`: caché para usarla sin conexión.
 - `icons/`: logo de Patito Lector.
 - `fonts/`: tipografías Croissant One y Josefin Sans (SIL Open Font License).
+
+# Patito Lector · Juegos para calmar la mente 🌙
+
+App aparte, en la carpeta `juegos/` (se abre en `/juegos/` y se instala igual que la anterior). Sopas de
+letras y palabras cruzadas literarias, sin cronómetro, puntajes ni rachas.
+
+- **11 temas** (con un tema sorpresa) y **3 tamaños**. Cada partida genera un tablero nuevo.
+- **La página de hoy**: dos juegos diarios, iguales para todos los lectores.
+- **Mi cuaderno**: cada palabra resuelta queda anotada con su significado.
+- **Ambiente**: lluvia o chimenea de fondo, y una pausa guiada para respirar un minuto.
+- La partida se guarda sola y todo funciona sin conexión.
+
+Para añadir palabras, edita `juegos/palabras.js` (una por línea: `Palabra|Pista`) y luego ejecuta
+`node juegos/pruebas.js`, que avisa si hay repetidas o pistas que delatan la respuesta. Al publicar cambios,
+sube el número de `CACHE` en `juegos/sw.js`.

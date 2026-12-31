@@ -34,7 +34,7 @@ python3 -m http.server 8000
 - `manifest.json`: nombre, colores e iconos para instalarla.
 - `sw.js`: caché para usarla sin conexión.
 - `icons/`: logo de Patito Lector.
-- `fonts/`: tipografías Croissant One y Josefin Sans (SIL Open Font License).
+- `fonts/`: tipografías Croissant One, Josefin Sans y DynaPuff (título) (SIL Open Font License).
 
 ## La tiendita de Patito (juego)
 

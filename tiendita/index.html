@@ -14,7 +14,7 @@
 <div id="gesto" hidden></div>
 <header id="barra" hidden></header>
 <main id="titulo">
-  <h1><span>La tiendita</span> <span>de Patito</span></h1>
+  <h1 aria-label="La Tiendita de Patito"><svg viewBox="236 930 1064 374" aria-hidden="true"><defs><path id="tit1" d="M150 1110Q768 1070 1386 1110"/><path id="tit2" d="M150 1234Q768 1218 1386 1234"/></defs><text class="borde"><textPath href="#tit1" startOffset="50%">La Tiendita</textPath></text><text class="borde" style="font-size:130px"><textPath href="#tit2" startOffset="50%">de Patito</textPath></text><text fill="#3f9fc6"><textPath href="#tit1" startOffset="50%">La Tiendita</textPath></text><text fill="#e27a93" style="font-size:130px"><textPath href="#tit2" startOffset="50%">de Patito</textPath></text></svg></h1>
   <p class="cinta">Citas a ciegas con libros</p>
   <form id="abrir">
     <label for="nombre">¿Cómo se llama tu tiendita?</label>
@@ -43,7 +43,7 @@
 <script>
 // El mundo dibuja letreros con estas fuentes, así que se cargan antes.
 Promise.race([
-  Promise.all([document.fonts.load('20px "Croissant One"'), document.fonts.load('20px "Josefin Sans"')]),
+  Promise.all([document.fonts.load('20px "Croissant One"'), document.fonts.load('20px "Josefin Sans"'), document.fonts.load('700 20px "DynaPuff"')]),
   new Promise(r => setTimeout(r, 3000))
 ]).catch(() => {}).then(() => ['mundo.js', 'juego.js', 'instalar.js'].forEach(u => {
   const s = document.createElement('script'); s.src = u; s.async = false; document.body.append(s);

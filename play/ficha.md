@@ -14,7 +14,7 @@ Abre tu tiendita, envuelve citas a ciegas con libros y relájate un ratito.
 Abre tu propia tiendita de libros junto a Patito. Aquí nadie elige un libro por su portada: cada uno es una cita a ciegas, envuelta en papel, con tres pistas y un regalito literario.
 
 CÓMO SE JUEGA
-• Lee las pistas de cada libro y ponle la portada del Patito que le corresponde.
+• Lee las pistas de cada libro y guárdalo en el estante de su género.
 • Escucha a tus vecinos. No piden títulos: cuentan cómo se sienten y qué les gusta.
 • Elige las pistas, el papel, la cinta y los regalos, y estampa el sello de Patito.
 • Deja que un vecino abra su cita ahí mismo. ¡El título es secreto!

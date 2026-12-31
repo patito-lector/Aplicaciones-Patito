@@ -206,8 +206,10 @@ const FRASES = {
   medio: ['¡Qué linda sorpresa! Creo que nos llevaremos bien.', 'Me gusta. Tiene cara de buena compañía.', 'No era exacto, pero me dio curiosidad.', 'Bonito. Le voy a dar una noche entera.', 'Mmm, interesante. Me la juego.', 'Casi, casi. Igual se viene conmigo.'],
   mal: ['No es lo que imaginaba, pero le daré una oportunidad.', 'Mmm, qué distinto. A veces eso es bueno.', 'Bueno, de esto se tratan las citas a ciegas.', 'No nos conocemos, este libro y yo. Veremos.', 'Se lo mostraré a mi hermana, que tiene otros gustos.']
 };
+// Por qué viene cada vecino la primera vez
+const MOTIVOS = ['Primera visita. Hace meses que no termina un libro y lo echa de menos.', 'Primera visita. Quiere volver a leer hasta tarde, como antes.', 'Primera visita. Quiere que un libro le vuelva a acelerar el corazón.', 'Primera visita. Le cuesta elegir, así que prefiere una cita a ciegas.', 'Primera visita. Quiere sentir otra vez esas ganas de leer una página más.'];
 const PATITO_DICE = {
-  otra: ['¿Qué Patito va en esta portada?', 'A ver esta. ¿A qué librero suena?', 'Mmm, esta me gusta. ¿Quién será?', 'Lee las pistas y dime: ¿cuál le ponemos?', 'Otra citita sin vestir. ¿La ayudamos?', 'Huele a libro nuevo. ¿De qué género?', '¿Y esta? Yo tengo una idea, pero no digo nada.'],
+  otra: ['¿A qué estante va este?', 'A ver esta. ¿A qué estante suena?', 'Mmm, esta me gusta. ¿Quién será?', 'Lee las pistas y dime: ¿dónde lo guardamos?', 'Otra citita sin estante. ¿La ayudamos?', 'Huele a libro nuevo. ¿De qué género?', '¿Y esta? Yo tengo una idea, pero no digo nada.'],
   listo: ['Todo ordenado y con olor a libro nuevo. ¿Abrimos?', 'Barrí, ordené y me peiné la pluma. ¡Estamos!', 'Ya hay alguien mirando por la vitrina. ¿Abrimos?', 'Cada libro en su casa. Falta dar vuelta el cartel.', 'Mira qué lindos se ven. Me los leería todos. ¿Abrimos?'],
   noche: ['¡Qué lindo día!', 'Me duelen las patitas, pero de contento.', 'Apagamos la luz grande y contamos monedas.', 'Un día más, y varios libros con casa nueva.', 'Hoy la tiendita sonó a risas. ¿Lo escuchaste?', 'Shhh. Los libros que quedan ya se durmieron.']
 };

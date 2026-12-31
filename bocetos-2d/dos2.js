@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),fs=require('fs');const K=['shh','regalo','lupa','flota','bolsillo','calma','cinta','manana','llego'],FI=[.3,.48,.27,.09,.52,.3,.53,.66,.47];
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('E',e.message));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,200)));await p.goto('http://localhost:8124/index.html');await p.evaluate('listo');
+const N=+process.env.V||0;for(const i of process.argv.slice(2).map(Number)){if(!N){const u=await p.evaluate(([k,t])=>foto(k,t,.95,1),[K[i-1],+process.env.T||FI[i-1]]);fs.writeFileSync(`dos/f${i}.jpg`,Buffer.from(u.split(',')[1],'base64'));continue}
+const d=`dos/v${i}`;fs.mkdirSync(d,{recursive:true});for(let n=0;n<(+process.env.A||N);n++){const u=await p.evaluate(([k,t])=>foto(k,t,.95),[K[i-1],n/N]);fs.writeFileSync(`${d}/${String(n).padStart(3,'0')}.jpg`,Buffer.from(u.split(',')[1],'base64'))}}
+await b.close()})().catch(e=>{console.log(e.message.slice(0,500));process.exit(1)})

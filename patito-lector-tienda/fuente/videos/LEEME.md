@@ -12,12 +12,14 @@ Videos verticales (1080 × 1920, 30 cuadros por segundo) hechos con la app y el 
 ## Estilo visual
 - Rosa `#d28faf`, celeste `#a7d7e5`, crema `#fff8ea`, tinta `#43203a`, celeste oscuro `#1f5668`.
 - Títulos en Croissant One, textos en Josefin Sans.
+- Siempre el Patito del logo (con sus lentes celestes), nunca los de los stickers.
 - Patito animado abre y cierra. El cierre muestra la dirección web.
 - Datos de ejemplo marcados como ejemplo. No usar mensajes de clientes sin permiso.
 
 ## Archivos
 - `efectos.py`: crea los efectos y reemplaza el audio del video.
 - `app/` y `sitio/`: `v.html` es la escena y `g.js` graba los cuadros con Playwright.
+- `guia/`: el video de la guía de preguntas (los novios que no sabían pedir), con su propio `sonido.py`.
 - `sitio/enc.sh`: une las escenas con ffmpeg.
 
 Las rutas de los scripts apuntan a la carpeta de trabajo donde se grabaron; hay que ajustarlas antes de volver a usarlos.

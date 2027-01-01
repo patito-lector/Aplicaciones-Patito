@@ -38,6 +38,8 @@ var ICONO={corazon:'M12 21C5 15 2 11.500 2 7.800 2 4.800 4.300 3 6.800 3 9 3 11 
 var ICONO_DE={domingo:'sol',enemies:'espadas',drama:'gota',sobrenatural:'luna',lgbt:'corazon',feminismo:'venus',erotico:'fuego'};
 function patito(k){return '<img src="img/patitos/'+k+'.webp" width="150" height="150" alt="" loading="lazy">'}
 
+function icono(c){return ICONO_DE[c.id]?'<svg viewBox="0 0 24 24" style="fill:'+c.x+'" aria-hidden="true"><path fill-rule="evenodd" d="'+ICONO[ICONO_DE[c.id]]+'"/></svg>':patito(c.id)}
+
 var est={f:'l',c:'',q:'',d:true,o:'v'};
 function cat(id){return CATS.filter(function(c){return c.id===id})[0]}
 function form(id){return FORM.filter(function(c){return c.id===id})[0]}
@@ -106,7 +108,6 @@ function dato(id){
 }
 function datosPortada(){return CATS.map(function(c){return c.id}).concat('e','c').filter(CARRUSEL.tiene).map(dato).filter(function(d){return d.v})}
 function pintarPortada(){
-  $('n-libros').textContent=LIBROS.filter(function(l){return l.t==='l'&&l.s}).length;
   if(portada)CARRUSEL.poner(datosPortada());
 }
 var portada=null;
@@ -127,7 +128,7 @@ $('sonido').addEventListener('click',function(){suena=!suena;if(suena){ctx=ctx||
 var abiertas=false;
 function pintarFiltros(){
   $('pildoras').classList.toggle('abiertas',abiertas);
-  $('pildoras').innerHTML='<button type="button" data-cat="" aria-pressed="'+!est.c+'" class="todas">Todas</button>'+CATS.map(function(c,i){var n=total(c.id);return n?'<button type="button"'+(i<6?'':' class="extra"')+' data-cat="'+c.id+'" aria-pressed="'+(est.c===c.id)+'" style="--c:'+(REGALO[c.id]||c.c)+'"><i>'+(ICONO_DE[c.id]?'<svg viewBox="0 0 24 24" style="fill:'+c.x+'" aria-hidden="true"><path fill-rule="evenodd" d="'+ICONO[ICONO_DE[c.id]]+'"/></svg>':patito(c.id))+'</i>'+c.n+' <small>'+n+'</small></button>':''}).join('')+'<button type="button" class="todas" id="mas-cats" aria-expanded="'+abiertas+'">'+(abiertas?'Menos categorías':'Más categorías')+'</button>';
+  $('pildoras').innerHTML='<button type="button" data-cat="" aria-pressed="'+!est.c+'" class="todas">Todas</button>'+CATS.map(function(c,i){var n=total(c.id);return n?'<button type="button"'+(i<6?'':' class="extra"')+' data-cat="'+c.id+'" aria-pressed="'+(est.c===c.id)+'" style="--c:'+(REGALO[c.id]||c.c)+'"><i>'+icono(c)+'</i>'+c.n+' <small>'+n+'</small></button>':''}).join('')+'<button type="button" class="todas" id="mas-cats" aria-expanded="'+abiertas+'">'+(abiertas?'Menos categorías':'Más categorías')+'</button>';
 }
 function marcar(){
   document.querySelectorAll('#pildoras [data-cat]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.cat===est.c)});
@@ -206,7 +207,7 @@ $('ver-filtros').addEventListener('click',function(){var v=$('mas-filtros').hidd
 $('limpiar').addEventListener('click',function(){elegir('l','',false)});
 
 function todo(){pintarPortada();pintarFiltros();pintar();pintarMaquina()}
-window.PATITO={filtrar:filtrarPor,libros:function(){return LIBROS},esDe:function(id,l){return !id||cat(id).r(l)},corto:corto,esc:esc,pesos:pesos,precio:precio,comprar:comprar,mini:mini,foto:foto,recorte:function(l){var f=l.t==='c'?'img/acc/j_'+l.i+'.webp':'img/acc/'+l.k[0]+'.webp';return window.IMG&&IMG[f]||f},renovar:function(){pintar(true);window.MATCH&&MATCH.renovar()},libro:libro,sonar:sonar,paquete:imagen,variar:variar};
+window.PATITO={filtrar:filtrarPor,icono:function(id){var c=cat(id);return '<u style="--c:'+(REGALO[id]||c.c)+'">'+icono(c)+'</u>'},libros:function(){return LIBROS},esDe:function(id,l){return !id||cat(id).r(l)},corto:corto,esc:esc,pesos:pesos,precio:precio,comprar:comprar,mini:mini,foto:foto,recorte:function(l){var f=l.t==='c'?'img/acc/j_'+l.i+'.webp':'img/acc/'+l.k[0]+'.webp';return window.IMG&&IMG[f]||f},renovar:function(){pintar(true);window.MATCH&&MATCH.renovar()},libro:libro,sonar:sonar,paquete:imagen,variar:variar};
 if(window.VIVO)try{alDia(VIVO.ps,VIVO.vs)}catch(e){}
 todo();CARRUSEL.iniciar({datos:datosPortada(),centrar:centrar,tocar:verPortada});
 
@@ -240,7 +241,7 @@ function enVivo(){
   var v=window.VIVO;if(v&&v.fresco&&Math.abs(Date.now()/1000-v.t)<900)return;
   pedir('/citas/datos').then(function(r){return r.json()}).then(function(d){if(!d.ps||!d.ps.length)throw 0;return d}).catch(deLaTienda).then(function(d){
     if(v&&JSON.stringify([v.ps,v.vs])===JSON.stringify([d.ps,d.vs]))return;
-    alDia(d.ps,d.vs);todo();window.MAQUINA&&MAQUINA.llenar();window.MATCH&&MATCH.renovar();window.STAND&&STAND.renovar();window.CARRITO&&CARRITO.renovar();window.EBOOKS&&EBOOKS.renovar();
+    alDia(d.ps,d.vs);todo();window.MAQUINA&&MAQUINA.llenar();window.MATCH&&MATCH.renovar();window.STAND&&STAND.renovar();window.CARRITO&&CARRITO.renovar();window.EBOOKS&&EBOOKS.renovar();window.GUIA&&GUIA.renovar();
   }).catch(function(){});
 }
 if(/(^|\.)patitolector\.cl$/.test(location.hostname))enVivo();

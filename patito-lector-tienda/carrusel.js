@@ -32,7 +32,7 @@ function dibujar(){
     nodos[i].style.setProperty('--os',(q*.13+Math.max(0,a-1)*.05).toFixed(3));
   }
   var c=((Math.round(pos)%datos.length)+datos.length)%datos.length;
-  if(c!==actual&&datos[c]){actual=c;nodos.forEach(function(n,i){n.classList.toggle('centro',i===c)});$('inicio').style.setProperty('--pared',PARED[datos[c].id]);alCentrar(datos[c])}
+  if(c!==actual&&datos[c]){actual=c;nodos.forEach(function(n,i){n.classList.toggle('centro',i===c)});$('generos').style.setProperty('--pared',PARED[datos[c].id]);alCentrar(datos[c])}
 }
 function andar(){
   cuadro=0;var t=performance.now(),n=Math.max(1,Math.min(12,Math.round((t-(reloj||t-16))/16.7))),f;reloj=t;
@@ -54,7 +54,7 @@ function iniciar(o){
   if(!quieto){pos=meta-2.6;vel=0;dibujar();setTimeout(function(){if(!cuadro)cuadro=requestAnimationFrame(andar)},250)}
   addEventListener('resize',medir);
   $('cl-antes').addEventListener('click',function(){paso(-1)});$('cl-despues').addEventListener('click',function(){paso(1)});
-  $('inicio').addEventListener('keydown',function(e){if(!e.target.closest('.carrusel,.cl-datos'))return;if(e.key==='ArrowLeft'){e.preventDefault();paso(-1)}if(e.key==='ArrowRight'){e.preventDefault();paso(1)}});
+  $('generos').addEventListener('keydown',function(e){if(!e.target.closest('.carrusel,.cl-datos'))return;if(e.key==='ArrowLeft'){e.preventDefault();paso(-1)}if(e.key==='ArrowRight'){e.preventDefault();paso(1)}});
   /* arrastrar con mouse o dedo */
   var id=null,x0=0,p0=0,movio=false,ux=0,ut=0,v=0;
   esc.addEventListener('pointerdown',function(e){if(e.button||e.target.closest('button'))return;id=e.pointerId;x0=ux=e.clientX;ut=e.timeStamp;p0=pos;v=0;movio=false});

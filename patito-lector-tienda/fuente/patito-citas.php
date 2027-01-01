@@ -123,6 +123,7 @@ add_action('wp_loaded', function () {
 	$url = home_url(get_option('patito_citas_portada') ? '/' : '/citas/');
 	$html = str_replace(array('%%SITIO%%', '%%URL%%'), array(esc_url(plugins_url('sitio', __FILE__)), esc_url($url)), $html);
 	/* La app de Patito se anuncia solo mientras su plugin está activo */
+	if (!defined('TIENDITA_VERSION')) $html = preg_replace('/<!--JUEGO-->.*?<!--\/JUEGO-->/s', '', $html);
 	if (!in_array('patito-lector-app/patito-lector-app.php', (array) get_option('active_plugins', array()), true)) $html = preg_replace('/<!--APP-->.*?<!--\/APP-->/s', '', $html);
 	else {
 		/* Con una app anterior a la 1.25.0 no existe /app/descargar: el botón la abre igual */

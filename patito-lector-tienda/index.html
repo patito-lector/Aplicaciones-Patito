@@ -25,39 +25,17 @@
 </header>
 
 <main>
-<section class="hero" id="inicio" data-en="inicio">
-  <div class="hero-texto">
-    <h1>Elige tu cita a ciegas</h1>
-    <p>Conoces el género y las pistas. El título lo descubres al abrirlo.</p>
-  </div>
-  <div class="carrusel" id="carrusel" role="group" aria-label="Géneros de libros sorpresa">
-    <div class="cl-pista" id="cl-pista" aria-hidden="true"></div>
-    <button type="button" class="cl-flecha" id="cl-antes" aria-label="Género anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-    <button type="button" class="cl-flecha" id="cl-despues" aria-label="Género siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-  </div>
-  <div class="cl-datos">
-    <div aria-live="polite"><h2 id="cl-nombre"></h2><p id="cl-frase"></p></div>
-    <button type="button" class="boton" id="cl-ver"></button>
-  </div>
+<section class="portada" id="inicio" data-en="inicio">
+  <div class="p-escena" aria-hidden="true"><img class="p-l" src="img/paquetes/celeste.webp" width="689" height="900" alt=""><img class="p-r" src="img/paquetes/rosa.webp" width="725" height="900" alt=""><img class="p-patito" src="img/patito.webp" width="493" height="760" alt=""></div>
+  <h1>Elige tu cita a ciegas</h1>
+  <p>Patito te hace un par de preguntas y te lleva a lo que buscas.</p>
+  <a class="boton" href="#guia">Empezar</a>
+  <p class="p-solo"><a href="#libros">Prefiero mirar por mi cuenta</a></p>
 </section>
 
-<!--APP--><aside class="baja-app" data-en="inicio" aria-label="La app de Patito">
-  <img src="img/logo.webp" width="64" height="64" alt="">
-  <p><b>Patito tiene app</b>Anota tus lecturas y lee en su compañía. Es gratis.</p>
-  <a class="boton chico" href="https://patitolector.cl/app/descargar" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg>Descargar</a>
-</aside><!--/APP-->
+<section class="guia" id="guia" data-en="guia" aria-labelledby="guia-titulo" data-escondida><div id="guia-caja"></div></section>
 
-<section class="puertas" data-en="inicio" aria-labelledby="titulo-puertas">
-  <h2 id="titulo-puertas">¿Qué buscas hoy?</h2>
-  <ul>
-    <li><span><img src="img/paquetes/rosa.webp" alt=""></span><h3><a href="#libros">Libros</a></h3><p><b id="n-libros">83</b> citas a ciegas</p></li>
-    <li><span><img src="img/tapas/ebook.webp" alt=""></span><h3><a href="#ebooks">E-books</a></h3><p>La biblioteca digital</p></li>
-    <li><span><img src="img/acc/v_3816.webp" alt=""></span><h3><a href="#accesorios">Accesorios</a></h3><p>El stand de Patito</p></li>
-    <li><span><img src="img/acc/j_3538.webp" alt=""></span><h3><a href="#cajitas">Cajitas</a></h3><p>Regalos ya armados</p></li>
-  </ul>
-</section>
-
-<section class="jugar" id="jugar" data-en="inicio jugar" aria-labelledby="titulo-jugar">
+<section class="jugar" id="jugar" data-en="jugar" aria-labelledby="titulo-jugar">
   <img class="jugar-patito" src="img/patito.webp" width="493" height="760" alt="">
   <div>
     <h2 id="titulo-jugar">¿No te decides?</h2>
@@ -90,6 +68,7 @@
       </div>
     </div>
   </div>
+  <p class="duda"><b>¿No te decides?</b> <a href="#maquina" data-con>La máquina</a> <a href="#match" data-con>Match o paso</a> <button type="button" data-test>Más preguntas</button></p>
   <p class="conteo" id="conteo" aria-live="polite"></p>
   <ul class="grilla" id="grilla"></ul>
   <button class="boton ver-mas" type="button" id="mas" hidden></button>
@@ -205,6 +184,31 @@
   </div>
 </section>
 
+<section class="hero" id="generos" data-en="inicio" aria-labelledby="titulo-gen">
+  <div class="hero-texto">
+    <h2 id="titulo-gen">Pasea por los géneros</h2>
+    <p>Conoces el género y las pistas. El título lo descubres al abrirlo.</p>
+  </div>
+  <div class="carrusel" id="carrusel" role="group" aria-label="Géneros de libros sorpresa">
+    <div class="cl-pista" id="cl-pista" aria-hidden="true"></div>
+    <button type="button" class="cl-flecha" id="cl-antes" aria-label="Género anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button type="button" class="cl-flecha" id="cl-despues" aria-label="Género siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <div class="cl-datos">
+    <div aria-live="polite"><h2 id="cl-nombre"></h2><p id="cl-frase"></p></div>
+    <button type="button" class="boton" id="cl-ver"></button>
+  </div>
+</section>
+
+<!-- el plugin de La tiendita suma su invitación justo bajo esta franja -->
+<div class="franjas" data-en="inicio">
+<!--APP--><aside class="baja-app" aria-label="La app de Patito">
+  <img src="img/logo.webp" width="64" height="64" alt="">
+  <p><b>Patito tiene app</b>Anota tus lecturas y lee en su compañía. Es gratis.</p>
+  <a class="boton chico" href="https://patitolector.cl/app/descargar" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg>Descargar</a>
+</aside><!--/APP-->
+</div>
+
 <section class="felices" id="felices" data-en="inicio" aria-labelledby="titulo-fel">
   <h2 id="titulo-fel">Patitos felices</h2>
   <p>Mensajes reales de quienes ya abrieron su sorpresa.</p>
@@ -302,7 +306,7 @@
     <a href="https://patitolector.cl/tienda/" target="_blank" rel="noopener">Tienda completa</a>
     <a href="https://patitolector.cl/nosotros-1/" target="_blank" rel="noopener">Nosotros</a>
     <a href="https://patitolector.cl/blog/" target="_blank" rel="noopener">Blog</a>
-    <a href="https://patitolector.cl/mail-club/" target="_blank" rel="noopener">Mail Club</a><!--APP--> <a href="https://patitolector.cl/app/" target="_blank" rel="noopener">App de Patito</a><!--/APP-->
+    <a href="https://patitolector.cl/mail-club/" target="_blank" rel="noopener">Mail Club</a><!--APP--> <a href="https://patitolector.cl/app/" target="_blank" rel="noopener">App de Patito</a><!--/APP--><!--JUEGO--> <a href="https://patitolector.cl/tiendita/" id="ir-tiendita" target="_blank" rel="noopener">La tiendita de Patito</a><!--/JUEGO-->
     <a href="https://patitolector.cl/my-account/" target="_blank" rel="noopener">Mi cuenta</a>
     <a href="https://www.instagram.com/patitolector/" target="_blank" rel="noopener">Instagram</a>
   </nav>
@@ -355,6 +359,7 @@
 <script src="combina.js"></script>
 <script src="carrito.js"></script>
 <script src="ebooks.js"></script>
+<script src="guia.js"></script>
 <script src="vistas.js"></script>
 </body>
 </html>

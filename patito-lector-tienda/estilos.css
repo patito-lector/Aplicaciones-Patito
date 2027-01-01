@@ -612,7 +612,7 @@ body[data-vista=inicio] .felices li{--f:#fcfbf7}
 /* La app de Patito (solo se muestra si su plugin está activo) */
 .app{max-width:1120px;margin:auto;padding:var(--aire,96px) var(--lado);display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,90px);align-items:center}
 .app-texto>p{color:var(--subtitulo);font-weight:600;margin-top:8px}
-.app dl{margin:28px 0 32px}.app dt{font:400 25px/1.2 var(--t);color:var(--rosa)}.app dd{margin:2px 0 18px}
+.app-texto .boton{margin-top:22px}
 .app .app-nota{font-size:16px;margin-top:20px;max-width:36ch}
 #app{scroll-margin-top:-30px}.app-nota a{color:inherit}.app .boton svg{width:21px;height:21px;margin:-4px 9px 0 0;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .app-fotos{display:flex;justify-content:center}
